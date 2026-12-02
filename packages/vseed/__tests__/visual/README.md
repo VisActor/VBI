@@ -34,4 +34,4 @@ Bot只在无网络隔离中使用 --offline 和逐侧准备的依赖。根pnpm-l
 
 图文选择已启用的 PR 按贡献指南核查并保存当前修订后手动 Merge，Approve 可选。仅合入前保存的所选基准可更新，未选项和原报告保持；该能力不改变上述全量视觉比较要求。
 
-个人 fork 灰度覆盖从 `Rui-Sun/VBI` 向 `main` 提交、且改动涉及 `packages/vseed/` 的 Ready PR。GitHub 如要求批准 Actions，批准后可在上游仓库核对当前提交的单测运行。
+从 `Rui-Sun/VBI` 向 `main` 提交、且改动涉及 `packages/vseed/` 的 Ready PR，只有创建时间严格晚于北京时间 2026-11-27 17:25:24 才进入个人 fork 灰度。此前或恰在该时刻创建的 PR 继续走原 CI 流程。GitHub 如要求批准 Actions，批准后可在上游仓库核对当前提交的单测运行。
