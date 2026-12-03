@@ -18,11 +18,13 @@ VBI describes charts, dashboards, and insights as serializable DSLs. Its Builder
 
 ## Packages
 
-| Package                                                                        | What it does                    | npm                                                                                                                 |
-| ------------------------------------------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [@visactor/vbi](https://visactor.github.io/VBI/en-US/vbi/)                     | Headless Query、Chart Builders. | [![npm version](https://img.shields.io/npm/v/@visactor/vbi.svg)](https://www.npmjs.com/package/@visactor/vbi)       |
-| [@visactor/vquery](https://visactor.github.io/VBI/en-US/vquery/)               | Lightweight Query Engine        | [![npm version](https://img.shields.io/npm/v/@visactor/vquery.svg)](https://www.npmjs.com/package/@visactor/vquery) |
-| [@visactor/vseed](https://visactor.github.io/VBI/en-US/vseed/guide/quickStart) | Visualization Engine            | [![npm version](https://img.shields.io/npm/v/@visactor/vseed.svg)](https://www.npmjs.com/package/@visactor/vseed)   |
+| Package                                                                        | What it does                    | npm                                                                                                                 | Test Coverage                                                                                                                                           |
+| ------------------------------------------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [@visactor/vbi](https://visactor.github.io/VBI/en-US/vbi/)                     | Headless Query、Chart Builders. | [![npm version](https://img.shields.io/npm/v/@visactor/vbi.svg)](https://www.npmjs.com/package/@visactor/vbi)       | [![VBI line coverage](https://img.shields.io/badge/Line_coverage-100.00%25-brightgreen)](https://github.com/VisActor/VBI/actions/workflows/test.yml)    |
+| [@visactor/vquery](https://visactor.github.io/VBI/en-US/vquery/)               | Lightweight Query Engine        | [![npm version](https://img.shields.io/npm/v/@visactor/vquery.svg)](https://www.npmjs.com/package/@visactor/vquery) | [![VQuery line coverage](https://img.shields.io/badge/Line_coverage-100.00%25-brightgreen)](https://github.com/VisActor/VBI/actions/workflows/test.yml) |
+| [@visactor/vseed](https://visactor.github.io/VBI/en-US/vseed/guide/quickStart) | Visualization Engine            | [![npm version](https://img.shields.io/npm/v/@visactor/vseed.svg)](https://www.npmjs.com/package/@visactor/vseed)   | [![VSeed line coverage](https://img.shields.io/badge/Line_coverage-91.72%25-brightgreen)](https://github.com/VisActor/VBI/actions/workflows/test.yml)   |
+
+The badges show line coverage from the full package test suites.
 
 ## Get started
 
