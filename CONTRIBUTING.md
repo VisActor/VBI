@@ -47,12 +47,12 @@ Stable CR and GitHub Actions have independent scopes. Stable CR covers new and r
 
 Check the current head, comparison base and report version before reading the Bot Review, Actions runs and PR summary. The three automated recommendations are CR, unit tests and Playwright; other repository CI checks may also apply.
 
-| Result          | Action                                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CR Review       | Fix findings or provide evidence; closing a discussion does not prove a fix                                                                                                     |
-| Unit tests      | For fork PRs, check the upstream `fork-unit.yml` run. For same-repository PRs, check `test.yml`, the `Tests` job and `Run tests and enforce coverage thresholds`; also check Lint and Typecheck; missing, skipped, running or failed results are not passes    |
-| Playwright      | Inspect full comparison images, assertions and difference analysis; execution errors are not acceptable visual changes                                                          |
-| BugServer Photo | Automatically executed, manually reviewed, report-only; differences, missing baselines, errors and incomplete results remain visible without blocking the three recommendations |
+| Result          | Action                                                                                                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CR Review       | Fix findings or provide evidence; closing a discussion does not prove a fix                                                                                                                                                                                 |
+| Unit tests      | For fork PRs, check the upstream `fork-unit.yml` run. For same-repository PRs, check `test.yml`, the `Tests` job and `Run tests and enforce coverage thresholds`; also check Lint and Typecheck; missing, skipped, running or failed results are not passes |
+| Playwright      | Inspect full comparison images, assertions and difference analysis; execution errors are not acceptable visual changes                                                                                                                                      |
+| BugServer Photo | Automatically executed, manually reviewed, report-only; differences, missing baselines, errors and incomplete results remain visible without blocking the three recommendations                                                                             |
 
 Passing all three checks or reaching completed does not mean every Photo test passed. Contributors without platform access should request maintainer help; do not publish internal reports, business data, private logs or credentials.
 
