@@ -52,7 +52,7 @@ Only provide confirmed, public-safe case IDs. If unavailable, state that a produ
 
 ### ☑️ Self-Check before Merge
 
-Read [PR checks and merge process](https://github.com/VisActor/VBI/blob/main/CONTRIBUTING.md#pr-checks-and-merge-process). Target `main`; the advisory workflow accepts eligible same-repository, non-draft PRs created after 2026-11-06 22:05 Asia/Shanghai and touching packages/vseed/.
+Read [PR checks and merge process](https://github.com/VisActor/VBI/blob/main/CONTRIBUTING.md#pr-checks-and-merge-process). Target `main`. For fork PRs, check the creation cutoff and Actions approval steps in the guide. The diff must touch `packages/vseed/`.
 
 - [ ] Reported actual commands, outcomes, report scope and skipped checks/reasons.
 - [ ] Ran relevant unit tests and full official-baseline comparison for product/dependency/case changes, or explained documentation-only applicability. Self-comparison is not a two-sided pass.
