@@ -49,7 +49,7 @@
     "test": "rstest",
     "format": "oxfmt .",
     "test:update": "rstest --update",
-    "test:coverage": "rstest --coverage && node scripts/build-coverage-badge.mjs",
+    "test:coverage": "rstest --coverage && node ../../scripts/build-coverage-badge.mjs vquery",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

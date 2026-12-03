@@ -25,7 +25,7 @@
     "build:rsdoctor": "pnpm --filter=@visactor/vseed run build:rsdoctor",
     "test": "turbo test",
     "test:update": "turbo test:update",
-    "test:coverage": "pnpm -r --workspace-concurrency=2 test:coverage && pnpm --filter @visactor/vseed run test:unit:coverage",
+    "test:coverage": "node --test scripts/build-coverage-badge.test.mjs && pnpm -r --workspace-concurrency=2 test:coverage && pnpm --filter @visactor/vseed run test:unit:coverage",
     "publish:ci": "turbo run build --filter=@visactor/vseed --filter=@visactor/vquery --filter=@visactor/vbi && pnpm changeset publish --filter=@visactor/vseed,@visactor/vquery,@visactor/vbi --access=public",
     "prepare": "husky"
   },
