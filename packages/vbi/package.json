@@ -40,7 +40,7 @@
     "lint": "oxlint --fix .",
     "test": "rstest",
     "test:update": "rstest --update",
-    "test:coverage": "rstest --coverage && node ../../scripts/build-coverage-badge.mjs vbi",
+    "test:coverage": "rstest --coverage && node scripts/build-coverage-badge.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "build:test": "node scripts/build-tests.mjs",
     "build:examples": "node scripts/build-examples.mjs",
