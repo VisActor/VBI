@@ -27,11 +27,11 @@ For code changes, follow the development guidelines to inspect the website home 
 
 ## PR checks and merge process
 
-**Activation snapshot (2026-11-06):** the advisory workflow was enabled at **2026-11-06 22:05 Asia/Shanghai (UTC+8)**. Integration: [#595](https://github.com/VisActor/VBI/pull/595). Activation and a designated PR validation do not establish long-term reliability; the first natural PR and at least 24 hours/3 natural executions remain to be observed.
-
 ### Scope
 
-The workflow handles non-draft PRs created after initialization and strictly after the cutoff, with both branches in `VisActor/VBI`, targeting `main` and whose complete diff touches `packages/vseed/` (including renames or deletions). “Internal” means same-repository branches, not employee status. Eligible new drafts enter after Ready for review. Existing PRs, forks and out-of-scope PRs are not backfilled by updates, reopening or changing draft status. Do not recreate a PR to bypass this boundary.
+Open a PR against `main` and mark it **Ready for review** when it is ready for CI. Same-repository PRs are eligible after the original activation cutoff (2026-11-06 14:05 UTC). PRs from any fork are eligible if created strictly after **2026-11-27 09:25:24 UTC**. For VBI, the full diff must touch `packages/vseed/`, including renamed or deleted files. Other target branches retain their existing CI rules.
+
+For a fork PR, check **Bug Server CI** on the current commit. If GitHub requests approval, a maintainer reviews the changes and clicks **Approve workflows to run**. After the handoff succeeds, the controller dispatches [Fork unit tests](.github/workflows/fork-unit.yml) in the upstream repository. Check that run and the Bot summary for the current head and base. Photo results are available for review; fork runs do not update baselines.
 
 Stable CR and GitHub Actions have independent scopes. Stable CR covers new and revised non-draft PRs across the repository after its initial baseline; the advisory workflow's branch and path restrictions do not narrow CR. Missing workflow output does not waive tests or human review. Legacy Photo CI handles unclaimed PRs and push events only under its existing triggers; maintainers coordinate screenshot ownership, so do not dispatch a duplicate batch.
 
@@ -47,12 +47,12 @@ Stable CR and GitHub Actions have independent scopes. Stable CR covers new and r
 
 Check the current head, comparison base and report version before reading the Bot Review, Actions runs and PR summary. The three automated recommendations are CR, unit tests and Playwright; other repository CI checks may also apply.
 
-| Result          | Action                                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CR Review       | Fix findings or provide evidence; closing a discussion does not prove a fix                                                                                                     |
-| Unit tests      | Check `test.yml`, the `Tests` job and `Run tests and enforce coverage thresholds`; also check Lint and Typecheck; missing, skipped, running or failed results are not passes    |
-| Playwright      | Inspect full comparison images, assertions and difference analysis; execution errors are not acceptable visual changes                                                          |
-| BugServer Photo | Automatically executed, manually reviewed, report-only; differences, missing baselines, errors and incomplete results remain visible without blocking the three recommendations |
+| Result          | Action                                                                                                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CR Review       | Fix findings or provide evidence; closing a discussion does not prove a fix                                                                                                                                                                                 |
+| Unit tests      | For fork PRs, check the upstream `fork-unit.yml` run. For same-repository PRs, check `test.yml`, the `Tests` job and `Run tests and enforce coverage thresholds`; also check Lint and Typecheck; missing, skipped, running or failed results are not passes |
+| Playwright      | Inspect full comparison images, assertions and difference analysis; execution errors are not acceptable visual changes                                                                                                                                      |
+| BugServer Photo | Automatically executed, manually reviewed, report-only; differences, missing baselines, errors and incomplete results remain visible without blocking the three recommendations                                                                             |
 
 Passing all three checks or reaching completed does not mean every Photo test passed. Contributors without platform access should request maintainer help; do not publish internal reports, business data, private logs or credentials.
 
