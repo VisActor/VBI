@@ -2,7 +2,7 @@ import type { DatasetColumn, DatasetSource } from '../../types'
 import type { DataRow } from '../types'
 
 const castValue = (value: unknown, column: DatasetColumn): unknown => {
-  if (value === null || value === undefined || value === '') return null
+  if (value === null || value === undefined || (value === '' && column.type !== 'string')) return null
   if (column.type === 'number') {
     const number = Number(value)
     return Number.isNaN(number) ? null : number
