@@ -1,5 +1,12 @@
 # @visactor/vseed
 
+## 0.8.0
+
+### Patch Changes
+
+- 43f78a3: fix(vbi,vquery,vseed): fix OR range filters, inclusive date-only bounds, literal substring matching, and VSeed exports/schemas
+- b1b9513: feat(vquery): introduce structured VQueryError with code and column metadata; fix(vseed): bundle non-ESM dependencies in dist/esm so Node ESM and Vitest load @visactor/vseed without server.deps.inline
+
 ## 0.7.5
 
 ## 0.7.4
