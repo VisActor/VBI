@@ -1,5 +1,11 @@
 # @visactor/vquery
 
+## 0.7.5
+
+### Patch Changes
+
+- 57fba62: Preserve empty strings for `string` columns during row casting instead of coercing them to `null`, while continuing to cast empty values in non-string columns to `null`.
+
 ## 0.7.4
 
 ### Patch Changes
