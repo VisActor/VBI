@@ -107,7 +107,8 @@ const REQUIRED_MEASURE_CHANNELS: Record<string, readonly SupportedMeasureEncodin
   [ChartTypeEnum.Histogram]: ['value'],
 }
 
-const PRE_AGGREGATED_BOXPLOT_CHANNELS = new Set<SupportedMeasureEncoding>(['q1', 'q3', 'min', 'max', 'median'])
+const PRE_AGGREGATED_BOXPLOT_CHANNELS: readonly SupportedMeasureEncoding[] = ['q1', 'q3', 'min', 'max', 'median']
+const PRE_BINNED_HISTOGRAM_CHANNELS: readonly SupportedMeasureEncoding[] = ['x0', 'x1', 'yAxis']
 
 const isAxisSwapTransition = (fromChartType: string, toChartType: string): boolean =>
   (VERTICAL_CARTESIAN_CHARTS.has(fromChartType) && HORIZONTAL_CARTESIAN_CHARTS.has(toChartType)) ||
@@ -197,11 +198,14 @@ const getEffectiveRequiredMeasureChannels = (
 ): readonly SupportedMeasureEncoding[] => {
   if (
     toChartType === ChartTypeEnum.Boxplot &&
-    initial.some((encoding) => PRE_AGGREGATED_BOXPLOT_CHANNELS.has(encoding))
+    PRE_AGGREGATED_BOXPLOT_CHANNELS.every((encoding) => initial.includes(encoding))
   ) {
     return []
   }
-  if (toChartType === ChartTypeEnum.Histogram && initial.includes('x0') && initial.includes('x1')) {
+  if (
+    toChartType === ChartTypeEnum.Histogram &&
+    PRE_BINNED_HISTOGRAM_CHANNELS.every((encoding) => initial.includes(encoding))
+  ) {
     return []
   }
   return REQUIRED_MEASURE_CHANNELS[toChartType] ?? []
@@ -210,6 +214,7 @@ const getEffectiveRequiredMeasureChannels = (
 const ensureRequiredChannels = <TEncoding extends string>(
   assigned: TEncoding[],
   required: readonly TEncoding[],
+  preservedIndices: ReadonlySet<number>,
 ): TEncoding[] => {
   if (assigned.length === 0 || required.length === 0) return assigned
   const result = [...assigned]
@@ -226,10 +231,14 @@ const ensureRequiredChannels = <TEncoding extends string>(
     }
   }
 
-  // Pass 2: fill missing channels, preferring duplicates of locked required channels over unrelated channels
+  // Pass 2: fill missing channels, preferring duplicates of locked required channels,
+  // then unpreserved fallback indices, before overwriting preserved/restored channels
   const lockedChannels = new Set<TEncoding>(Array.from(lockedIndices, (idx) => result[idx]))
   for (const channel of missing) {
     let candidateIndex = result.findIndex((encoding, idx) => !lockedIndices.has(idx) && lockedChannels.has(encoding))
+    if (candidateIndex === -1) {
+      candidateIndex = result.findIndex((_, idx) => !lockedIndices.has(idx) && !preservedIndices.has(idx))
+    }
     if (candidateIndex === -1) {
       candidateIndex = result.findIndex((_, idx) => !lockedIndices.has(idx))
     }
@@ -310,6 +319,7 @@ export const transitionDimensionEncodings = (
   const supportedSet = new Set(supported)
   const recommended = getRecommendedDimensionEncodingsForChartType(toChartType, items.length)
 
+  const preservedIndices = new Set<number>()
   const initial = items.map((item, index) => {
     const restored = resolveWithPreference(
       'dimension',
@@ -317,16 +327,22 @@ export const transitionDimensionEncodings = (
       (prefChartType, encoding) => mapCandidateDimensionEncoding(prefChartType, toChartType, encoding, supportedSet),
       preferences,
     )
-    if (restored) return restored
+    if (restored) {
+      preservedIndices.add(index)
+      return restored
+    }
     if (item.encoding) {
       const mapped = mapCandidateDimensionEncoding(fromChartType, toChartType, item.encoding, supportedSet)
-      if (mapped) return mapped
+      if (mapped) {
+        preservedIndices.add(index)
+        return mapped
+      }
     }
     return recommended[index]
   })
 
   const required = REQUIRED_DIMENSION_CHANNELS[toChartType] ?? []
-  const finalEncodings = ensureRequiredChannels(initial, required)
+  const finalEncodings = ensureRequiredChannels(initial, required, preservedIndices)
   updatePreferences('dimension', items, finalEncodings, fromChartType, toChartType, preferences)
   return finalEncodings
 }
@@ -348,6 +364,7 @@ export const transitionMeasureEncodings = (
     return encoding
   }
 
+  const preservedIndices = new Set<number>()
   const initial = items.map((item, index) => {
     const restored = resolveWithPreference(
       'measure',
@@ -356,7 +373,10 @@ export const transitionMeasureEncodings = (
         mapCandidateMeasureEncoding(prefChartType, toChartType, encoding, supportedSet, nextDualAxisEncoding),
       preferences,
     )
-    if (restored) return restored
+    if (restored) {
+      preservedIndices.add(index)
+      return restored
+    }
     if (item.encoding) {
       const mapped = mapCandidateMeasureEncoding(
         fromChartType,
@@ -365,13 +385,16 @@ export const transitionMeasureEncodings = (
         supportedSet,
         nextDualAxisEncoding,
       )
-      if (mapped) return mapped
+      if (mapped) {
+        preservedIndices.add(index)
+        return mapped
+      }
     }
     return recommended[index]
   })
 
   const required = getEffectiveRequiredMeasureChannels(toChartType, initial)
-  const finalEncodings = ensureRequiredChannels(initial, required)
+  const finalEncodings = ensureRequiredChannels(initial, required, preservedIndices)
   updatePreferences('measure', items, finalEncodings, fromChartType, toChartType, preferences)
   return finalEncodings
 }

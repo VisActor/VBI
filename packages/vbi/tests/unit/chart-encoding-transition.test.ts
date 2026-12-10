@@ -274,6 +274,23 @@ describe('smart chart type encoding transition', () => {
     } finally {
       colBarPie.doc.destroy()
     }
+
+    // 5. column -> bar -> heatmap -> column preserves original color and xAxis bindings
+    const heatRoundTrip = vbi.chart.create(vbi.chart.createEmpty('demo'))
+    try {
+      heatRoundTrip.chartType.changeChartType('column')
+      heatRoundTrip.dimensions.add('region', (d) => d.setEncoding('color'))
+      heatRoundTrip.dimensions.add('date', (d) => d.setEncoding('xAxis'))
+      heatRoundTrip.dimensions.add('segment', (d) => d.setEncoding('detail'))
+      heatRoundTrip.measures.add('sales', (m) => m.setEncoding('yAxis'))
+
+      heatRoundTrip.chartType.changeChartType('bar')
+      heatRoundTrip.chartType.changeChartType('heatmap')
+      heatRoundTrip.chartType.changeChartType('column')
+      expect(heatRoundTrip.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['color', 'xAxis', 'detail'])
+    } finally {
+      heatRoundTrip.doc.destroy()
+    }
   })
 
   it('preserves pre-aggregated boxplot/pre-binned histogram encodings and avoids no-op undo entries', () => {
