@@ -90,9 +90,9 @@ describe('smart chart type encoding transition', () => {
       chart.chartType.changeChartType('line')
       expect(chart.measures.findAll().map((m) => m.getEncoding())).toEqual(['yAxis', 'yAxis', 'tooltip'])
 
-      // line -> scatter ensures both xAxis and yAxis are satisfied
+      // line -> scatter keeps m1 on yAxis and promotes duplicate yAxis (m2) to xAxis while keeping tooltip
       chart.chartType.changeChartType('scatter')
-      expect(chart.measures.findAll().map((m) => m.getEncoding())).toEqual(['xAxis', 'yAxis', 'tooltip'])
+      expect(chart.measures.findAll().map((m) => m.getEncoding())).toEqual(['yAxis', 'xAxis', 'tooltip'])
 
       // heatmap ensures both xAxis and yAxis dimensions and color measure
       chart.chartType.changeChartType('heatmap')
@@ -160,10 +160,157 @@ describe('smart chart type encoding transition', () => {
       chart.dsl.get('measures').get(0).delete('id')
       reapplyDimensionEncodings(chart.dsl, 'column')
       reapplyMeasureEncodings(chart.dsl, 'column')
+      reapplyDimensionEncodings(chart.dsl, 'column', 'table', new Map())
+      reapplyMeasureEncodings(chart.dsl, 'column', 'table', new Map())
       expect(chart.dimensions.findAll()[0].getEncoding()).toBe('xAxis')
       expect(chart.measures.findAll()[0].getEncoding()).toBe('yAxis')
     } finally {
       chart.doc.destroy()
+    }
+  })
+
+  it('uses two-pass required channel promotion and axis-measure ordinal mapping for dualAxis', () => {
+    // column -> raceBar preserves axis swap on idx 0 and promotes idx 1 to player
+    expect(
+      transitionDimensionEncodings('column', 'raceBar', [
+        { id: 'd1', encoding: 'xAxis' },
+        { id: 'd2', encoding: 'color' },
+        { id: 'd3', encoding: 'tooltip' },
+      ]),
+    ).toEqual(['yAxis', 'player', 'tooltip'])
+
+    // column -> scatter promotes duplicate yAxis instead of clobbering unrelated tooltip
+    expect(
+      transitionMeasureEncodings('column', 'scatter', [
+        { id: 'm1', encoding: 'tooltip' },
+        { id: 'm2', encoding: 'yAxis' },
+        { id: 'm3', encoding: 'yAxis' },
+      ]),
+    ).toEqual(['tooltip', 'yAxis', 'xAxis'])
+
+    // column -> dualAxis maps axis measures by ordinal without clobbering leading tooltip
+    expect(
+      transitionMeasureEncodings('column', 'dualAxis', [
+        { id: 'm1', encoding: 'tooltip' },
+        { id: 'm2', encoding: 'yAxis' },
+        { id: 'm3', encoding: 'yAxis' },
+      ]),
+    ).toEqual(['tooltip', 'primaryYAxis', 'secondaryYAxis'])
+  })
+
+  it('preserves preferences across homonym tabular hops, axis swaps, and does not leak reversible swaps', () => {
+    const vbi = createVBI()
+    // 1. treeMap -> table -> pivotTable -> treeMap keeps facet row (homonym in pivotTable must not clear pref)
+    const tree = vbi.chart.create(vbi.chart.createEmpty('demo'))
+    try {
+      tree.chartType.changeChartType('treeMap')
+      tree.dimensions.add('cat', (d) => d.setEncoding('hierarchy'))
+      tree.dimensions.add('region', (d) => d.setEncoding('row'))
+      tree.measures.add('sales', (m) => m.setEncoding('size'))
+      tree.measures.add('profit', (m) => m.setEncoding('detail'))
+
+      tree.chartType.changeChartType('table')
+      tree.chartType.changeChartType('pivotTable')
+      expect(tree.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['column', 'row'])
+      expect(tree.measures.findAll().map((m) => m.getEncoding())).toEqual(['detail', 'detail'])
+
+      tree.chartType.changeChartType('treeMap')
+      expect(tree.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['hierarchy', 'row'])
+      expect(tree.measures.findAll().map((m) => m.getEncoding())).toEqual(['size', 'detail'])
+    } finally {
+      tree.doc.destroy()
+    }
+
+    // 2. pivotTable -> table -> pivotTable round-trips ['row', 'column'] cleanly
+    const pivot = vbi.chart.create(vbi.chart.createEmpty('demo'))
+    try {
+      pivot.chartType.changeChartType('pivotTable')
+      pivot.dimensions.add('region', (d) => d.setEncoding('row'))
+      pivot.dimensions.add('cat', (d) => d.setEncoding('column'))
+      pivot.chartType.changeChartType('table')
+      expect(pivot.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['column', 'column'])
+      pivot.chartType.changeChartType('pivotTable')
+      expect(pivot.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['row', 'column'])
+    } finally {
+      pivot.doc.destroy()
+    }
+
+    // 3. column -> table -> bar restores non-axis preferences and swaps axis preferences cleanly
+    const colToBar = vbi.chart.create(vbi.chart.createEmpty('demo'))
+    try {
+      colToBar.chartType.changeChartType('column')
+      colToBar.dimensions.add('date', (d) => d.setEncoding('xAxis'))
+      colToBar.dimensions.add('region', (d) => d.setEncoding('row'))
+      colToBar.measures.add('sales', (m) => m.setEncoding('yAxis'))
+      colToBar.measures.add('profit', (m) => m.setEncoding('tooltip'))
+      colToBar.measures.add('discount', (m) => m.setEncoding('label'))
+
+      colToBar.chartType.changeChartType('table')
+      colToBar.chartType.changeChartType('bar')
+      expect(colToBar.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['yAxis', 'row'])
+      expect(colToBar.measures.findAll().map((m) => m.getEncoding())).toEqual(['xAxis', 'tooltip', 'label'])
+
+      // Reversible swap must not leak stale column yAxis into histogram
+      colToBar.chartType.changeChartType('histogram')
+      expect(colToBar.measures.findAll().map((m) => m.getEncoding())).toEqual(['value', 'tooltip', 'label'])
+    } finally {
+      colToBar.doc.destroy()
+    }
+
+    // 4. column -> bar -> pie -> bar preserves swapped bar encoding without flipping dimensions
+    const colBarPie = vbi.chart.create(vbi.chart.createEmpty('demo'))
+    try {
+      colBarPie.chartType.changeChartType('column')
+      colBarPie.dimensions.add('region', (d) => d.setEncoding('color'))
+      colBarPie.dimensions.add('date', (d) => d.setEncoding('xAxis'))
+      colBarPie.measures.add('sales', (m) => m.setEncoding('yAxis'))
+      colBarPie.measures.add('profit', (m) => m.setEncoding('yAxis'))
+
+      colBarPie.chartType.changeChartType('bar')
+      expect(colBarPie.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['color', 'yAxis'])
+      colBarPie.chartType.changeChartType('pie')
+      colBarPie.chartType.changeChartType('bar')
+      expect(colBarPie.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['color', 'yAxis'])
+    } finally {
+      colBarPie.doc.destroy()
+    }
+  })
+
+  it('preserves pre-aggregated boxplot/pre-binned histogram encodings and avoids no-op undo entries', () => {
+    const vbi = createVBI()
+    const box = vbi.chart.create(vbi.chart.createEmpty('demo'))
+    try {
+      box.chartType.changeChartType('boxPlot')
+      box.measures.add('min_v', (m) => m.setEncoding('min'))
+      box.measures.add('q1_v', (m) => m.setEncoding('q1'))
+      box.measures.add('med_v', (m) => m.setEncoding('median'))
+      box.measures.add('q3_v', (m) => m.setEncoding('q3'))
+      box.measures.add('max_v', (m) => m.setEncoding('max'))
+
+      box.chartType.changeChartType('table')
+      box.chartType.changeChartType('boxPlot')
+      expect(box.measures.findAll().map((m) => m.getEncoding())).toEqual(['min', 'q1', 'median', 'q3', 'max'])
+
+      // Same chartType without resetEncodings is a no-op (no bogus undo entry)
+      box.undoManager.clear()
+      box.chartType.changeChartType('boxPlot')
+      expect(box.undoManager.canUndo()).toBe(false)
+    } finally {
+      box.doc.destroy()
+    }
+
+    const hist = vbi.chart.create(vbi.chart.createEmpty('demo'))
+    try {
+      hist.chartType.changeChartType('histogram')
+      hist.measures.add('b0', (m) => m.setEncoding('x0'))
+      hist.measures.add('b1', (m) => m.setEncoding('x1'))
+      hist.measures.add('cnt', (m) => m.setEncoding('yAxis'))
+
+      hist.chartType.changeChartType('table')
+      hist.chartType.changeChartType('histogram')
+      expect(hist.measures.findAll().map((m) => m.getEncoding())).toEqual(['x0', 'x1', 'yAxis'])
+    } finally {
+      hist.doc.destroy()
     }
   })
 })

@@ -66,7 +66,9 @@ export class ChartTypeBuilder {
       this.encodingPreferences.clear()
     }
     this.doc.transact(() => {
-      this.dsl.set('chartType', chartType)
+      if (this.dsl.get('chartType') !== chartType) {
+        this.dsl.set('chartType', chartType)
+      }
       reapplyDimensionEncodings(this.dsl, chartType, previousChartType, this.encodingPreferences, resetEncodings)
       reapplyMeasureEncodings(this.dsl, chartType, previousChartType, this.encodingPreferences, resetEncodings)
     })

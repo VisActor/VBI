@@ -28,6 +28,8 @@ export const reapplyDimensionEncodings = (
       )
 
   nodes.forEach((node, index) => {
-    node.set('encoding', encodings[index])
+    if (node.get('encoding') !== encodings[index]) {
+      node.set('encoding', encodings[index])
+    }
   })
 }
