@@ -271,10 +271,20 @@ describe('P1.2: static chart metadata and exported Zod schemas', () => {
       }),
     ).toEqual({ dimensions: [], measures: [] })
     expect(
+      getMissingRequiredChannels('boxPlot', {
+        measures: [{ encoding: 'q1' }],
+      }),
+    ).toEqual({ dimensions: [], measures: ['value'] })
+    expect(
       getMissingRequiredChannels('histogram', {
         measures: [{ encoding: 'x0' }, { encoding: 'x1' }, { encoding: 'yAxis' }],
       }),
     ).toEqual({ dimensions: [], measures: [] })
+    expect(
+      getMissingRequiredChannels('histogram', {
+        measures: [{ encoding: 'x0' }, { encoding: 'x1' }],
+      }),
+    ).toEqual({ dimensions: [], measures: ['value'] })
 
     // Invariant: every required channel for every chart type must be a supported channel for that chart type
     for (const chartType of types) {

@@ -78,7 +78,8 @@ const REQUIRED_CHANNELS_BY_CHART_TYPE: Record<string, ChartRequiredChannels> = {
   [ChartTypeEnum.RaceDonut]: { dimensions: ['player'], measures: ['angle'] },
 }
 
-const PRE_AGGREGATED_BOXPLOT_CHANNELS = new Set(['q1', 'q3', 'min', 'max', 'median'])
+const PRE_AGGREGATED_BOXPLOT_CHANNELS = ['q1', 'q3', 'min', 'max', 'median'] as const
+const PRE_BINNED_HISTOGRAM_CHANNELS = ['x0', 'x1', 'yAxis'] as const
 
 const NON_NUMERIC_MEASURE_AGGREGATES = ['count', 'countDistinct', 'min', 'max'] as const
 
@@ -113,8 +114,9 @@ export const getMissingRequiredChannels = (
   )
   const hasAlternateValueEncoding =
     (chartType === ChartTypeEnum.Boxplot &&
-      Array.from(measureEncodings).some((encoding) => PRE_AGGREGATED_BOXPLOT_CHANNELS.has(encoding))) ||
-    (chartType === ChartTypeEnum.Histogram && measureEncodings.has('x0') && measureEncodings.has('x1'))
+      PRE_AGGREGATED_BOXPLOT_CHANNELS.every((encoding) => measureEncodings.has(encoding))) ||
+    (chartType === ChartTypeEnum.Histogram &&
+      PRE_BINNED_HISTOGRAM_CHANNELS.every((encoding) => measureEncodings.has(encoding)))
   return {
     dimensions: required.dimensions.filter((encoding) => !dimensionEncodings.has(encoding)),
     measures: required.measures.filter(
