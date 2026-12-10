@@ -152,7 +152,8 @@ it('uses declared projection aliases and shares SQL statistics with Chart', asyn
   ])
   builder.adapters.buildVQuery = () => ({ select: ['s', { field: 'n', alias: 'value' }] })
   expect(Object.keys((await builder.queryProfile()).columns)).toEqual(['s', 'value'])
-  expect((await builder.queryProfile()).columns.s.validCount).toBe(1)
+  expect((await builder.queryProfile()).columns.s.validCount).toBe(2)
+  expect((await builder.queryProfile({ emptyString: 'missing' })).columns.s.validCount).toBe(1)
   const vbi = createVBI()
   vbi.connectors.register('statistics', connector)
   resources.push(() => {

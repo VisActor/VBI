@@ -162,6 +162,58 @@ describe('InMemoryQueryAdapter', () => {
     ])
   })
 
+  it('keeps empty strings, null, and literal NULL distinct for string columns', async () => {
+    await adapter.open()
+    await adapter.loadDataset(
+      'nullable_text',
+      [
+        { name: 'id', type: 'string' },
+        { name: 'label', type: 'string' },
+      ],
+      {
+        type: 'json',
+        blob: new Blob([
+          JSON.stringify([
+            { id: 'empty-1', label: '' },
+            { id: 'empty-2', label: '' },
+            { id: 'db-null', label: null },
+            { id: 'literal', label: 'NULL' },
+          ]),
+        ]),
+      },
+    )
+
+    expect((await adapter.query('select "id", "label" from "nullable_text" where "label" is null')).dataset).toEqual([
+      { id: 'db-null', label: null },
+    ])
+    expect(
+      (await adapter.query('select "id", "label" from "nullable_text" where "label" is not null')).dataset,
+    ).toEqual([
+      { id: 'empty-1', label: '' },
+      { id: 'empty-2', label: '' },
+      { id: 'literal', label: 'NULL' },
+    ])
+    expect((await adapter.query(`select "id", "label" from "nullable_text" where "label" = ''`)).dataset).toEqual([
+      { id: 'empty-1', label: '' },
+      { id: 'empty-2', label: '' },
+    ])
+    expect(
+      (await adapter.query('select "label", count(*) as "rows" from "nullable_text" group by "label" order by "label"'))
+        .dataset,
+    ).toEqual([
+      { label: '', rows: 2 },
+      { label: 'NULL', rows: 1 },
+      { label: null, rows: 1 },
+    ])
+    expect(
+      (
+        await adapter.query(
+          'select count("label") as "nonNullCount", count(distinct "label") as "distinctCount" from "nullable_text"',
+        )
+      ).dataset,
+    ).toEqual([{ nonNullCount: 3, distinctCount: 2 }])
+  })
+
   it('can be opened and closed repeatedly', async () => {
     await expect(adapter.close()).resolves.not.toThrow()
     await adapter.open()
