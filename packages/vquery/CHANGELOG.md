@@ -1,5 +1,16 @@
 # @visactor/vquery
 
+## 0.8.0
+
+### Minor Changes
+
+- 7983f53: feat(vbi,vquery): add calculation styling, conditional measure.where, non-table detail mode, static metadata & schema exports, atomic builder APIs, and zero-serialization VQuery loading
+- b1b9513: feat(vquery): introduce structured VQueryError with code and column metadata; fix(vseed): bundle non-ESM dependencies in dist/esm so Node ESM and Vitest load @visactor/vseed without server.deps.inline
+
+### Patch Changes
+
+- 43f78a3: fix(vbi,vquery,vseed): fix OR range filters, inclusive date-only bounds, literal substring matching, and VSeed exports/schemas
+
 ## 0.7.5
 
 ### Patch Changes

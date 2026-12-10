@@ -1,5 +1,19 @@
 # @visactor/vbi
 
+## 0.8.0
+
+### Minor Changes
+
+- 7983f53: feat(vbi,vquery): add calculation styling, conditional measure.where, non-table detail mode, static metadata & schema exports, atomic builder APIs, and zero-serialization VQuery loading
+- f120e7a: feat(vbi): preserve compatible encodings, swap cartesian axes, ensure required channels, and remember displaced encodings on changeChartType
+
+### Patch Changes
+
+- 43f78a3: fix(vbi,vquery,vseed): fix OR range filters, inclusive date-only bounds, literal substring matching, and VSeed exports/schemas
+- Updated dependencies [43f78a3]
+- Updated dependencies [b1b9513]
+  - @visactor/vseed@0.8.0
+
 ## 0.7.5
 
 ### Patch Changes
