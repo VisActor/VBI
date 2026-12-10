@@ -26,8 +26,12 @@ const operators = [
   '<=',
   'like',
   'not like',
+  'contains',
+  'not contains',
   'ilike',
   'not ilike',
+  'icontains',
+  'not icontains',
   'in',
   'not in',
   'between',
@@ -104,7 +108,8 @@ export function validateQuery(dsl: unknown, columns: DatasetColumn[] = []): asse
     }
     assert(typeof node.op === 'string', 'Invalid filter operator')
     const op = toSqlOperator(having ? node.op.trim().toLowerCase() : node.op)
-    assert(operators.includes(op) && (!having || !op.includes('like')), 'Unsupported filter operator')
+    const isPatternOp = op.includes('like') || op.includes('contains')
+    assert(operators.includes(op) && (!having || !isPatternOp), 'Unsupported filter operator')
     if (op === 'is null' || op === 'is not null') return
     if (op === 'in' || op === 'not in') {
       assert(
@@ -116,10 +121,9 @@ export function validateQuery(dsl: unknown, columns: DatasetColumn[] = []): asse
     } else assert(scalar(node.value), 'Invalid filter value')
     const fieldType = columnTypes.get(node.field)
     const type = having && node.aggr.func !== 'min' && node.aggr.func !== 'max' ? 'number' : fieldType
-    if (op.includes('like'))
-      assert(node.value === null || typeof node.value === 'string', 'LIKE requires a string pattern')
-    if (columns.length && op.includes('like')) assert(type === 'string', `LIKE requires a string column: ${node.field}`)
-    if (!columns.length || !type || op.includes('like')) return
+    if (isPatternOp) assert(node.value === null || typeof node.value === 'string', 'LIKE requires a string pattern')
+    if (columns.length && isPatternOp) assert(type === 'string', `LIKE requires a string column: ${node.field}`)
+    if (!columns.length || !type || isPatternOp) return
     const values = Array.isArray(node.value) ? node.value : [node.value]
     assert(
       values.every(

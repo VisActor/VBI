@@ -1,7 +1,7 @@
 import { MysqlAdapter, MysqlQueryCompiler, sql } from 'kysely'
 import { compilationDialect } from './compilationDialect'
 import type { SQLStrategy } from '../types'
-import { createSource, normalizeValue } from './source'
+import { createSource, escapeLikeContains, normalizeValue } from './source'
 import { prepareMysqlStatistics } from './mysqlStatistics'
 
 const text = (field: ReturnType<typeof sql.ref>) => sql`convert(${field} using utf8mb4) collate utf8mb4_0900_bin`
@@ -50,10 +50,15 @@ export const mysqlStrategy: SQLStrategy = {
         return sql`${sql.raw(func)}(${field})`
     }
   },
-  like: (field, value, negated, insensitive) => {
+  like: (field, value, negated, insensitive, literal = false) => {
     const normalized = normalizeValue(value)
+    const pattern = literal
+      ? escapeLikeContains(normalized)
+      : typeof normalized === 'string'
+        ? normalized.replaceAll('!', '!!')
+        : normalized
     const left = text(field),
-      right = text(sql.val(typeof normalized === 'string' ? normalized.replaceAll('!', '!!') : normalized))
+      right = text(sql.val(pattern))
     return sql<boolean>`${insensitive ? sql`lower(${left})` : left} ${sql.raw(negated ? 'not like' : 'like')} ${insensitive ? sql`lower(${right})` : right} escape '!'`
   },
   order: (field, direction, nulls, value) => [

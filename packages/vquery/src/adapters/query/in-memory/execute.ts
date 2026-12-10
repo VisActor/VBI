@@ -206,17 +206,28 @@ const evaluate = (expression: Expression, row: DataRow = {}, rows: DataRow[] = [
   throw new Error(`Unsupported SQL function: ${expression.name}`)
 }
 
-const like = (value: unknown, pattern: unknown, insensitive: boolean): boolean => {
+const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const like = (value: unknown, pattern: unknown, insensitive: boolean, escapeChar?: string): boolean => {
   // SQL LOWER maps each code point independently, without contextual or full case folding.
   const text = (input: unknown) =>
     insensitive
       ? Array.from(String(input), (character) => Array.from(character.toLowerCase())[0]).join('')
       : String(input)
-  const escaped = text(pattern)
-    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    .replaceAll('%', '.*')
-    .replaceAll('_', '.')
-  return new RegExp(`^${escaped}$`, 'su').test(text(value))
+  const chars = Array.from(text(pattern))
+  let regexSource = ''
+  for (let i = 0; i < chars.length; i += 1) {
+    const ch = chars[i]
+    if (escapeChar && ch === escapeChar && i + 1 < chars.length) {
+      regexSource += escapeRegex(chars[i + 1])
+      i += 1
+      continue
+    }
+    if (ch === '%') regexSource += '.*'
+    else if (ch === '_') regexSource += '.'
+    else regexSource += escapeRegex(ch)
+  }
+  return new RegExp(`^${regexSource}$`, 'su').test(text(value))
 }
 
 type TruthValue = boolean | null
@@ -268,10 +279,15 @@ const evaluatePredicate = (predicate: Predicate, row: DataRow, rows: DataRow[]):
   }
   const operator = predicate.operator
   const right = evaluate(predicate.right!, row, rows)
-  if (operator.endsWith('like')) {
+  if (
+    predicate.operator === 'like' ||
+    predicate.operator === 'not like' ||
+    predicate.operator === 'ilike' ||
+    predicate.operator === 'not ilike'
+  ) {
     if (left === null || left === undefined || right === null || right === undefined) return null
-    const result = like(left, right, operator.includes('ilike'))
-    return operator.startsWith('not ') ? !result : result
+    const result = like(left, right, predicate.operator.includes('ilike'), predicate.escape)
+    return predicate.operator.startsWith('not ') ? !result : result
   }
   if (left === null || left === undefined || right === null || right === undefined) return null
   const comparison = compareNonNull(left, right)

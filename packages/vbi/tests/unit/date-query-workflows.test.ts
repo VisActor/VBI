@@ -49,7 +49,39 @@ describe('date query boundaries', () => {
     }
   })
 
-  it('builds explicit closed and open date ranges inside a root OR group', () => {
+  it('resolves relative complete periods for last and next modes', () => {
+    expect(
+      resolveDatePredicate({ type: 'relative', mode: 'last', amount: 1, unit: 'month', complete: true }, now),
+    ).toEqual({
+      start: '2026-09-01',
+      end: '2026-10-01',
+      bounds: '[)',
+    })
+    expect(
+      resolveDatePredicate({ type: 'relative', mode: 'next', amount: 2, unit: 'month', complete: true }, now),
+    ).toEqual({
+      start: '2026-11-01',
+      end: '2027-01-01',
+      bounds: '[)',
+    })
+  })
+
+  it('expands closed date-only ranges to next-day half-open and keeps explicit timestamps inclusive', () => {
+    expect(resolveDatePredicate({ type: 'range', start: '2026-01-01', end: '2026-01-05', bounds: '[]' })).toEqual({
+      start: '2026-01-01',
+      end: '2026-01-06',
+      bounds: '[)',
+    })
+    expect(
+      resolveDatePredicate({ type: 'range', start: '2026-01-01 08:00:00', end: '2026-01-05 12:00:00', bounds: '[]' }),
+    ).toEqual({
+      start: '2026-01-01 08:00:00',
+      end: '2026-01-05 12:00:00',
+      bounds: '[]',
+    })
+  })
+
+  it('wraps range predicates in AND groups inside an OR group without flattening', () => {
     const vbi = createVBI()
     const chart = vbi.chart.create(vbi.chart.createEmpty('dates'))
     chart.whereFilter.setOperator('or').add('date', (n) =>
@@ -61,14 +93,65 @@ describe('date query boundaries', () => {
       }),
     )
     chart.whereFilter.add('date', (n) => n.setDate({ type: 'period', unit: 'day', date: new Date('2026-02-01Z') }))
+    chart.whereFilter.add('score', (n) => n.setOperator('between').setValue([12, 15]))
+    chart.whereFilter.add('score', (n) => n.setOperator('between').setValue({ min: 20 }))
+    chart.whereFilter.add('score', (n) => n.setOperator('not between').setValue([1, 5]))
     expect(chart.buildVQuery()).toMatchObject({
       where: {
         op: 'or',
         conditions: [
-          { field: 'date', op: '>=', value: '2026-01-01' },
-          { field: 'date', op: '<=', value: '2026-01-31' },
-          { field: 'date', op: '>=', value: '2026-02-01' },
-          { field: 'date', op: '<', value: '2026-02-02' },
+          {
+            op: 'and',
+            conditions: [
+              { field: 'date', op: '>=', value: '2026-01-01' },
+              { field: 'date', op: '<', value: '2026-02-01' },
+            ],
+          },
+          {
+            op: 'and',
+            conditions: [
+              { field: 'date', op: '>=', value: '2026-02-01' },
+              { field: 'date', op: '<', value: '2026-02-02' },
+            ],
+          },
+          {
+            op: 'and',
+            conditions: [
+              { field: 'score', op: '>=', value: 12 },
+              { field: 'score', op: '<=', value: 15 },
+            ],
+          },
+          { field: 'score', op: '>=', value: 20 },
+          {
+            op: 'or',
+            conditions: [
+              { field: 'score', op: '<', value: 1 },
+              { field: 'score', op: '>', value: 5 },
+            ],
+          },
+        ],
+      },
+    })
+    chart.doc.destroy()
+  })
+
+  it('keeps <= when closed date range end includes explicit time', () => {
+    const vbi = createVBI()
+    const chart = vbi.chart.create(vbi.chart.createEmpty('dates'))
+    chart.whereFilter.add('ts', (n) =>
+      n.setDate({
+        type: 'range',
+        start: '2026-01-01 00:00:00',
+        end: '2026-01-05 12:30:00',
+        bounds: '[]',
+      }),
+    )
+    expect(chart.buildVQuery()).toMatchObject({
+      where: {
+        op: 'and',
+        conditions: [
+          { field: 'ts', op: '>=', value: '2026-01-01 00:00:00' },
+          { field: 'ts', op: '<=', value: '2026-01-05 12:30:00' },
         ],
       },
     })

@@ -25,7 +25,13 @@ export type Predicate =
       values: [Expression, Expression]
     }
   | { type: 'comparison'; operator: 'in' | 'not in'; left: Expression; right?: never; values: Expression[] }
-  | { type: 'comparison'; operator: BinaryOperator | LikeOperator; left: Expression; right: Expression }
+  | {
+      type: 'comparison'
+      operator: BinaryOperator | LikeOperator
+      left: Expression
+      right: Expression
+      escape?: string
+    }
   | { type: 'truthy'; value: Expression }
 
 export type SelectItem = { expression: Expression; alias?: string }

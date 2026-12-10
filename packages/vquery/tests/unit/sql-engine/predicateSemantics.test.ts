@@ -36,13 +36,24 @@ it('keeps explicit and default NULL ordering independent of sort direction', () 
   expect(() => parseSQL('select * from orders order by value nulls random')).toThrow('Expected last')
 })
 
-it('uses literal backslashes for DSL LIKE patterns', () => {
-  const rows = [{ label: 'a\\_b' }, { label: 'a_b' }]
+it('uses literal backslashes for DSL LIKE patterns and supports single-character LIKE escape', () => {
+  const rows = [{ label: 'a\\_b' }, { label: 'a_b' }, { label: '50% off!' }, { label: '500 off!' }]
   expect(executeSQL(parseSQL("select * from orders where label like 'a\\_b' escape ''"), rows)).toEqual([
     { label: 'a\\_b' },
   ])
-  expect(() => parseSQL("select * from orders where label like 'a%' escape '!'")).toThrow('Only empty LIKE escape')
-  expect(() => parseSQL("select * from orders where label like 'a%' escape label")).toThrow('Only empty LIKE escape')
+  expect(executeSQL(parseSQL("select * from orders where label like '%50!% off!!' escape '!'"), rows)).toEqual([
+    { label: '50% off!' },
+  ])
+  expect(executeSQL(parseSQL("select * from orders where label like '%!' escape '!'"), rows)).toEqual([
+    { label: '50% off!' },
+    { label: '500 off!' },
+  ])
+  expect(() => parseSQL("select * from orders where label like 'a%' escape '!!'")).toThrow(
+    'LIKE escape must be an empty string or a single character',
+  )
+  expect(() => parseSQL("select * from orders where label like 'a%' escape label")).toThrow(
+    'LIKE escape must be an empty string or a single character',
+  )
 })
 
 it('matches DuckDB DOUBLE quantile rounding near integer rank boundaries', () => {
