@@ -8,6 +8,12 @@ export {
   registerBar,
   registerBarParallel,
   registerBarPercent,
+  registerRaceBar,
+  registerRaceColumn,
+  registerRaceScatter,
+  registerRaceLine,
+  registerRacePie,
+  registerRaceDonut,
   registerColumn,
   registerColumnParallel,
   registerColumnPercent,
@@ -24,9 +30,12 @@ export {
   registerRadar,
   registerBoxPlot,
   registerHistogram,
-  registerDualAxis,
+  registerTreeMap,
+  registerSunburst,
+  registerCirclePacking,
   registerHierarchySankey,
   registerSankey,
+  registerDualAxis,
 } from './builder/register/chartType'
 
 export * from './pipeline'

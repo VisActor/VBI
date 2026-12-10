@@ -35,9 +35,13 @@ type Operator =
   // 大小写敏感
   | 'like'
   | 'not like'
+  | 'contains'
+  | 'not contains'
   // 大小写不敏感
   | 'ilike'
   | 'not ilike'
+  | 'icontains'
+  | 'not icontains'
   // 适用于数组的操作符
   | 'in'
   | 'not in'

@@ -1,7 +1,7 @@
 import { PostgresAdapter, PostgresQueryCompiler, sql } from 'kysely'
 import { compilationDialect } from './compilationDialect'
 import type { SQLStrategy } from '../types'
-import { createSource, normalizeValue } from './source'
+import { createSource, escapeLikeContains, normalizeValue } from './source'
 
 const formats: Record<string, string> = {
   to_year: '%Y',
@@ -40,7 +40,11 @@ export const duckdbStrategy: SQLStrategy = {
         return sql`${sql.raw(func)}(${field})`
     }
   },
-  like: (field, value, negated, insensitive) =>
-    sql<boolean>`${field} ${sql.raw(`${negated ? 'not ' : ''}${insensitive ? 'ilike' : 'like'}`)} ${sql.val(normalizeValue(value))} escape ''`,
+  like: (field, value, negated, insensitive, literal = false) => {
+    const normalized = normalizeValue(value)
+    const pattern = literal ? escapeLikeContains(normalized) : normalized
+    const escape = literal ? sql`'!'` : sql`''`
+    return sql<boolean>`${field} ${sql.raw(`${negated ? 'not ' : ''}${insensitive ? 'ilike' : 'like'}`)} ${sql.val(pattern)} escape ${escape}`
+  },
   order: (field, direction, nulls) => [sql`${sql.id(field)} ${sql.raw(direction)} nulls ${sql.raw(nulls)}`],
 }

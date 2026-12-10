@@ -31,7 +31,13 @@ export interface SQLStrategy {
   limit: (value: number) => number | RawBuilder<number>
   aggregate: AggregateBuilder
   value: (value: unknown) => RawBuilder<unknown>
-  like: (field: RawBuilder<unknown>, value: unknown, negated: boolean, insensitive: boolean) => RawBuilder<boolean>
+  like: (
+    field: RawBuilder<unknown>,
+    value: unknown,
+    negated: boolean,
+    insensitive: boolean,
+    literal?: boolean,
+  ) => RawBuilder<boolean>
   order: (
     field: string,
     direction: 'asc' | 'desc',

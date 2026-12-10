@@ -13,6 +13,15 @@ export const zMeasureEncoding = z.enum([
   'column',
   'label',
   'tooltip',
+  'value',
+  'q1',
+  'median',
+  'q3',
+  'min',
+  'max',
+  'outliers',
+  'x0',
+  'x1',
 ])
 
 export const MeasureEncodingEnum = {
@@ -28,4 +37,13 @@ export const MeasureEncodingEnum = {
   column: 'column',
   label: 'label',
   tooltip: 'tooltip',
+  value: 'value',
+  q1: 'q1',
+  median: 'median',
+  q3: 'q3',
+  min: 'min',
+  max: 'max',
+  outliers: 'outliers',
+  x0: 'x0',
+  x1: 'x1',
 } as const

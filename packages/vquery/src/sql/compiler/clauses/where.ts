@@ -33,6 +33,11 @@ export const buildWhere = <T>(w: Where<T> | WhereClause<T>, strategy: SQLStrateg
     case 'ilike':
     case 'not ilike':
       return strategy.like(sql.id(field), value, leaf.op.startsWith('not '), leaf.op.includes('ilike'))
+    case 'contains':
+    case 'not contains':
+    case 'icontains':
+    case 'not icontains':
+      return strategy.like(sql.id(field), value, leaf.op.startsWith('not '), leaf.op.includes('icontains'), true)
     case 'is null':
       return sql<boolean>`${sql.id(field)} is null`
     case 'is not null':

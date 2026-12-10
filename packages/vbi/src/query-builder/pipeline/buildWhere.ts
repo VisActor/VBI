@@ -19,23 +19,21 @@ function isWhereGroup(clause: VBIWhereClause): clause is VBIWhereGroup {
   return 'op' in clause && 'conditions' in clause
 }
 
-function mapClauseToCondition(clause: VBIWhereClause): any[] {
+function mapClauseToCondition(clause: VBIWhereClause, parentOp: VBIWhereGroup['op']): any[] {
   if (isWhereGroup(clause)) {
     return [mapGroupToCondition(clause)]
   }
-  return mapFilterToCondition(clause)
+  const conditions = mapFilterToCondition(clause)
+  if (parentOp === 'or' && conditions.length > 1) {
+    return [{ op: 'and', conditions }]
+  }
+  return conditions
 }
 
 function mapGroupToCondition(group: VBIWhereGroup): any {
   return {
     op: group.op,
-    conditions: group.conditions.flatMap((c) => {
-      const mapped = mapClauseToCondition(c)
-      if (group.op !== 'and' && mapped.length > 1) {
-        return [{ op: 'and', conditions: mapped }]
-      }
-      return mapped
-    }),
+    conditions: group.conditions.flatMap((c) => mapClauseToCondition(c, group.op)),
   }
 }
 

@@ -25,3 +25,6 @@ export const createSource = (
 
 export const normalizeValue = (value: unknown): unknown =>
   value instanceof Date ? value.toISOString().slice(0, 23).replace('T', ' ') : value
+
+export const escapeLikeContains = (value: unknown): unknown =>
+  typeof value === 'string' ? `%${value.replaceAll('!', '!!').replaceAll('%', '!%').replaceAll('_', '!_')}%` : value

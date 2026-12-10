@@ -19,11 +19,29 @@ export function resolveDatePredicate(predicate: VBIWhereDatePredicate, now?: Dat
   }
 }
 
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
 function resolveRange(p: Extract<VBIWhereDatePredicate, { type: 'range' }>): DateRange {
+  const start = toDateString(p.start)
+  const end = toDateString(p.end)
+  const bounds = p.bounds ?? '[)'
+
+  if (bounds === '[]' && DATE_ONLY_PATTERN.test(end)) {
+    const endDate = new Date(`${end}T00:00:00Z`)
+    if (!Number.isNaN(endDate.getTime()) && utcToDateString(endDate) === end) {
+      const nextDay = new Date(endDate.getTime() + 86400000)
+      return {
+        start,
+        end: utcToDateString(nextDay),
+        bounds: '[)',
+      }
+    }
+  }
+
   return {
-    start: toDateString(p.start),
-    end: toDateString(p.end),
-    bounds: p.bounds ?? '[)',
+    start,
+    end,
+    bounds,
   }
 }
 
@@ -72,8 +90,25 @@ function resolveDay(date: string | Date): DateRange {
 
 function resolveRelative(p: Extract<VBIWhereDatePredicate, { type: 'relative' }>, now: Date): DateRange {
   const today = truncateToDay(now)
-  const offset = p.mode === 'last' ? -p.amount : p.amount
 
+  if (p.complete) {
+    const periodStart = getPeriodStart(today, p.unit, 0)
+    if (p.mode === 'last') {
+      return {
+        start: utcToDateString(shiftDate(periodStart, -p.amount, p.unit)),
+        end: utcToDateString(periodStart),
+        bounds: '[)',
+      }
+    }
+    const nextPeriodStart = shiftDate(periodStart, 1, p.unit)
+    return {
+      start: utcToDateString(nextPeriodStart),
+      end: utcToDateString(shiftDate(nextPeriodStart, p.amount, p.unit)),
+      bounds: '[)',
+    }
+  }
+
+  const offset = p.mode === 'last' ? -p.amount : p.amount
   const shifted = shiftDate(today, offset, p.unit)
 
   if (p.mode === 'last') {
@@ -148,7 +183,7 @@ function utcToDateString(date: Date): string {
 }
 
 function formatDate(year: number, month: number, day: number): string {
-  const y = String(year)
+  const y = String(year).padStart(4, '0')
   const m = String(month).padStart(2, '0')
   const d = String(day).padStart(2, '0')
   return `${y}-${m}-${d}`

@@ -98,19 +98,18 @@ export interface NumFormat {
 
 export const zNumFormat = z
   .object({
-    type: z.enum(['number', 'percent', 'permille', 'scientific']).default('number').optional(),
-    ratio: z.number().default(1).optional(),
-    symbol: z.string().default('').optional(),
-    thousandSeparator: z.boolean().default(false).optional(),
-    prefix: z.string().default('').optional(),
-    suffix: z.string().default('').optional(),
+    type: z.enum(['number', 'percent', 'permille', 'scientific']).optional(),
+    ratio: z.number().optional(),
+    symbol: z.string().optional(),
+    thousandSeparator: z.boolean().optional(),
+    prefix: z.string().optional(),
+    suffix: z.string().optional(),
 
-    fractionDigits: z.number().default(2).optional(),
-    significantDigits: z.number().default(0).optional(),
-    roundingPriority: z.enum(['morePrecision', 'lessPrecision']).default('morePrecision').optional(),
+    fractionDigits: z.number().optional(),
+    significantDigits: z.number().optional(),
+    roundingPriority: z.enum(['morePrecision', 'lessPrecision']).optional(),
     roundingMode: z
       .enum(['floor', 'ceil', 'halfEven', 'expand', 'trunc', 'halfFloor', 'halfCeil', 'halfExpand', 'halfTrunc'])
-      .default('halfCeil')
       .optional(),
   })
   .optional()

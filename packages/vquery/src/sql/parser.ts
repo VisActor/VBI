@@ -307,11 +307,19 @@ class Parser {
       const matchedOperator = this.tokens[this.index - 1].value.toLowerCase() as 'like' | 'ilike'
       const operator: LikeOperator = negated ? `not ${matchedOperator}` : matchedOperator
       const right = this.scalar()
+      let escape: string | undefined
       if (this.match('escape')) {
-        const escape = this.scalar()
-        if (escape.type !== 'literal' || escape.value !== '') throw new Error('Only empty LIKE escape is supported')
+        const escapeExpr = this.scalar()
+        if (
+          escapeExpr.type !== 'literal' ||
+          typeof escapeExpr.value !== 'string' ||
+          Array.from(escapeExpr.value).length > 1
+        ) {
+          throw new Error('LIKE escape must be an empty string or a single character')
+        }
+        escape = escapeExpr.value
       }
-      return { type: 'comparison', operator, left, right }
+      return { type: 'comparison', operator, left, right, ...(escape ? { escape } : {}) }
     }
     if (negated) throw new Error('Expected IN, BETWEEN, LIKE, or ILIKE after NOT')
     const token = this.current()
