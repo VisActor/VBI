@@ -54,17 +54,19 @@ const scalar = (value: unknown) =>
   typeof value === 'boolean' ||
   (typeof value === 'number' && Number.isFinite(value))
 
-function aggregate(value: unknown, allowDates: boolean) {
-  assert(object(value), 'Invalid aggregate', 'INVALID_AGGREGATE')
+function aggregate(value: unknown, allowDates: boolean, column?: string) {
+  assert(object(value), 'Invalid aggregate', 'INVALID_AGGREGATE', column)
   assert(
     aggregates.includes(value.func) || (allowDates && dates.includes(value.func)),
     'Unsupported aggregate',
     'INVALID_AGGREGATE',
+    column,
   )
   assert(
     Object.keys(value).every((key) => key === 'func' || key === 'quantile'),
     'Unsupported aggregate property',
     'INVALID_AGGREGATE',
+    column,
   )
   if (value.quantile !== undefined) {
     assert(
@@ -75,6 +77,7 @@ function aggregate(value: unknown, allowDates: boolean) {
         value.quantile <= 1,
       'Invalid quantile',
       'INVALID_AGGREGATE',
+      column,
     )
   }
 }
@@ -121,7 +124,7 @@ export function validateQuery(dsl: unknown, columns: DatasetColumn[] = []): asse
         'INVALID_FILTER',
         node.field,
       )
-      aggregate(node.aggr, false)
+      aggregate(node.aggr, false, node.field)
       checkType(node.field, node.aggr.func)
     }
     assert(typeof node.op === 'string', 'Invalid filter operator', 'INVALID_FILTER', node.field)
@@ -195,15 +198,19 @@ export function validateQuery(dsl: unknown, columns: DatasetColumn[] = []): asse
         continue
       }
       assert(object(item) && name(item.field), 'Invalid select item')
-      assert(item.parameters === undefined, 'Parameters require an expression')
-      assert(item.alias === undefined || name(item.alias), 'Invalid select alias')
+      assert(item.parameters === undefined, 'Parameters require an expression', 'INVALID_QUERY_DSL', item.field)
+      assert(item.alias === undefined || name(item.alias), 'Invalid select alias', 'INVALID_QUERY_DSL', item.field)
       if (item.when !== undefined) {
         assert(item.field !== '*', 'Conditional projections require a field')
         predicate(item.when, false)
       }
-      assert(item.field !== '*' || item.aggr?.func === 'count', 'Wildcard aggregation requires count')
+      assert(
+        item.field !== '*' || item.aggr?.func === 'count',
+        'Wildcard aggregation requires count',
+        item.aggr !== undefined ? 'INVALID_AGGREGATE' : 'INVALID_QUERY_DSL',
+      )
       if (item.aggr !== undefined) {
-        aggregate(item.aggr, true)
+        aggregate(item.aggr, true, item.field !== '*' ? item.field : undefined)
         checkType(item.field, item.aggr.func)
       }
     }
@@ -211,17 +218,18 @@ export function validateQuery(dsl: unknown, columns: DatasetColumn[] = []): asse
   if (dsl.where !== undefined) predicate(dsl.where, false)
   if (dsl.having !== undefined) predicate(dsl.having, true)
   if (dsl.groupBy !== undefined) assert(Array.isArray(dsl.groupBy) && dsl.groupBy.every(name), 'Invalid groupBy')
-  if (dsl.orderBy !== undefined)
-    assert(
-      Array.isArray(dsl.orderBy) &&
-        dsl.orderBy.every(
-          (item: unknown) =>
-            object(item) &&
-            name(item.field) &&
-            (item.order === undefined || item.order === 'asc' || item.order === 'desc') &&
-            (item.nulls === undefined || item.nulls === 'first' || item.nulls === 'last'),
-        ),
-      'Invalid orderBy',
-    )
+  if (dsl.orderBy !== undefined) {
+    assert(Array.isArray(dsl.orderBy), 'Invalid orderBy')
+    for (const item of dsl.orderBy) {
+      assert(object(item) && name(item.field), 'Invalid orderBy')
+      assert(
+        (item.order === undefined || item.order === 'asc' || item.order === 'desc') &&
+          (item.nulls === undefined || item.nulls === 'first' || item.nulls === 'last'),
+        'Invalid orderBy',
+        'INVALID_QUERY_DSL',
+        item.field,
+      )
+    }
+  }
   if (dsl.limit !== undefined) assert(Number.isSafeInteger(dsl.limit) && dsl.limit >= 0, 'Invalid limit')
 }

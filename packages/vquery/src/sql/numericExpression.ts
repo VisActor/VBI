@@ -49,7 +49,12 @@ export const parseNumericExpression = (
         throw new VQueryError('Unsupported numeric expression', { code: 'INVALID_EXPRESSION' })
     }
   }
-  const ast = parseSQLExpression(expression, parameters)
+  let ast: Expression
+  try {
+    ast = parseSQLExpression(expression, parameters)
+  } catch (error) {
+    throw new VQueryError((error as Error).message, { code: 'INVALID_EXPRESSION', cause: error })
+  }
   validate(ast)
   return ast
 }

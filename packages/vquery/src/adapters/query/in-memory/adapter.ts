@@ -48,7 +48,12 @@ export class InMemoryQueryAdapter implements QueryAdapter {
 
   public query = async (sql: string) => {
     this.checkOpen()
-    const query = parseSQL(sql)
+    let query: ReturnType<typeof parseSQL>
+    try {
+      query = parseSQL(sql)
+    } catch (error) {
+      throw new VQueryError((error as Error).message, { code: 'INVALID_SQL', cause: error })
+    }
     let source = query
     while (source.subquery) source = source.subquery
     const rows = source.table ? this.datasets.get(source.table)?.rows : [{}]

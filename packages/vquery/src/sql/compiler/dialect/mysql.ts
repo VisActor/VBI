@@ -46,7 +46,10 @@ export const mysqlStrategy: SQLStrategy = {
         return sql`stddev_samp(${field})`
       case 'median':
       case 'quantile':
-        throw new VQueryError('Statistical aggregates cannot be used as grouping keys', { code: 'INVALID_AGGREGATE' })
+        throw new VQueryError('Statistical aggregates cannot be used as grouping keys', {
+          code: 'INVALID_AGGREGATE',
+          column: name,
+        })
       default:
         return sql`${sql.raw(func)}(${field})`
     }
