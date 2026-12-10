@@ -1,5 +1,11 @@
 export {
   ChartTypeBuilder,
+  transitionDimensionEncodings,
+  transitionMeasureEncodings,
+  type ChangeChartTypeOptions,
+  type EncodingPreferenceMap,
+  type EncodingPreferenceRecord,
+  type EncodingTransitionItem,
   ChartInstanceBuilder,
   DimensionsBuilder,
   HavingFilterBuilder,
