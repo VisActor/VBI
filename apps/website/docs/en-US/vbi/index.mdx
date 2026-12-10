@@ -114,7 +114,7 @@ const { dataset } = await chart.query()
 
 Detail mode preserves dimension and measure IDs, projects source fields, ignores field aggregation, and retains duplicate rows. WHERE filters, source-field sorting and the record limit still apply. Nonempty HAVING filters and other chart types are rejected. `buildVSeed()` uses the same mode; VQuery continues to execute the complete query DSL through its existing API.
 
-The mode is saved by `chart.build()` and participates in undo and restoration. Custom query executors can consume the default compiled DSL. Custom `buildVQuery` compilers receive `context.vbiDSL.queryMode` and own its query semantics; they can also wrap the default compiler. See the runnable [query mode examples in Chinese](/VBI/vbi/examples/chart/queryMode).
+The mode is saved by `chart.build()` and participates in undo and restoration. Custom query executors can consume the default compiled DSL. Custom `buildVQuery` compilers receive `context.vbiDSL.queryMode` and own its query semantics; they can also wrap the default compiler. See the runnable [query mode examples in Chinese](../../zh-CN/vbi/examples/chart/queryMode).
 
 ### Render
 
