@@ -1,5 +1,6 @@
 import type { DataRow } from '../../../dataset/types'
 import type { Expression, Predicate, SelectQuery, SelectItem } from '../../../sql/ast'
+import { VQueryError } from '../../../types'
 
 const aggregateNames = new Set([
   'sum',
@@ -114,11 +115,12 @@ const aggregate = (expression: Extract<Expression, { type: 'call' }>, rows: Data
     return numbers.length % 2 ? numbers[middle] : (numbers[middle - 1] + numbers[middle]) / 2
   }
   if (expression.name === 'quantile' || expression.name === 'quantile_disc') {
-    if (expression.arguments.length !== 2) throw new Error('QUANTILE requires a value and a quantile parameter')
+    if (expression.arguments.length !== 2)
+      throw new VQueryError('QUANTILE requires a value and a quantile parameter', { code: 'INVALID_AGGREGATE' })
     const value = evaluate(expression.arguments[1], rows[0], rows)
     const quantile = Number(value)
     if (value === null || value === undefined || !Number.isFinite(quantile) || quantile < -1 || quantile > 1) {
-      throw new Error('QUANTILE parameter must be a number in the range [-1, 1]')
+      throw new VQueryError('QUANTILE parameter must be a number in the range [-1, 1]', { code: 'INVALID_AGGREGATE' })
     }
     const position = Math.max(numbers.length - Math.floor(numbers.length - numbers.length * Math.abs(quantile)), 1)
     const index = quantile < 0 ? numbers.length - position : position - 1
@@ -136,7 +138,8 @@ const aggregate = (expression: Extract<Expression, { type: 'call' }>, rows: Data
 }
 
 const numericExpressionResult = (value: number): number => {
-  if (!Number.isFinite(value)) throw new Error('Numeric expression is out of range')
+  if (!Number.isFinite(value))
+    throw new VQueryError('Numeric expression is out of range', { code: 'INVALID_EXPRESSION' })
   return value
 }
 
@@ -203,7 +206,7 @@ const evaluate = (expression: Expression, row: DataRow = {}, rows: DataRow[] = [
       return Math.floor(parseTimestamp(value).getUTCMonth() / 3) + 1
     }
   }
-  throw new Error(`Unsupported SQL function: ${expression.name}`)
+  throw new VQueryError(`Unsupported SQL function: ${expression.name}`, { code: 'INVALID_SQL' })
 }
 
 const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -220,7 +223,7 @@ const like = (value: unknown, pattern: unknown, insensitive: boolean, escapeChar
     const ch = chars[i]
     if (escapeChar && ch === escapeChar) {
       if (i + 1 >= chars.length) {
-        throw new Error('LIKE pattern must not end with escape character')
+        throw new VQueryError('LIKE pattern must not end with escape character', { code: 'INVALID_SQL' })
       }
       regexSource += escapeRegex(text(chars[i + 1]))
       i += 1
@@ -354,7 +357,7 @@ export const executeSQL = (query: SelectQuery, tableRows: DataRow[]): DataRow[] 
       if (item.expression.type === 'star') entries.push(...Object.entries(row))
       else {
         const name = expressionName(item)
-        if (!name) throw new Error('Computed SELECT expressions require an alias')
+        if (!name) throw new VQueryError('Computed SELECT expressions require an alias', { code: 'INVALID_SQL' })
         entries.push([name, evaluate(item.expression, row, rows)])
       }
     }

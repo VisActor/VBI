@@ -6,15 +6,18 @@ export default defineConfig({
       format: 'esm',
       syntax: ['node 18'],
       dts: true,
-      bundle: false,
+      bundle: true,
       source: {
         entry: {
-          index: ['./src/**', '!src/**/*.DS_Store'],
+          index: './src/index.ts',
         },
       },
       output: {
         sourceMap: true,
-        // minify: true,
+        autoExternal: {
+          dependencies: false,
+        },
+        externals: ['remeda', 'zod'],
         distPath: {
           root: './dist/esm',
         },

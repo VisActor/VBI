@@ -1,6 +1,14 @@
 export { MeasuresBuilder } from './measures'
 export { DimensionsBuilder } from './dimensions'
-export { ChartTypeBuilder } from './chart-type'
+export {
+  ChartTypeBuilder,
+  transitionDimensionEncodings,
+  transitionMeasureEncodings,
+  type ChangeChartTypeOptions,
+  type EncodingPreferenceMap,
+  type EncodingPreferenceRecord,
+  type EncodingTransitionItem,
+} from './chart-type'
 export { ChartInstanceBuilder } from './instance'
 export { WhereFilterBuilder, WhereGroupBuilder } from '../../query-builder/features/whereFilter'
 export { HavingFilterBuilder } from '../../query-builder/features/havingFilter'

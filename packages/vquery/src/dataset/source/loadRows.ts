@@ -1,4 +1,4 @@
-import type { DatasetColumn, DatasetSource } from '../../types'
+import { VQueryError, type DatasetColumn, type DatasetSource } from '../../types'
 import type { DataRow } from '../types'
 
 const castValue = (value: unknown, column: DatasetColumn): unknown => {
@@ -77,7 +77,9 @@ const parseJson = (text: string): DataRow[] => {
       .filter(Boolean)
       .map((line) => JSON.parse(line) as DataRow)
   }
-  throw new Error('JSON dataset must contain an object or an array of objects')
+  throw new VQueryError('JSON dataset must contain an object or an array of objects', {
+    code: 'UNSUPPORTED_DATA_SOURCE',
+  })
 }
 
 export const loadRows = async (source: DatasetSource, columns: DatasetColumn[]): Promise<DataRow[]> => {

@@ -75,13 +75,18 @@ describe('headless chart workflows', () => {
       chart.chartType.changeChartType(type)
       const dimensions = chart.dimensions.findAll().map((n) => n.getEncoding())
       const measures = chart.measures.findAll().map((n) => n.getEncoding())
-      expect(dimensions).toEqual(chart.chartType.getRecommendedDimensionEncodings())
-      expect(measures).toEqual(chart.chartType.getRecommendedMeasureEncodings())
       expect(dimensions.every((encoding) => chart.chartType.getSupportedDimensionEncodings().includes(encoding!))).toBe(
         true,
       )
       expect(measures.every((encoding) => chart.chartType.getSupportedMeasureEncodings().includes(encoding!))).toBe(
         true,
+      )
+      chart.chartType.changeChartType(type, { resetEncodings: true })
+      expect(chart.dimensions.findAll().map((n) => n.getEncoding())).toEqual(
+        chart.chartType.getRecommendedDimensionEncodings(),
+      )
+      expect(chart.measures.findAll().map((n) => n.getEncoding())).toEqual(
+        chart.chartType.getRecommendedMeasureEncodings(),
       )
     }
     chart.chartType.changeChartType('scatter')
