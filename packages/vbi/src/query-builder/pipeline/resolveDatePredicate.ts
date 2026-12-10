@@ -28,11 +28,13 @@ function resolveRange(p: Extract<VBIWhereDatePredicate, { type: 'range' }>): Dat
 
   if (bounds === '[]' && DATE_ONLY_PATTERN.test(end)) {
     const endDate = new Date(`${end}T00:00:00Z`)
-    const nextDay = new Date(Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate() + 1))
-    return {
-      start,
-      end: utcToDateString(nextDay),
-      bounds: '[)',
+    if (!Number.isNaN(endDate.getTime()) && utcToDateString(endDate) === end) {
+      const nextDay = new Date(endDate.getTime() + 86400000)
+      return {
+        start,
+        end: utcToDateString(nextDay),
+        bounds: '[)',
+      }
     }
   }
 
@@ -181,7 +183,7 @@ function utcToDateString(date: Date): string {
 }
 
 function formatDate(year: number, month: number, day: number): string {
-  const y = String(year)
+  const y = String(year).padStart(4, '0')
   const m = String(month).padStart(2, '0')
   const d = String(day).padStart(2, '0')
   return `${y}-${m}-${d}`

@@ -214,18 +214,21 @@ const like = (value: unknown, pattern: unknown, insensitive: boolean, escapeChar
     insensitive
       ? Array.from(String(input), (character) => Array.from(character.toLowerCase())[0]).join('')
       : String(input)
-  const chars = Array.from(text(pattern))
+  const chars = Array.from(String(pattern))
   let regexSource = ''
   for (let i = 0; i < chars.length; i += 1) {
     const ch = chars[i]
-    if (escapeChar && ch === escapeChar && i + 1 < chars.length) {
-      regexSource += escapeRegex(chars[i + 1])
+    if (escapeChar && ch === escapeChar) {
+      if (i + 1 >= chars.length) {
+        throw new Error('LIKE pattern must not end with escape character')
+      }
+      regexSource += escapeRegex(text(chars[i + 1]))
       i += 1
       continue
     }
     if (ch === '%') regexSource += '.*'
     else if (ch === '_') regexSource += '.'
-    else regexSource += escapeRegex(ch)
+    else regexSource += escapeRegex(text(ch))
   }
   return new RegExp(`^${regexSource}$`, 'su').test(text(value))
 }

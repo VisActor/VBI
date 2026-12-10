@@ -221,7 +221,13 @@ it('compiles and executes literal substring contains/icontains operators safely 
   const vquery = new VQuery()
   await vquery.createDataset('items', [{ name: 'name', type: 'string' }], {
     type: 'json',
-    rawDataset: [{ name: 'Save 50%_now!' }, { name: 'save 50%_NOW!' }, { name: 'Save 500xnow!' }, { name: null }],
+    rawDataset: [
+      { name: 'Save 50%_now!' },
+      { name: 'save 50%_NOW!' },
+      { name: 'Save 500xnow!' },
+      { name: 'C:\\path\\to_file' },
+      { name: null },
+    ],
   })
   const dataset = await vquery.connectDataset('items')
   expect(
@@ -233,11 +239,17 @@ it('compiles and executes literal substring contains/icontains operators safely 
   expect(
     (await dataset.query({ select: ['name'], where: { field: 'name', op: 'not contains', value: '50%_now!' } }))
       .dataset,
-  ).toEqual([{ name: 'save 50%_NOW!' }, { name: 'Save 500xnow!' }])
+  ).toEqual([{ name: 'save 50%_NOW!' }, { name: 'Save 500xnow!' }, { name: 'C:\\path\\to_file' }])
   expect(
     (await dataset.query({ select: ['name'], where: { field: 'name', op: 'not icontains', value: '50%_now!' } }))
       .dataset,
-  ).toEqual([{ name: 'Save 500xnow!' }])
+  ).toEqual([{ name: 'Save 500xnow!' }, { name: 'C:\\path\\to_file' }])
+  expect(
+    (await dataset.query({ select: ['name'], where: { field: 'name', op: 'contains', value: '\\to_' } })).dataset,
+  ).toEqual([{ name: 'C:\\path\\to_file' }])
+  expect(
+    (await dataset.query({ select: ['name'], where: { field: 'name', op: 'contains', value: '' } })).dataset,
+  ).toHaveLength(4)
   expect(
     (await dataset.query({ select: ['name'], where: { field: 'name', op: 'contains', value: null } })).dataset,
   ).toEqual([])

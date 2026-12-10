@@ -310,7 +310,11 @@ class Parser {
       let escape: string | undefined
       if (this.match('escape')) {
         const escapeExpr = this.scalar()
-        if (escapeExpr.type !== 'literal' || typeof escapeExpr.value !== 'string' || escapeExpr.value.length > 1) {
+        if (
+          escapeExpr.type !== 'literal' ||
+          typeof escapeExpr.value !== 'string' ||
+          Array.from(escapeExpr.value).length > 1
+        ) {
           throw new Error('LIKE escape must be an empty string or a single character')
         }
         escape = escapeExpr.value

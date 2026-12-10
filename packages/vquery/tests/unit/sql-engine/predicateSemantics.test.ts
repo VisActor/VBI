@@ -44,10 +44,34 @@ it('uses literal backslashes for DSL LIKE patterns and supports single-character
   expect(executeSQL(parseSQL("select * from orders where label like '%50!% off!!' escape '!'"), rows)).toEqual([
     { label: '50% off!' },
   ])
-  expect(executeSQL(parseSQL("select * from orders where label like '%!' escape '!'"), rows)).toEqual([
-    { label: '50% off!' },
-    { label: '500 off!' },
-  ])
+  expect(() => executeSQL(parseSQL("select * from orders where label like '%!' escape '!'"), rows)).toThrow(
+    'LIKE pattern must not end with escape character',
+  )
+  expect(
+    executeSQL(parseSQL("select * from orders where label ilike 'A_' escape 'A'"), [
+      { label: '_' },
+      { label: 'aX' },
+      { label: 'A_' },
+    ]),
+  ).toEqual([{ label: '_' }])
+  expect(
+    executeSQL(parseSQL("select * from orders where label ilike 'aX%' escape 'X'"), [
+      { label: 'A%' },
+      { label: 'ax123' },
+    ]),
+  ).toEqual([{ label: 'A%' }])
+  expect(
+    executeSQL(parseSQL("select * from orders where label ilike 'aX%' escape 'x'"), [
+      { label: 'A%' },
+      { label: 'ax123' },
+    ]),
+  ).toEqual([{ label: 'ax123' }])
+  expect(
+    executeSQL(parseSQL("select * from orders where label like 'a😀%' escape '😀'"), [
+      { label: 'a%' },
+      { label: 'a123' },
+    ]),
+  ).toEqual([{ label: 'a%' }])
   expect(() => parseSQL("select * from orders where label like 'a%' escape '!!'")).toThrow(
     'LIKE escape must be an empty string or a single character',
   )
