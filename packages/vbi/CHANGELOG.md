@@ -1,5 +1,11 @@
 # @visactor/vbi
 
+## 0.7.5
+
+### Patch Changes
+
+- @visactor/vseed@0.7.5
+
 ## 0.7.4
 
 ### Patch Changes
