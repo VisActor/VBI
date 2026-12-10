@@ -1,5 +1,6 @@
 import { sql, type RawBuilder } from 'kysely'
 import type { Expression } from '../ast'
+import { VQueryError } from '../../types'
 import type { SQLStrategy } from './types'
 
 export const buildNumericExpression = (ast: Expression, strategy: SQLStrategy): RawBuilder<unknown> => {
@@ -20,7 +21,7 @@ export const buildNumericExpression = (ast: Expression, strategy: SQLStrategy): 
       case 'call':
         return sql`${sql.raw(node.name)}(${sql.join(node.arguments.map(build))})`
       default:
-        throw new Error('Unsupported numeric expression')
+        throw new VQueryError('Unsupported numeric expression', { code: 'INVALID_EXPRESSION' })
     }
   }
   return build(ast)

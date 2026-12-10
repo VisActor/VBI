@@ -1,5 +1,5 @@
 import { sql, type Kysely, type AliasedRawBuilder } from 'kysely'
-import type { VQueryDSL, DatasetColumn } from '../../../types'
+import { VQueryError, type VQueryDSL, type DatasetColumn } from '../../../types'
 import type { QueryBuilder, SQLStrategy } from '../types'
 import { buildWhere } from './where'
 
@@ -18,7 +18,8 @@ export const prepareConditions = (
   ])
   let serial = 0
   const fields: AliasedRawBuilder<unknown, string>[] = []
-  if (!columns.length) throw new Error('Conditional projections require source schema')
+  if (!columns.length)
+    throw new VQueryError('Conditional projections require source schema', { code: 'INVALID_QUERY_DSL' })
   const projections = dsl.select.flatMap((item) => (item === '*' ? columns.map((column) => column.name) : [item]))
   const groups = new Map<string, string>()
   const conditions = new Map<string, string>()
