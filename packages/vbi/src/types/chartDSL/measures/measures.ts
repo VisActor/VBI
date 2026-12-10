@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { NumFormat } from '@visactor/vseed'
-import { zNumFormat } from '@visactor/vseed'
+import { zMeasureEncoding, zNumFormat } from '@visactor/vseed'
 import { zAggregate } from './aggregate'
 import { zVBISort } from '../sort'
 
@@ -17,29 +17,7 @@ export const zVBIMeasure = z.object({
   id: z.string(),
   field: z.string(),
   alias: z.string(),
-  encoding: z.enum([
-    'primaryYAxis',
-    'secondaryYAxis',
-    'xAxis',
-    'yAxis',
-    'angle',
-    'radius',
-    'size',
-    'color',
-    'detail',
-    'column',
-    'label',
-    'tooltip',
-    'value',
-    'q1',
-    'q3',
-    'min',
-    'max',
-    'median',
-    'outliers',
-    'x0',
-    'x1',
-  ]),
+  encoding: zMeasureEncoding,
   aggregate: zAggregate,
   format: zVBIMeasureFormat.optional(),
   sort: zVBISort.optional(),

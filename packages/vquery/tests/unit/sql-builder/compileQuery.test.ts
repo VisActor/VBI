@@ -192,4 +192,66 @@ it('preserves VBI comparison aliases and HAVING lists', () => {
   expect(() =>
     compile({ select: ['id'], having: { field: 'id', aggr: { func: 'count' }, op: 'ilike', value: '%' } }),
   ).toThrow('Unsupported filter operator')
+  expect(() =>
+    compile({ select: ['id'], having: { field: 'id', aggr: { func: 'count' }, op: 'contains', value: '%' } }),
+  ).toThrow('Unsupported filter operator')
+})
+
+it('compiles and executes literal substring contains/icontains operators safely across dialects', async () => {
+  for (const dialect of ['mysql', 'duckdb'] as const) {
+    for (const op of ['contains', 'not contains', 'icontains', 'not icontains'] as const) {
+      const result = compile({ select: ['name'], where: { field: 'name', op, value: '50%_!' } }, dialect)
+      expect(result.sql).toContain("escape '!'")
+      expect(result.parameters).toEqual(['%50!%!_!!%'])
+      const nullResult = compile({ select: ['name'], where: { field: 'name', op, value: null } }, dialect)
+      expect(nullResult.parameters).toEqual([null])
+    }
+  }
+
+  expect(() => compile({ select: ['name'], where: { field: 'name', op: 'contains', value: 123 } }, 'duckdb')).toThrow(
+    'LIKE requires a string pattern',
+  )
+  expect(() =>
+    compileQuery(
+      { select: ['id'], where: { field: 'id', op: 'contains', value: '1' } },
+      { table: 'orders', dialect: 'duckdb', columns: [{ name: 'id', type: 'number' }] },
+    ),
+  ).toThrow('LIKE requires a string column: id')
+
+  const vquery = new VQuery()
+  await vquery.createDataset('items', [{ name: 'name', type: 'string' }], {
+    type: 'json',
+    rawDataset: [
+      { name: 'Save 50%_now!' },
+      { name: 'save 50%_NOW!' },
+      { name: 'Save 500xnow!' },
+      { name: 'C:\\path\\to_file' },
+      { name: null },
+    ],
+  })
+  const dataset = await vquery.connectDataset('items')
+  expect(
+    (await dataset.query({ select: ['name'], where: { field: 'name', op: 'contains', value: '50%_now!' } })).dataset,
+  ).toEqual([{ name: 'Save 50%_now!' }])
+  expect(
+    (await dataset.query({ select: ['name'], where: { field: 'name', op: 'icontains', value: '50%_now!' } })).dataset,
+  ).toEqual([{ name: 'Save 50%_now!' }, { name: 'save 50%_NOW!' }])
+  expect(
+    (await dataset.query({ select: ['name'], where: { field: 'name', op: 'not contains', value: '50%_now!' } }))
+      .dataset,
+  ).toEqual([{ name: 'save 50%_NOW!' }, { name: 'Save 500xnow!' }, { name: 'C:\\path\\to_file' }])
+  expect(
+    (await dataset.query({ select: ['name'], where: { field: 'name', op: 'not icontains', value: '50%_now!' } }))
+      .dataset,
+  ).toEqual([{ name: 'Save 500xnow!' }, { name: 'C:\\path\\to_file' }])
+  expect(
+    (await dataset.query({ select: ['name'], where: { field: 'name', op: 'contains', value: '\\to_' } })).dataset,
+  ).toEqual([{ name: 'C:\\path\\to_file' }])
+  expect(
+    (await dataset.query({ select: ['name'], where: { field: 'name', op: 'contains', value: '' } })).dataset,
+  ).toHaveLength(4)
+  expect(
+    (await dataset.query({ select: ['name'], where: { field: 'name', op: 'contains', value: null } })).dataset,
+  ).toEqual([])
+  await vquery.close()
 })
