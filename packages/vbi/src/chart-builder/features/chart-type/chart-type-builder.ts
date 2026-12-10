@@ -1,4 +1,3 @@
-import { ChartTypeEnum } from '@visactor/vseed'
 import type { ObserveCallback } from 'src/types'
 import type * as Y from 'yjs'
 import {
@@ -9,6 +8,7 @@ import {
   getRecommendedMeasureEncodingsForChartType,
   getSupportedMeasureEncodingsForChartType,
 } from './measure-encoding'
+import { getAvailableChartTypes } from './metadata'
 import { reapplyDimensionEncodings } from './reapply-dimension-encodings'
 import { reapplyMeasureEncodings } from './reapply-measure-encodings'
 
@@ -110,38 +110,6 @@ export class ChartTypeBuilder {
    * @description 获取所有支持的图表类型
    */
   getAvailableChartTypes(): string[] {
-    return [
-      ChartTypeEnum.Table,
-      ChartTypeEnum.PivotTable,
-      ChartTypeEnum.Column,
-      ChartTypeEnum.ColumnParallel,
-      ChartTypeEnum.ColumnPercent,
-      ChartTypeEnum.Bar,
-      ChartTypeEnum.BarParallel,
-      ChartTypeEnum.BarPercent,
-      ChartTypeEnum.Line,
-      ChartTypeEnum.Area,
-      ChartTypeEnum.AreaPercent,
-      ChartTypeEnum.DualAxis,
-      ChartTypeEnum.Scatter,
-      ChartTypeEnum.Pie,
-      ChartTypeEnum.Donut,
-      ChartTypeEnum.Rose,
-      ChartTypeEnum.RoseParallel,
-      ChartTypeEnum.Radar,
-      ChartTypeEnum.Funnel,
-      ChartTypeEnum.Heatmap,
-      ChartTypeEnum.TreeMap,
-      ChartTypeEnum.Sunburst,
-      ChartTypeEnum.CirclePacking,
-      ChartTypeEnum.Sankey,
-      ChartTypeEnum.HierarchySankey,
-      ChartTypeEnum.RaceBar,
-      ChartTypeEnum.RaceColumn,
-      ChartTypeEnum.RaceLine,
-      ChartTypeEnum.RaceScatter,
-      ChartTypeEnum.RacePie,
-      ChartTypeEnum.RaceDonut,
-    ]
+    return getAvailableChartTypes()
   }
 }

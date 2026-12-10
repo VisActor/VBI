@@ -1,9 +1,33 @@
 import { isUrl } from './url'
-import type { DatasetSourceType, DatasetSourceValue, RawDatasetSource } from '../../types'
+import type {
+  DatasetSource,
+  DatasetSourceType,
+  DatasetSourceValue,
+  LoadDatasetOptions,
+  RawDatasetSource,
+  RowTuple,
+  TidyDatum,
+} from '../../types'
 
 const MIME_TYPES: Record<DatasetSourceType, string> = {
   csv: 'text/csv',
   json: 'application/json',
+  rows: 'application/json',
+}
+
+const isRecordArray = (value: unknown[]): value is TidyDatum[] =>
+  value.every((item) => typeof item === 'object' && item !== null && !Array.isArray(item))
+
+const createLazySource = (type: 'json' | 'rows', rows: readonly TidyDatum[] | readonly RowTuple[]): DatasetSource => {
+  let cachedBlob: Blob | undefined
+  return {
+    type,
+    rows,
+    get blob() {
+      cachedBlob ??= new Blob([JSON.stringify(rows)], { type: MIME_TYPES[type] })
+      return cachedBlob
+    },
+  }
 }
 
 export class DatasetSourceBuilder {
@@ -19,8 +43,21 @@ export class DatasetSourceBuilder {
     return new DatasetSourceBuilder(raw)
   }
 
-  public async build() {
-    const blob = await this.convertToBlob(this.type, this.value)
+  public async build(options?: LoadDatasetOptions): Promise<DatasetSource> {
+    options?.signal?.throwIfAborted()
+
+    if (this.type === 'rows') {
+      if (!Array.isArray(this.value)) {
+        throw new Error('Rows dataset must be a 2D array')
+      }
+      return createLazySource('rows', this.value as unknown as readonly RowTuple[])
+    }
+
+    if (this.type === 'json' && Array.isArray(this.value) && isRecordArray(this.value)) {
+      return createLazySource('json', this.value)
+    }
+
+    const blob = await this.convertToBlob(this.type, this.value, options)
 
     return {
       type: this.type,
@@ -31,13 +68,17 @@ export class DatasetSourceBuilder {
   /**
    * Convert different types of data to Blob
    */
-  private async convertToBlob(type: DatasetSourceType, value: DatasetSourceValue): Promise<Blob> {
+  private async convertToBlob(
+    type: DatasetSourceType,
+    value: DatasetSourceValue,
+    options?: LoadDatasetOptions,
+  ): Promise<Blob> {
     if (value instanceof Blob) {
       return value
     }
 
     if (typeof value === 'string' && isUrl(value)) {
-      const response = await fetch(value)
+      const response = options?.signal ? await fetch(value, { signal: options.signal }) : await fetch(value)
       return await response.blob()
     }
 

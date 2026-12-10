@@ -18,4 +18,12 @@ export class DimensionNodeBuilder extends QueryDimensionNodeBuilder<VBIDimension
     this.yMap.set('encoding', encoding)
     return this
   }
+
+  /**
+   * @description 清除图表编码位置
+   */
+  clearEncoding(): this {
+    this.yMap.delete('encoding')
+    return this
+  }
 }

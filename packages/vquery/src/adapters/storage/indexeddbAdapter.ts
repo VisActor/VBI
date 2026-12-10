@@ -54,7 +54,10 @@ export class IndexedDBAdapter implements StorageAdapter {
     if (!this.db) {
       return Promise.reject('DB is not open')
     }
-    const record: StoredDataset = { datasetId, datasetSchema, datasetSource }
+    const normalizedSource = datasetSource?.rows
+      ? { type: datasetSource.type, blob: datasetSource.blob }
+      : datasetSource
+    const record: StoredDataset = { datasetId, datasetSchema, datasetSource: normalizedSource }
     return idbPut(this.db, this.datasetStoreName, record).then(() => undefined)
   }
 

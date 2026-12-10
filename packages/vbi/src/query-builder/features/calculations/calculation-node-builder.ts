@@ -3,12 +3,17 @@ import { zVBICalculation, type VBICalculation } from 'src/types/queryDSL/calcula
 import type { VBISort } from 'src/types/queryDSL/sort'
 
 /** @description 计算列节点构建器，配置表达式、名称和排序。 */
-export class CalculationNodeBuilder {
-  constructor(private yMap: Y.Map<any>) {}
+export class CalculationNodeBuilder<TNode extends VBICalculation = VBICalculation> {
+  constructor(protected yMap: Y.Map<any>) {}
 
   /** @description 获取计算列 ID。 */
   getId(): string {
     return this.yMap.get('id')
+  }
+
+  /** @description 获取显示名称。 */
+  getAlias(): string {
+    return this.yMap.get('alias')
   }
 
   /** @description 获取局部 SQL 表达式。 */
@@ -51,7 +56,7 @@ export class CalculationNodeBuilder {
   }
 
   /** @description 导出计算列配置。 */
-  toJSON(): VBICalculation {
-    return structuredClone(this.yMap.toJSON()) as VBICalculation
+  toJSON(): TNode {
+    return structuredClone(this.yMap.toJSON()) as TNode
   }
 }

@@ -84,12 +84,6 @@ describe('query / QueryMode', () => {
       expect(builder.buildVQuery()).toMatchInlineSnapshot(`
         {
           "limit": 5,
-          "orderBy": [
-            {
-              "field": "region",
-              "order": "asc",
-            },
-          ],
           "select": [
             {
               "alias": "sales",
@@ -106,24 +100,24 @@ describe('query / QueryMode', () => {
         {
           "dataset": [
             {
-              "region": "东北",
-              "sales": 2368.8,
+              "region": "华东",
+              "sales": 129.696,
             },
             {
-              "region": "东北",
-              "sales": 4127.76,
+              "region": "西南",
+              "sales": 125.44,
             },
             {
-              "region": "东北",
-              "sales": 12183.36,
+              "region": "西南",
+              "sales": 31.92,
             },
             {
-              "region": "东北",
-              "sales": 2999.36,
+              "region": "华东",
+              "sales": 321.216,
             },
             {
-              "region": "东北",
-              "sales": 510.44,
+              "region": "中南",
+              "sales": 1375.92,
             },
           ],
         }

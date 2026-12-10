@@ -3,6 +3,7 @@ import type { ObserveDeepCallback } from 'src/types/builder/observe'
 import type { VBIQueryDimension } from 'src/types/queryDSL'
 import { QueryDimensionNodeBuilder } from './dim-node-builder'
 import { id } from 'src/utils/id'
+import { moveYArrayItem } from 'src/query-builder/utils/move-y-array-item'
 import {
   getOrCreateDimensions,
   locateDimensionIndexById,
@@ -33,8 +34,11 @@ export abstract class QueryDimensionsBuilderBase<
    * @param field - 字段名
    * @param callback - 回调函数
    */
-  add(field: string, callback: (node: TNode) => void): this {
+  add(field: string, callback: (node: TNode) => void, options?: { id?: string }): this {
     const dimension = this.createField(field)
+    if (options?.id) {
+      dimension.id = options.id
+    }
 
     const yMap = new Y.Map<any>()
     this.doc.transact(() => {
@@ -48,6 +52,17 @@ export abstract class QueryDimensionsBuilderBase<
       callback(node)
     })
 
+    return this
+  }
+
+  /**
+   * @description 移动指定 ID 的维度到目标索引位置
+   * @param id - 维度 ID
+   * @param toIndex - 目标索引
+   */
+  move(id: string, toIndex: number): this {
+    const dimensions = getOrCreateDimensions(this.dsl)
+    moveYArrayItem(dimensions, id, toIndex)
     return this
   }
 

@@ -1,6 +1,7 @@
 import * as Y from 'yjs'
 import type { VBIWhereGroup } from 'src/types/queryDSL'
 import { id } from 'src/utils/id'
+import { moveYArrayItem } from 'src/query-builder/utils/move-y-array-item'
 import { WhereFilterNodeBuilder } from './where-node-builder'
 import { createWhereGroup } from './where-utils'
 
@@ -42,10 +43,10 @@ export class WhereGroupBuilder {
    * @param field - 字段名
    * @param callback - 回调函数
    */
-  add(field: string, callback: (node: WhereFilterNodeBuilder) => void): this {
+  add(field: string, callback: (node: WhereFilterNodeBuilder) => void, options?: { id?: string }): this {
     this.getConditions().doc!.transact(() => {
       const yMap = new Y.Map<any>()
-      yMap.set('id', id.uuid())
+      yMap.set('id', options?.id ?? id.uuid())
       yMap.set('field', field)
 
       this.getConditions().push([yMap])
@@ -61,15 +62,23 @@ export class WhereGroupBuilder {
    * @param op - 逻辑操作符
    * @param callback - 回调函数
    */
-  addGroup(op: 'and' | 'or', callback: (group: WhereGroupBuilder) => void): this {
+  addGroup(op: 'and' | 'or', callback: (group: WhereGroupBuilder) => void, options?: { id?: string }): this {
     this.getConditions().doc!.transact(() => {
-      const yMap = createWhereGroup(op, id.uuid())
+      const yMap = createWhereGroup(op, options?.id ?? id.uuid())
 
       this.getConditions().push([yMap])
 
       const group = new WhereGroupBuilder(yMap)
       callback(group)
     })
+    return this
+  }
+
+  /**
+   * @description 移动当前分组内指定 ID 的子项到目标索引位置
+   */
+  move(id: string, toIndex: number): this {
+    moveYArrayItem(this.getConditions(), id, toIndex)
     return this
   }
 

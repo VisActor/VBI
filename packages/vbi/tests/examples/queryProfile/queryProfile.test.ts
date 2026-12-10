@@ -212,12 +212,6 @@ describe('query / QueryProfile', () => {
       expect(builder.buildVQuery()).toMatchInlineSnapshot(`
         {
           "limit": 10000,
-          "orderBy": [
-            {
-              "field": "productType",
-              "order": "asc",
-            },
-          ],
           "select": [
             {
               "alias": "productType",

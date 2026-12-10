@@ -10,11 +10,28 @@ export const queryFromChart = (chart: VBIChartDSL): VBIQueryDSL => ({
     .map(({ id, field, alias, aggregate, sort }) => ({ id, field, alias, aggregate, sort })),
   measures: chart.measures
     .filter((node): node is VBIMeasure => !('children' in node))
-    .map(({ id, field, alias, aggregate, sort }) => ({ id, field, alias, aggregate, sort })),
+    .map(({ id, field, alias, aggregate, where, sort }) => ({
+      id,
+      field,
+      alias,
+      aggregate,
+      ...(where ? { where } : {}),
+      sort,
+    })),
   whereFilter: chart.whereFilter,
   havingFilter: chart.havingFilter,
   queryMode: chart.queryMode,
   limit: chart.limit,
   version: chart.version,
-  ...(chart.calculations ? { calculations: chart.calculations } : {}),
+  ...(chart.calculations
+    ? {
+        calculations: chart.calculations.map(({ id, alias, expr, parameters, sort }) => ({
+          id,
+          alias,
+          expr,
+          ...(parameters ? { parameters } : {}),
+          ...(sort ? { sort } : {}),
+        })),
+      }
+    : {}),
 })

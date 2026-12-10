@@ -1,1 +1,1 @@
-export type { VBIInsightDSL, VBIInsightDSLInput } from './insight'
+export { zVBIInsightDSL, type VBIInsightDSL, type VBIInsightDSLInput } from './insight'

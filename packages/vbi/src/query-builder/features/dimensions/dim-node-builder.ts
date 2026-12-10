@@ -23,6 +23,29 @@ export class QueryDimensionNodeBuilder<TNode extends VBIQueryDimension = VBIQuer
   }
 
   /**
+   * @description 设置字段名
+   * @param field - 字段名
+   */
+  setField(field: string): this {
+    this.yMap.set('field', field)
+    return this
+  }
+
+  /**
+   * @description 获取显示名称
+   */
+  getAlias(): string {
+    return this.yMap.get('alias')
+  }
+
+  /**
+   * @description 获取日期聚合配置
+   */
+  getAggregate(): VBIQueryDimension['aggregate'] | undefined {
+    return this.yMap.get('aggregate')
+  }
+
+  /**
    * @description 获取排序配置
    */
   getSort(): VBISort | undefined {

@@ -1,6 +1,7 @@
 import * as Y from 'yjs'
 import type { VBIHavingGroup } from 'src/types/queryDSL'
 import { id } from 'src/utils/id'
+import { moveYArrayItem } from 'src/query-builder/utils/move-y-array-item'
 import { HavingFilterNodeBuilder } from './having-node-builder'
 import { createHavingGroup } from './having-utils'
 
@@ -42,10 +43,10 @@ export class HavingGroupBuilder {
    * @param field - 字段名
    * @param callback - 回调函数
    */
-  add(field: string, callback: (node: HavingFilterNodeBuilder) => void): this {
+  add(field: string, callback: (node: HavingFilterNodeBuilder) => void, options?: { id?: string }): this {
     this.getConditions().doc!.transact(() => {
       const yMap = new Y.Map<any>()
-      yMap.set('id', id.uuid())
+      yMap.set('id', options?.id ?? id.uuid())
       yMap.set('field', field)
       yMap.set('aggregate', { func: 'sum' })
 
@@ -62,15 +63,23 @@ export class HavingGroupBuilder {
    * @param op - 逻辑操作符
    * @param callback - 回调函数
    */
-  addGroup(op: 'and' | 'or', callback: (group: HavingGroupBuilder) => void): this {
+  addGroup(op: 'and' | 'or', callback: (group: HavingGroupBuilder) => void, options?: { id?: string }): this {
     this.getConditions().doc!.transact(() => {
-      const yMap = createHavingGroup(op, id.uuid())
+      const yMap = createHavingGroup(op, options?.id ?? id.uuid())
 
       this.getConditions().push([yMap])
 
       const group = new HavingGroupBuilder(yMap)
       callback(group)
     })
+    return this
+  }
+
+  /**
+   * @description 移动当前分组内指定 ID 的子项到目标索引位置
+   */
+  move(id: string, toIndex: number): this {
+    moveYArrayItem(this.getConditions(), id, toIndex)
     return this
   }
 

@@ -1,5 +1,9 @@
-import type { DatasetColumn, DatasetSource } from '../../types'
+import type { DatasetColumn, DatasetSource, LoadDatasetOptions, RowTuple } from '../../types'
 import type { DataRow } from '../types'
+
+const DEFAULT_CHUNK_SIZE = 4096
+
+const yieldToMain = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
 
 const castValue = (value: unknown, column: DatasetColumn): unknown => {
   if (value === null || value === undefined || (value === '' && column.type !== 'string')) return null
@@ -10,11 +14,53 @@ const castValue = (value: unknown, column: DatasetColumn): unknown => {
   return typeof value === 'string' ? value : String(value)
 }
 
-const shapeRows = (rows: DataRow[], columns: DatasetColumn[]): DataRow[] => {
-  if (columns.length === 0) return rows
-  return rows.map((row) =>
-    Object.fromEntries(columns.map((column) => [column.name, castValue(row[column.name], column)])),
-  )
+const mapRecordRow = (row: DataRow, columns: DatasetColumn[]): DataRow => {
+  const shaped: DataRow = {}
+  for (let i = 0; i < columns.length; i += 1) {
+    const column = columns[i]
+    shaped[column.name] = castValue(row[column.name], column)
+  }
+  return shaped
+}
+
+const mapTupleRow = (row: RowTuple, columns: DatasetColumn[]): DataRow => {
+  const shaped: DataRow = {}
+  for (let i = 0; i < columns.length; i += 1) {
+    const column = columns[i]
+    shaped[column.name] = castValue(row[i], column)
+  }
+  return shaped
+}
+
+const shapeChunked = async <T>(
+  rows: readonly T[],
+  mapRow: (row: T) => DataRow,
+  options?: LoadDatasetOptions,
+): Promise<DataRow[]> => {
+  const chunkSize = options?.chunkSize && options.chunkSize > 0 ? options.chunkSize : DEFAULT_CHUNK_SIZE
+  const signal = options?.signal
+  const result = new Array<DataRow>(rows.length)
+  for (let start = 0; start < rows.length; start += chunkSize) {
+    signal?.throwIfAborted()
+    const end = Math.min(start + chunkSize, rows.length)
+    for (let i = start; i < end; i += 1) {
+      result[i] = mapRow(rows[i])
+    }
+    if (end < rows.length) {
+      await yieldToMain()
+    }
+  }
+  signal?.throwIfAborted()
+  return result
+}
+
+const shapeRows = async (
+  rows: readonly DataRow[],
+  columns: DatasetColumn[],
+  options?: LoadDatasetOptions,
+): Promise<DataRow[]> => {
+  if (columns.length === 0) return [...rows]
+  return shapeChunked(rows, (row) => mapRecordRow(row, columns), options)
 }
 
 const parseCsvRows = (text: string): string[][] => {
@@ -80,7 +126,23 @@ const parseJson = (text: string): DataRow[] => {
   throw new Error('JSON dataset must contain an object or an array of objects')
 }
 
-export const loadRows = async (source: DatasetSource, columns: DatasetColumn[]): Promise<DataRow[]> => {
+export const loadRows = async (
+  source: DatasetSource,
+  columns: DatasetColumn[],
+  options?: LoadDatasetOptions,
+): Promise<DataRow[]> => {
+  options?.signal?.throwIfAborted()
+  if (source.rows) {
+    if (source.type === 'rows') {
+      return shapeChunked(source.rows as readonly RowTuple[], (row) => mapTupleRow(row, columns), options)
+    }
+    return shapeRows(source.rows as readonly DataRow[], columns, options)
+  }
   const text = await source.blob.text()
-  return shapeRows(source.type === 'csv' ? parseCsv(text) : parseJson(text), columns)
+  options?.signal?.throwIfAborted()
+  if (source.type === 'rows') {
+    const parsed = JSON.parse(text.trim() || '[]') as RowTuple[]
+    return shapeChunked(parsed, (row) => mapTupleRow(row, columns), options)
+  }
+  return shapeRows(source.type === 'csv' ? parseCsv(text) : parseJson(text), columns, options)
 }

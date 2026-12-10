@@ -1,6 +1,22 @@
+export { ChartCalculationsBuilder, ChartCalculationNodeBuilder } from './calculations'
 export { MeasuresBuilder } from './measures'
 export { DimensionsBuilder } from './dimensions'
-export { ChartTypeBuilder } from './chart-type'
+export {
+  ChartTypeBuilder,
+  getAvailableChartTypes,
+  getMissingRequiredChannels,
+  getRecommendedDimensionEncodingsForChartType,
+  getRecommendedMeasureEncodingsForChartType,
+  getRequiredChannelsForChartType,
+  getSupportedAggregatesForFieldType,
+  getSupportedDimensionEncodingsForChartType,
+  getSupportedMeasureEncodingsForChartType,
+  type ChartChannelValidationInput,
+  type ChartRequiredChannels,
+  type SupportedDimensionEncoding,
+  type SupportedMeasureEncoding,
+  type VBIFieldType,
+} from './chart-type'
 export { ChartInstanceBuilder } from './instance'
 export { WhereFilterBuilder, WhereGroupBuilder } from '../../query-builder/features/whereFilter'
 export { HavingFilterBuilder } from '../../query-builder/features/havingFilter'

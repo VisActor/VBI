@@ -5,6 +5,7 @@ import { validateCalculations } from 'src/query-builder/modules/validate-calcula
 import { resolveVBIChartBuilderAdapters } from 'src/chart-builder/adapters/vquery-vseed'
 import type { DefaultVBIQueryDSL, DefaultVBISeedDSL } from 'src/chart-builder/adapters/vquery-vseed'
 import {
+  ChartCalculationsBuilder,
   DimensionsBuilder,
   MeasuresBuilder,
   ChartTypeBuilder,
@@ -13,15 +14,18 @@ import {
   LocaleBuilder,
 } from './features'
 
-import type {
-  BuildVSeedOptions,
-  QueryOptions,
-  VBIQueryResult,
-  VBIChartDSL,
-  VBIChartBuilderAdapters,
-  VBIChartBuilderInterface,
-  VBIChartBuilderOptions,
+import {
+  zVBIChartDSL,
+  type BuildVSeedOptions,
+  type QueryOptions,
+  type VBIQueryResult,
+  type VBIChartDSL,
+  type VBIChartDSLInput,
+  type VBIChartBuilderAdapters,
+  type VBIChartBuilderInterface,
+  type VBIChartBuilderOptions,
 } from 'src/types'
+import { replaceFilterGroup, replaceYArrayItems } from 'src/query-builder/utils/move-y-array-item'
 import { buildVBIChartDSL, isEmptyVBIChartDSL } from './modules'
 
 export class VBIChartBuilder<TQueryDSL = DefaultVBIQueryDSL, TSeedDSL = DefaultVBISeedDSL>
@@ -35,6 +39,7 @@ export class VBIChartBuilder<TQueryDSL = DefaultVBIQueryDSL, TSeedDSL = DefaultV
   public instance: ChartInstanceBuilder
   declare public measures: MeasuresBuilder
   declare public dimensions: DimensionsBuilder
+  declare public calculations: ChartCalculationsBuilder
   public theme: ThemeBuilder
   public locale: LocaleBuilder
 
@@ -86,6 +91,28 @@ export class VBIChartBuilder<TQueryDSL = DefaultVBIQueryDSL, TSeedDSL = DefaultV
 
   public build = (): VBIChartDSL => buildVBIChartDSL(this.dsl)
 
+  /** @description 在单次事务中全量替换图表配置，原地更新集合容器并计为一步撤销。 */
+  public replaceDSL = (input: VBIChartDSLInput): void => {
+    const chart = zVBIChartDSL.parse(input)
+    this.transact(() => {
+      if (chart.uuid) this.dsl.set('uuid', chart.uuid)
+      this.dsl.set('connectorId', chart.connectorId)
+      this.dsl.set('chartType', chart.chartType)
+      this.dsl.set('theme', chart.theme)
+      this.dsl.set('locale', chart.locale)
+      this.dsl.set('version', chart.version)
+      if (chart.limit !== undefined) this.dsl.set('limit', chart.limit)
+      else this.dsl.delete('limit')
+      if (chart.queryMode !== undefined) this.dsl.set('queryMode', chart.queryMode)
+      else this.dsl.delete('queryMode')
+      replaceYArrayItems(this.dsl.get('dimensions'), chart.dimensions, 'field')
+      replaceYArrayItems(this.dsl.get('measures'), chart.measures, 'field')
+      replaceYArrayItems(this.dsl.get('calculations'), chart.calculations)
+      replaceFilterGroup(this.dsl.get('whereFilter'), chart.whereFilter)
+      replaceFilterGroup(this.dsl.get('havingFilter'), chart.havingFilter)
+    })
+  }
+
   public isEmpty = (): boolean => isEmptyVBIChartDSL(this.dsl)
 
   protected createDimensions(): DimensionsBuilder {
@@ -93,5 +120,8 @@ export class VBIChartBuilder<TQueryDSL = DefaultVBIQueryDSL, TSeedDSL = DefaultV
   }
   protected createMeasures(): MeasuresBuilder {
     return new MeasuresBuilder(this.doc, this.dsl)
+  }
+  protected createCalculations(): ChartCalculationsBuilder {
+    return new ChartCalculationsBuilder(this.doc, this.dsl)
   }
 }

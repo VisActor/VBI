@@ -20,6 +20,14 @@ export class MeasureNodeBuilder extends QueryMeasureNodeBuilder<VBIMeasure> {
   }
 
   /**
+   * @description 清除图表编码位置
+   */
+  clearEncoding(): this {
+    this.yMap.delete('encoding')
+    return this
+  }
+
+  /**
    * @description 设置数值格式
    * @param format - 格式配置
    */

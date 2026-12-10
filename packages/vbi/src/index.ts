@@ -1,4 +1,6 @@
 export {
+  ChartCalculationsBuilder,
+  ChartCalculationNodeBuilder,
   ChartTypeBuilder,
   ChartInstanceBuilder,
   DimensionsBuilder,
@@ -11,6 +13,19 @@ export {
   UndoManager,
   VBIChartBuilder,
   WhereFilterBuilder,
+  getAvailableChartTypes,
+  getMissingRequiredChannels,
+  getRecommendedDimensionEncodingsForChartType,
+  getRecommendedMeasureEncodingsForChartType,
+  getRequiredChannelsForChartType,
+  getSupportedAggregatesForFieldType,
+  getSupportedDimensionEncodingsForChartType,
+  getSupportedMeasureEncodingsForChartType,
+  type ChartChannelValidationInput,
+  type ChartRequiredChannels,
+  type SupportedDimensionEncoding,
+  type SupportedMeasureEncoding,
+  type VBIFieldType,
 } from './chart-builder'
 export { defaultVBIChartBuilderAdapters, resolveVBIChartBuilderAdapters } from './chart-builder/adapters'
 export type { UndoManagerOptions } from './query-builder/features/undo-manager/undo-manager'

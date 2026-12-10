@@ -2,7 +2,13 @@ import { loadRows } from '../../../dataset/source/loadRows'
 import type { DataRow } from '../../../dataset/types'
 import { executeSQL } from './execute'
 import { parseSQL } from '../../../sql/parser'
-import type { DatasetColumn, DatasetSource, QueryAdapter } from '../../../types'
+import type {
+  DatasetColumn,
+  DatasetSource,
+  LoadDatasetOptions,
+  QueryAdapter,
+  QueryExecutionOptions,
+} from '../../../types'
 
 class InMemoryTable {
   public readonly numRows: number
@@ -36,9 +42,14 @@ export class InMemoryQueryAdapter implements QueryAdapter {
     if (!this.isOpen) throw new Error('query adapter is not open')
   }
 
-  public loadDataset = async (datasetId: string, columns: DatasetColumn[], source: DatasetSource): Promise<void> => {
+  public loadDataset = async (
+    datasetId: string,
+    columns: DatasetColumn[],
+    source: DatasetSource,
+    options?: LoadDatasetOptions,
+  ): Promise<void> => {
     this.checkOpen()
-    this.datasets.set(datasetId, { columns, rows: await loadRows(source, columns) })
+    this.datasets.set(datasetId, { columns, rows: await loadRows(source, columns, options) })
   }
 
   public dropDataset = async (datasetId: string): Promise<void> => {
@@ -46,13 +57,15 @@ export class InMemoryQueryAdapter implements QueryAdapter {
     this.datasets.delete(datasetId)
   }
 
-  public query = async (sql: string) => {
+  public query = async (sql: string, options?: QueryExecutionOptions) => {
     this.checkOpen()
+    options?.signal?.throwIfAborted()
     const query = parseSQL(sql)
     let source = query
     while (source.subquery) source = source.subquery
     const rows = source.table ? this.datasets.get(source.table)?.rows : [{}]
     if (!rows) throw new Error(`Dataset ${source.table} is not loaded`)
+    options?.signal?.throwIfAborted()
     const dataset = executeSQL(query, rows)
     return { dataset, table: new InMemoryTable(dataset) }
   }

@@ -40,7 +40,7 @@ export abstract class QueryBuilderBase<TDSL> {
     doc.transact(() => ensureResourceUUID(this.dsl))
     this.dimensions = this.createDimensions()
     this.measures = this.createMeasures()
-    this.calculations = new CalculationsBuilder(doc, this.dsl)
+    this.calculations = this.createCalculations()
     this.whereFilter = new WhereFilterBuilder(doc, this.dsl)
     this.havingFilter = new HavingFilterBuilder(doc, this.dsl)
     this.limit = new LimitBuilder(doc, this.dsl)
@@ -82,6 +82,40 @@ export abstract class QueryBuilderBase<TDSL> {
     return result
   }
 
+  /** @description 在单个 Yjs 事务中执行多项变更，合并为一步撤销记录并统一通知订阅者。 */
+  public transact = <T>(fn: () => T, origin?: unknown): T => this.doc.transact(fn, origin)
+
+  /** @description 在事务结束且撤销栈更新后统一通知最新快照与撤销状态，返回取消订阅函数。 */
+  public subscribe = (listener: (state: { dsl: TDSL; canUndo: boolean; canRedo: boolean }) => void): (() => void) => {
+    let inTransaction = false
+    const notify = () => {
+      listener({
+        dsl: this.build(),
+        canUndo: this.undoManager.canUndo(),
+        canRedo: this.undoManager.canRedo(),
+      })
+    }
+    const onBeforeTransaction = () => {
+      inTransaction = true
+    }
+    const onAfterTransaction = () => {
+      inTransaction = false
+      notify()
+    }
+    this.doc.on('beforeTransaction', onBeforeTransaction)
+    this.doc.on('afterTransaction', onAfterTransaction)
+    const stopUndoObserve = this.undoManager.observe(() => {
+      if (!inTransaction) {
+        notify()
+      }
+    })
+    return () => {
+      this.doc.off('beforeTransaction', onBeforeTransaction)
+      this.doc.off('afterTransaction', onAfterTransaction)
+      stopUndoObserve()
+    }
+  }
+
   /** @description 订阅 DSL 顶层字段变化，不包含嵌套修改，也不触发首次通知。 */
   public observe(callback: ObserveCallback): void {
     this.dsl.observe(callback)
@@ -105,5 +139,8 @@ export abstract class QueryBuilderBase<TDSL> {
   }
   protected createMeasures(): QueryMeasuresBuilderBase {
     return new QueryMeasuresBuilder(this.doc, this.dsl)
+  }
+  protected createCalculations(): CalculationsBuilder {
+    return new CalculationsBuilder(this.doc, this.dsl)
   }
 }

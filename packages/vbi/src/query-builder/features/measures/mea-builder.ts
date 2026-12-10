@@ -3,6 +3,7 @@ import type { ObserveDeepCallback } from 'src/types/builder/observe'
 import type { VBIQueryMeasure } from 'src/types/queryDSL'
 import { QueryMeasureNodeBuilder } from './mea-node-builder'
 import { id } from 'src/utils/id'
+import { moveYArrayItem } from 'src/query-builder/utils/move-y-array-item'
 import {
   getOrCreateMeasures,
   locateMeasureIndexById,
@@ -33,8 +34,11 @@ export abstract class QueryMeasuresBuilderBase<
    * @param field - 字段名
    * @param callback - 回调函数
    */
-  add(field: string, callback: (node: TNode) => void): this {
+  add(field: string, callback: (node: TNode) => void, options?: { id?: string }): this {
     const measure = this.createField(field)
+    if (options?.id) {
+      measure.id = options.id
+    }
 
     const yMap = new Y.Map<any>()
 
@@ -48,6 +52,17 @@ export abstract class QueryMeasuresBuilderBase<
       const node = this.createNode(yMap)
       callback(node)
     })
+    return this
+  }
+
+  /**
+   * @description 移动指定 ID 的度量到目标索引位置
+   * @param id - 度量 ID
+   * @param toIndex - 目标索引
+   */
+  move(id: string, toIndex: number): this {
+    const measures = getOrCreateMeasures(this.dsl)
+    moveYArrayItem(measures, id, toIndex)
     return this
   }
 

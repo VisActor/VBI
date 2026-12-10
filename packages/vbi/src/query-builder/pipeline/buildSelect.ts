@@ -1,5 +1,6 @@
 import type { buildPipe } from './types'
 import { mapAggregateForVQuery, mapDimensionAggregateForVQuery } from './aggregateMap'
+import { compileWhereGroup } from './buildWhere'
 
 export const buildSelect: buildPipe = (queryDSL, context) => {
   const { vbiDSL } = context
@@ -10,6 +11,7 @@ export const buildSelect: buildPipe = (queryDSL, context) => {
     field: measure.field,
     alias: measure.id,
     aggr: mapAggregateForVQuery(measure.aggregate),
+    ...(measure.where && measure.where.conditions.length > 0 ? { when: compileWhereGroup(measure.where) } : {}),
   }))
 
   const dimensionSelects = dimensions.map((dimension) => {

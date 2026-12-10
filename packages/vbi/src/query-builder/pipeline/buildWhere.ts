@@ -2,6 +2,8 @@ import type { buildPipe } from './types'
 import type { VBIWhereDatePredicate, VBIWhereFilter, VBIWhereClause, VBIWhereGroup } from 'src/types/queryDSL'
 import { resolveDatePredicate } from './resolveDatePredicate'
 
+export const compileWhereGroup = (group: VBIWhereGroup): any => mapGroupToCondition(group)
+
 export const buildWhere: buildPipe = (queryDSL, context) => {
   const { vbiDSL } = context
   const whereFilter = vbiDSL.whereFilter
@@ -10,7 +12,7 @@ export const buildWhere: buildPipe = (queryDSL, context) => {
     return queryDSL
   }
 
-  return { ...queryDSL, where: mapGroupToCondition(whereFilter) }
+  return { ...queryDSL, where: compileWhereGroup(whereFilter) }
 }
 
 function isWhereGroup(clause: VBIWhereClause): clause is VBIWhereGroup {

@@ -23,6 +23,7 @@ export const zVBIQueryMeasure = z
     field: z.string(),
     alias: z.string(),
     aggregate: zAggregate,
+    where: zVBIWhereGroup.optional(),
     sort: zVBISort.optional(),
   })
   .strict()

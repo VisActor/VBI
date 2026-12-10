@@ -1,4 +1,13 @@
-import type { DatasetColumn, DatasetSource, RawDatasetSource, QueryDSL, QueryAdapter, StorageAdapter } from '../types'
+import type {
+  DatasetColumn,
+  DatasetSource,
+  LoadDatasetOptions,
+  QueryAdapter,
+  QueryDSL,
+  QueryExecutionOptions,
+  RawDatasetSource,
+  StorageAdapter,
+} from '../types'
 import { convertDSLToDuckDB } from '../sql/compiler'
 import { DatasetSourceBuilder } from './source/builder'
 
@@ -14,7 +23,12 @@ export class Dataset {
     this._datasetId = datasetId
   }
 
-  public async init(temporaryColumns?: DatasetColumn[], temporaryDatasetSource?: DatasetSource) {
+  public async init(
+    temporaryColumns?: DatasetColumn[],
+    temporaryDatasetSource?: DatasetSource,
+    options?: LoadDatasetOptions,
+  ) {
+    options?.signal?.throwIfAborted()
     const datasetInfo = await this.storageAdapter.readDataset(this._datasetId)
     if (!datasetInfo) {
       throw new Error(`Dataset ${this._datasetId} not found`)
@@ -24,20 +38,28 @@ export class Dataset {
     const datasetSource = temporaryDatasetSource ?? datasetInfo.datasetSource
 
     if (columns.length > 0 && datasetSource) {
-      await this.createOrReplaceView(columns, datasetSource)
+      await this.createOrReplaceView(columns, datasetSource, options)
     }
     this.temporaryColumns = temporaryColumns
   }
 
-  public async createOrReplaceView(columns: DatasetColumn[], datasetSource: DatasetSource) {
+  public async createOrReplaceView(
+    columns: DatasetColumn[],
+    datasetSource: DatasetSource,
+    options?: LoadDatasetOptions,
+  ) {
     if (!datasetSource) {
       return
     }
 
-    if (!['csv', 'json'].includes(datasetSource.type)) {
+    if (!['csv', 'json', 'rows'].includes(datasetSource.type)) {
       throw new Error(`Unsupported dataSource type: ${datasetSource.type}`)
     }
-    await this.queryAdapter.loadDataset(this._datasetId, columns, datasetSource)
+    if (options !== undefined) {
+      await this.queryAdapter.loadDataset(this._datasetId, columns, datasetSource, options)
+    } else {
+      await this.queryAdapter.loadDataset(this._datasetId, columns, datasetSource)
+    }
     this.temporaryColumns = columns
   }
 
@@ -46,27 +68,35 @@ export class Dataset {
    * Operations on the connection must be ordered by the caller. If reloading fails, the updated
    * metadata remains stored; call init() to retry. An empty schema follows init() and skips loading.
    */
-  public async replaceSource(columns: DatasetColumn[], rawDatasetSource: RawDatasetSource): Promise<void> {
+  public async replaceSource(
+    columns: DatasetColumn[],
+    rawDatasetSource: RawDatasetSource,
+    options?: LoadDatasetOptions,
+  ): Promise<void> {
+    options?.signal?.throwIfAborted()
     const datasetInfo = await this.storageAdapter.readDataset(this._datasetId)
     if (!datasetInfo) {
       throw new Error(`Dataset ${this._datasetId} not found`)
     }
 
-    const datasetSource = await DatasetSourceBuilder.from(rawDatasetSource).build()
+    const datasetSource = await DatasetSourceBuilder.from(rawDatasetSource).build(options)
     await this.storageAdapter.writeDataset(this._datasetId, { ...datasetInfo.datasetSchema, columns }, datasetSource)
-    await this.init()
+    await this.init(undefined, undefined, options)
   }
 
-  public async query<T extends Record<string, unknown>>(queryDSL: QueryDSL<T>) {
+  public async query<T extends Record<string, unknown>>(queryDSL: QueryDSL<T>, options?: QueryExecutionOptions) {
+    options?.signal?.throwIfAborted()
     const columns =
       this.temporaryColumns ?? (await this.storageAdapter.readDataset(this._datasetId))?.datasetSchema.columns
     const sql = convertDSLToDuckDB(queryDSL, this.datasetId, { columns })
-    return this.queryBySQL(sql)
+    return this.queryBySQL(sql, options)
   }
 
-  public async queryBySQL(sql: string) {
+  public async queryBySQL(sql: string, options?: QueryExecutionOptions) {
+    options?.signal?.throwIfAborted()
     const start = performance.now()
-    const result = await this.queryAdapter.query(sql)
+    const result =
+      options !== undefined ? await this.queryAdapter.query(sql, options) : await this.queryAdapter.query(sql)
     const end = performance.now()
 
     return {

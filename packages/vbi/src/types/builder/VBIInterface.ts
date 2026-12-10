@@ -1,13 +1,13 @@
 import type { BinsOptions, BinsResult, ProfileOptions, ProfileResult } from 'src/query-builder/types'
-import type { CalculationsBuilder } from 'src/query-builder/features/calculations/calculations-builder'
 import type { DefaultVBIQueryDSL, DefaultVBISeedDSL } from 'src/chart-builder/adapters/vquery-vseed/types'
-import type { VBIChartDSL } from '../chartDSL'
+import type { VBIChartDSL, VBIChartDSLInput } from '../chartDSL'
 import type { BuildVSeedOptions } from './build-vseed'
 import type { QueryOptions } from './query'
 import type { VBIChartBuilderAdapters } from './adapter'
 import type { VBIQueryResult } from '../connector'
 import type { ObserveCallback, ObserveDeepCallback } from './observe'
 import type {
+  ChartCalculationsBuilder,
   MeasuresBuilder,
   DimensionsBuilder,
   ChartTypeBuilder,
@@ -32,7 +32,7 @@ export interface VBIChartBuilderInterface<TQueryDSL = DefaultVBIQueryDSL, TSeedD
   instance: ChartInstanceBuilder
   measures: MeasuresBuilder
   dimensions: DimensionsBuilder
-  calculations: CalculationsBuilder
+  calculations: ChartCalculationsBuilder
   havingFilter: HavingFilterBuilder
   whereFilter: WhereFilterBuilder
   theme: ThemeBuilder
@@ -50,6 +50,9 @@ export interface VBIChartBuilderInterface<TQueryDSL = DefaultVBIQueryDSL, TSeedD
   queryProfile: (options?: ProfileOptions) => Promise<ProfileResult>
   queryBins: (options?: BinsOptions) => Promise<BinsResult>
   build: () => VBIChartDSL
+  replaceDSL: (input: VBIChartDSLInput) => void
+  transact: <T>(fn: () => T, origin?: unknown) => T
+  subscribe: (listener: (state: { dsl: VBIChartDSL; canUndo: boolean; canRedo: boolean }) => void) => () => void
   isEmpty: () => boolean
   observe: (callback: ObserveCallback) => void
   unobserve: (callback: ObserveCallback) => void
