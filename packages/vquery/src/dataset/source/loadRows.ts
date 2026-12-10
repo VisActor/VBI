@@ -32,12 +32,22 @@ const mapTupleRow = (row: RowTuple, columns: DatasetColumn[]): DataRow => {
   return shaped
 }
 
+const assertRowTuples = (value: unknown): readonly RowTuple[] => {
+  if (!Array.isArray(value) || !value.every(Array.isArray)) {
+    throw new Error('Rows dataset must be a 2D array')
+  }
+  return value as readonly RowTuple[]
+}
+
 const shapeChunked = async <T>(
   rows: readonly T[],
   mapRow: (row: T) => DataRow,
   options?: LoadDatasetOptions,
 ): Promise<DataRow[]> => {
-  const chunkSize = options?.chunkSize && options.chunkSize > 0 ? options.chunkSize : DEFAULT_CHUNK_SIZE
+  const chunkSize =
+    typeof options?.chunkSize === 'number' && Number.isFinite(options.chunkSize) && options.chunkSize >= 1
+      ? Math.floor(options.chunkSize)
+      : DEFAULT_CHUNK_SIZE
   const signal = options?.signal
   const result = new Array<DataRow>(rows.length)
   for (let start = 0; start < rows.length; start += chunkSize) {
@@ -134,15 +144,15 @@ export const loadRows = async (
   options?.signal?.throwIfAborted()
   if (source.rows) {
     if (source.type === 'rows') {
-      return shapeChunked(source.rows as readonly RowTuple[], (row) => mapTupleRow(row, columns), options)
+      return shapeChunked(assertRowTuples(source.rows), (row) => mapTupleRow(row, columns), options)
     }
     return shapeRows(source.rows as readonly DataRow[], columns, options)
   }
   const text = await source.blob.text()
   options?.signal?.throwIfAborted()
   if (source.type === 'rows') {
-    const parsed = JSON.parse(text.trim() || '[]') as RowTuple[]
-    return shapeChunked(parsed, (row) => mapTupleRow(row, columns), options)
+    const parsed: unknown = JSON.parse(text.trim() || '[]')
+    return shapeChunked(assertRowTuples(parsed), (row) => mapTupleRow(row, columns), options)
   }
   return shapeRows(source.type === 'csv' ? parseCsv(text) : parseJson(text), columns, options)
 }

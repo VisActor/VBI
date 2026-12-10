@@ -16,10 +16,11 @@ const cloneYValue = (value: unknown): unknown => {
 }
 
 export const moveYArrayItem = (array: Y.Array<any>, id: string, toIndex: number): void => {
+  if (Number.isNaN(toIndex)) return
   const items = array.toArray() as Y.Map<any>[]
   const fromIndex = items.findIndex((item) => item.get('id') === id)
   if (fromIndex === -1) return
-  const clamped = Math.max(0, Math.min(toIndex, items.length - 1))
+  const clamped = Math.max(0, Math.min(Math.trunc(toIndex), items.length - 1))
   if (clamped === fromIndex) return
   const clone = cloneYValue(items[fromIndex])
   array.doc!.transact(() => {

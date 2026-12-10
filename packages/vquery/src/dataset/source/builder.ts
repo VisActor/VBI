@@ -47,7 +47,7 @@ export class DatasetSourceBuilder {
     options?.signal?.throwIfAborted()
 
     if (this.type === 'rows') {
-      if (!Array.isArray(this.value)) {
+      if (!Array.isArray(this.value) || !this.value.every(Array.isArray)) {
         throw new Error('Rows dataset must be a 2D array')
       }
       return createLazySource('rows', this.value as unknown as readonly RowTuple[])
@@ -79,7 +79,9 @@ export class DatasetSourceBuilder {
 
     if (typeof value === 'string' && isUrl(value)) {
       const response = options?.signal ? await fetch(value, { signal: options.signal }) : await fetch(value)
-      return await response.blob()
+      const blob = await response.blob()
+      options?.signal?.throwIfAborted()
+      return blob
     }
 
     const mimeType = MIME_TYPES[type]

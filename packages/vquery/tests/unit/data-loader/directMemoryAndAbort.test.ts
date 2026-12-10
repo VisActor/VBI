@@ -68,6 +68,18 @@ describe('in-memory direct loading, 2D row tuples, chunking, and AbortSignal', (
     await expect(DatasetSourceBuilder.from({ type: 'rows', rawDataset: 'not-an-array' }).build()).rejects.toThrow(
       'Rows dataset must be a 2D array',
     )
+    await expect(
+      DatasetSourceBuilder.from({ type: 'rows', rawDataset: ['East', 'West'] as any }).build(),
+    ).rejects.toThrow('Rows dataset must be a 2D array')
+    await expect(loadRows({ type: 'rows', blob: new Blob(['{}']) }, columns)).rejects.toThrow(
+      'Rows dataset must be a 2D array',
+    )
+    await expect(loadRows({ type: 'rows', rows: ['bad'] as any, blob: new Blob(['[]']) }, columns)).rejects.toThrow(
+      'Rows dataset must be a 2D array',
+    )
+    // Fractional / invalid chunkSize values do not crash
+    expect(await loadRows(source, columns, { chunkSize: 1.5 })).toEqual(loaded)
+    expect(await loadRows(source, columns, { chunkSize: 0.5 })).toEqual(loaded)
     stringifySpy.mockRestore()
   })
 
@@ -121,13 +133,26 @@ describe('in-memory direct loading, 2D row tuples, chunking, and AbortSignal', (
     midController.abort(new Error('mid-abort'))
     await expect(pending).rejects.toThrow('mid-abort')
 
-    // URL fetch passes AbortSignal when provided
+    // URL fetch passes AbortSignal when provided, and checks abort after response.blob()
     const mockFetch = rstest.fn().mockResolvedValue({ blob: async () => new Blob(['[]']) })
     rstest.stubGlobal('fetch', mockFetch)
     await DatasetSourceBuilder.from({ type: 'json', rawDataset: 'https://example.com/data.json' }).build({
       signal: okController.signal,
     })
     expect(mockFetch).toHaveBeenCalledWith('https://example.com/data.json', { signal: okController.signal })
+
+    const postBlobController = new AbortController()
+    mockFetch.mockResolvedValueOnce({
+      blob: async () => {
+        postBlobController.abort(new Error('post-blob-abort'))
+        return new Blob(['[]'])
+      },
+    })
+    await expect(
+      DatasetSourceBuilder.from({ type: 'json', rawDataset: 'https://example.com/data.json' }).build({
+        signal: postBlobController.signal,
+      }),
+    ).rejects.toThrow('post-blob-abort')
 
     await vquery.close()
     rstest.unstubAllGlobals()
@@ -157,5 +182,17 @@ describe('in-memory direct loading, 2D row tuples, chunking, and AbortSignal', (
     expect(persisted.rows).toBeUndefined()
     expect(persisted.blob).toBeInstanceOf(Blob)
     expect(await persisted.blob.text()).toBe('[["East",10]]')
+
+    // Synchronous getter error rejects the returned Promise cleanly
+    const throwingSource = {
+      type: 'rows' as const,
+      rows: [['East', 10]],
+      get blob(): Blob {
+        throw new Error('serialization failed')
+      },
+    }
+    await expect(
+      adapter.writeDataset('ds2', { datasetId: 'ds2', datasetAlias: 'ds2', columns }, throwingSource),
+    ).rejects.toThrow('serialization failed')
   })
 })

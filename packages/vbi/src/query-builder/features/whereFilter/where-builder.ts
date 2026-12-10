@@ -58,7 +58,7 @@ export class WhereFilterBuilder {
   add(field: string, callback: (node: WhereFilterNodeBuilder) => void, options?: { id?: string }): WhereFilterBuilder {
     this.getConditions().doc!.transact(() => {
       const yMap = new Y.Map<any>()
-      yMap.set('id', options?.id ?? id.uuid())
+      yMap.set('id', options?.id || id.uuid())
       yMap.set('field', field)
 
       this.getConditions().push([yMap])
@@ -80,7 +80,7 @@ export class WhereFilterBuilder {
     options?: { id?: string },
   ): WhereFilterBuilder {
     this.getConditions().doc!.transact(() => {
-      const yMap = createWhereGroup(op, options?.id ?? id.uuid())
+      const yMap = createWhereGroup(op, options?.id || id.uuid())
 
       this.getConditions().push([yMap])
 

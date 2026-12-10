@@ -88,6 +88,7 @@ export abstract class QueryBuilderBase<TDSL> {
   /** @description 在事务结束且撤销栈更新后统一通知最新快照与撤销状态，返回取消订阅函数。 */
   public subscribe = (listener: (state: { dsl: TDSL; canUndo: boolean; canRedo: boolean }) => void): (() => void) => {
     let inTransaction = false
+    let undoDirty = false
     const notify = () => {
       listener({
         dsl: this.build(),
@@ -97,16 +98,21 @@ export abstract class QueryBuilderBase<TDSL> {
     }
     const onBeforeTransaction = () => {
       inTransaction = true
+      undoDirty = false
     }
-    const onAfterTransaction = () => {
+    const onAfterTransaction = (transaction: Y.Transaction) => {
       inTransaction = false
-      notify()
+      const shouldNotify = transaction.changedParentTypes.has(this.dsl as Y.AbstractType<any>) || undoDirty
+      undoDirty = false
+      if (shouldNotify) {
+        notify()
+      }
     }
     this.doc.on('beforeTransaction', onBeforeTransaction)
     this.doc.on('afterTransaction', onAfterTransaction)
     const stopUndoObserve = this.undoManager.observe(() => {
-      if (!inTransaction) {
-        notify()
+      if (inTransaction) {
+        undoDirty = true
       }
     })
     return () => {

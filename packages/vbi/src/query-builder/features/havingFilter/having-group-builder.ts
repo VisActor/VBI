@@ -46,7 +46,7 @@ export class HavingGroupBuilder {
   add(field: string, callback: (node: HavingFilterNodeBuilder) => void, options?: { id?: string }): this {
     this.getConditions().doc!.transact(() => {
       const yMap = new Y.Map<any>()
-      yMap.set('id', options?.id ?? id.uuid())
+      yMap.set('id', options?.id || id.uuid())
       yMap.set('field', field)
       yMap.set('aggregate', { func: 'sum' })
 
@@ -65,7 +65,7 @@ export class HavingGroupBuilder {
    */
   addGroup(op: 'and' | 'or', callback: (group: HavingGroupBuilder) => void, options?: { id?: string }): this {
     this.getConditions().doc!.transact(() => {
-      const yMap = createHavingGroup(op, options?.id ?? id.uuid())
+      const yMap = createHavingGroup(op, options?.id || id.uuid())
 
       this.getConditions().push([yMap])
 

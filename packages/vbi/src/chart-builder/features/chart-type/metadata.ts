@@ -57,8 +57,8 @@ const REQUIRED_CHANNELS_BY_CHART_TYPE: Record<string, ChartRequiredChannels> = {
   [ChartTypeEnum.Scatter]: { dimensions: [], measures: ['xAxis', 'yAxis'] },
   [ChartTypeEnum.DualAxis]: { dimensions: [], measures: ['primaryYAxis', 'secondaryYAxis'] },
   [ChartTypeEnum.Heatmap]: { dimensions: ['xAxis', 'yAxis'], measures: ['color'] },
-  [ChartTypeEnum.Sankey]: { dimensions: ['source', 'target'], measures: ['value'] },
-  [ChartTypeEnum.HierarchySankey]: { dimensions: ['source', 'target'], measures: ['value'] },
+  [ChartTypeEnum.Sankey]: { dimensions: ['source', 'target'], measures: ['size'] },
+  [ChartTypeEnum.HierarchySankey]: { dimensions: ['hierarchy'], measures: ['size'] },
   [ChartTypeEnum.Boxplot]: { dimensions: [], measures: ['value'] },
   [ChartTypeEnum.Histogram]: { dimensions: [], measures: ['value'] },
   [ChartTypeEnum.Pie]: { dimensions: [], measures: ['angle'] },
@@ -67,10 +67,18 @@ const REQUIRED_CHANNELS_BY_CHART_TYPE: Record<string, ChartRequiredChannels> = {
   [ChartTypeEnum.RoseParallel]: { dimensions: [], measures: ['radius'] },
   [ChartTypeEnum.Radar]: { dimensions: [], measures: ['radius'] },
   [ChartTypeEnum.Funnel]: { dimensions: [], measures: ['size'] },
-  [ChartTypeEnum.TreeMap]: { dimensions: [], measures: ['size'] },
-  [ChartTypeEnum.Sunburst]: { dimensions: [], measures: ['size'] },
-  [ChartTypeEnum.CirclePacking]: { dimensions: [], measures: ['size'] },
+  [ChartTypeEnum.TreeMap]: { dimensions: ['hierarchy'], measures: ['size'] },
+  [ChartTypeEnum.Sunburst]: { dimensions: ['hierarchy'], measures: ['size'] },
+  [ChartTypeEnum.CirclePacking]: { dimensions: ['hierarchy'], measures: ['size'] },
+  [ChartTypeEnum.RaceBar]: { dimensions: ['player'], measures: ['xAxis'] },
+  [ChartTypeEnum.RaceColumn]: { dimensions: ['player'], measures: ['yAxis'] },
+  [ChartTypeEnum.RaceLine]: { dimensions: ['player'], measures: ['yAxis'] },
+  [ChartTypeEnum.RaceScatter]: { dimensions: ['player'], measures: ['xAxis', 'yAxis'] },
+  [ChartTypeEnum.RacePie]: { dimensions: ['player'], measures: ['angle'] },
+  [ChartTypeEnum.RaceDonut]: { dimensions: ['player'], measures: ['angle'] },
 }
+
+const PRE_AGGREGATED_BOXPLOT_CHANNELS = new Set(['q1', 'q3', 'min', 'max', 'median'])
 
 const NON_NUMERIC_MEASURE_AGGREGATES = ['count', 'countDistinct', 'min', 'max'] as const
 
@@ -95,13 +103,23 @@ export const getMissingRequiredChannels = (
   config: ChartChannelValidationInput,
 ): ChartRequiredChannels => {
   const required = getRequiredChannelsForChartType(chartType)
-  const dimensionEncodings = new Set((config.dimensions ?? []).map((item) => item.encoding).filter(Boolean))
-  const measureEncodings = new Set(
-    [...(config.measures ?? []), ...(config.calculations ?? [])].map((item) => item.encoding).filter(Boolean),
+  const dimensionEncodings = new Set(
+    (config.dimensions ?? []).map((item) => item.encoding).filter((encoding): encoding is string => Boolean(encoding)),
   )
+  const measureEncodings = new Set(
+    [...(config.measures ?? []), ...(config.calculations ?? [])]
+      .map((item) => item.encoding)
+      .filter((encoding): encoding is string => Boolean(encoding)),
+  )
+  const hasAlternateValueEncoding =
+    (chartType === ChartTypeEnum.Boxplot &&
+      Array.from(measureEncodings).some((encoding) => PRE_AGGREGATED_BOXPLOT_CHANNELS.has(encoding))) ||
+    (chartType === ChartTypeEnum.Histogram && measureEncodings.has('x0') && measureEncodings.has('x1'))
   return {
     dimensions: required.dimensions.filter((encoding) => !dimensionEncodings.has(encoding)),
-    measures: required.measures.filter((encoding) => !measureEncodings.has(encoding)),
+    measures: required.measures.filter(
+      (encoding) => !measureEncodings.has(encoding) && !(encoding === 'value' && hasAlternateValueEncoding),
+    ),
   }
 }
 

@@ -25,7 +25,7 @@ export class CalculationsBuilder<
 
   /** @description 添加计算列；表达式引用基础查询的维度或度量 ID。 */
   add(expr: string, callback: (node: TNode) => void, options?: { id?: string }): this {
-    const value = zVBICalculation.parse({ id: options?.id ?? id.uuid(), alias: expr, expr })
+    const value = zVBICalculation.parse({ id: options?.id || id.uuid(), alias: expr, expr })
     this.doc.transact(() => {
       const yMap = new Y.Map(Object.entries(value))
       this.items.push([yMap])

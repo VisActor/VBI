@@ -62,7 +62,7 @@ export class HavingFilterBuilder {
   ): HavingFilterBuilder {
     this.getConditions().doc!.transact(() => {
       const yMap = new Y.Map<any>()
-      yMap.set('id', options?.id ?? id.uuid())
+      yMap.set('id', options?.id || id.uuid())
       yMap.set('field', field)
       yMap.set('aggregate', { func: 'sum' })
 
@@ -85,7 +85,7 @@ export class HavingFilterBuilder {
     options?: { id?: string },
   ): HavingFilterBuilder {
     this.getConditions().doc!.transact(() => {
-      const yMap = createHavingGroup(op, options?.id ?? id.uuid())
+      const yMap = createHavingGroup(op, options?.id || id.uuid())
 
       this.getConditions().push([yMap])
 

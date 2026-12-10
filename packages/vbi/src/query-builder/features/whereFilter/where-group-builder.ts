@@ -46,7 +46,7 @@ export class WhereGroupBuilder {
   add(field: string, callback: (node: WhereFilterNodeBuilder) => void, options?: { id?: string }): this {
     this.getConditions().doc!.transact(() => {
       const yMap = new Y.Map<any>()
-      yMap.set('id', options?.id ?? id.uuid())
+      yMap.set('id', options?.id || id.uuid())
       yMap.set('field', field)
 
       this.getConditions().push([yMap])
@@ -64,7 +64,7 @@ export class WhereGroupBuilder {
    */
   addGroup(op: 'and' | 'or', callback: (group: WhereGroupBuilder) => void, options?: { id?: string }): this {
     this.getConditions().doc!.transact(() => {
-      const yMap = createWhereGroup(op, options?.id ?? id.uuid())
+      const yMap = createWhereGroup(op, options?.id || id.uuid())
 
       this.getConditions().push([yMap])
 

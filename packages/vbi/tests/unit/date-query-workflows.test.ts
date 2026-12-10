@@ -65,10 +65,20 @@ describe('date query boundaries', () => {
       where: {
         op: 'or',
         conditions: [
-          { field: 'date', op: '>=', value: '2026-01-01' },
-          { field: 'date', op: '<=', value: '2026-01-31' },
-          { field: 'date', op: '>=', value: '2026-02-01' },
-          { field: 'date', op: '<', value: '2026-02-02' },
+          {
+            op: 'and',
+            conditions: [
+              { field: 'date', op: '>=', value: '2026-01-01' },
+              { field: 'date', op: '<=', value: '2026-01-31' },
+            ],
+          },
+          {
+            op: 'and',
+            conditions: [
+              { field: 'date', op: '>=', value: '2026-02-01' },
+              { field: 'date', op: '<', value: '2026-02-02' },
+            ],
+          },
         ],
       },
     })

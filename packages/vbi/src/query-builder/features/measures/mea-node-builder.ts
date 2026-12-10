@@ -50,7 +50,8 @@ export class QueryMeasureNodeBuilder<TNode extends VBIQueryMeasure = VBIQueryMea
    * @description 获取条件聚合筛选配置
    */
   getWhere(): VBIWhereGroup | undefined {
-    return this.yMap.get('where')
+    const where = this.yMap.get('where') as VBIWhereGroup | undefined
+    return where ? structuredClone(where) : undefined
   }
 
   /**

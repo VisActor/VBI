@@ -1,4 +1,5 @@
 import { rs } from '@rstest/core'
+import * as Y from 'yjs'
 import {
   createEmptyDashboard,
   createVBI,
@@ -17,6 +18,7 @@ import {
   zVBIQueryDSL,
   zVBIWhereGroup,
 } from '@visactor/vbi'
+import { reapplyMeasureEncodings } from 'src/chart-builder/features/chart-type/reapply-measure-encodings'
 import { VQuery, type DatasetColumn } from '@visactor/vquery'
 
 const connectorId = 'p1-capabilities-ds'
@@ -108,6 +110,13 @@ describe('P1.1: calculation encoding/format, conditional measure.where, and deta
         expect(c.getEncoding()).toBeUndefined()
         expect(c.getFormat()).toBeUndefined()
       })
+      // Switching chartType remaps encoded calculations cleanly and leaves unencoded ones untouched
+      chart.chartType.changeChartType('pie')
+      expect(chart.calculations.find((c) => c.getId() === 'c_profit')?.getEncoding()).toBe('angle')
+      expect(chart.calculations.find((c) => c.getId() === 'c_margin')?.getEncoding()).toBeUndefined()
+      const rawDoc = new Y.Doc()
+      reapplyMeasureEncodings(rawDoc.getMap('dsl'), 'column')
+      rawDoc.destroy()
       expect(zVBIChartDSL.parse(chart.build()).calculations).toHaveLength(2)
     } finally {
       chart.doc.destroy()
@@ -153,6 +162,53 @@ describe('P1.1: calculation encoding/format, conditional measure.where, and deta
         { d_region: 'West', m_ios: 80, m_all: 120 },
       ])
 
+      const whereSnapshot = chart.measures.find((m) => m.getId() === 'm_ios')?.getWhere()
+      whereSnapshot?.conditions.push({ id: 'mutated', field: 'region', op: '=', value: 'West' })
+      expect(chart.measures.find((m) => m.getId() === 'm_ios')?.getWhere()?.conditions).toHaveLength(1)
+
+      // Detail mode also forwards measure.where -> SelectItem.when
+      chart.queryMode.setMode('detail')
+      const detailResult = await chart.query()
+      expect(detailResult.dataset).toEqual([
+        { m_ios: 100, m_all: 160 - 60, d_region: 'East' },
+        { m_ios: null, m_all: 60, d_region: 'East' },
+        { m_ios: 80, m_all: 80, d_region: 'West' },
+        { m_ios: null, m_all: 40, d_region: 'West' },
+      ])
+      chart.queryMode.setMode('aggregate')
+
+      // OR group with date range inside measure.where must keep date bounds wrapped in AND
+      chart.measures.update('m_ios', (m) =>
+        m.setWhere({
+          id: 'mw_or',
+          op: 'or',
+          conditions: [
+            {
+              id: 'c_date',
+              field: 'order_date',
+              op: 'date',
+              value: { type: 'range', start: '2025-01-01', end: '2025-02-01' },
+            },
+            { id: 'c_ios', field: 'channel', op: '=', value: 'iOS' },
+          ],
+        }),
+      )
+      expect(chart.buildVQuery().select[0]).toMatchObject({
+        when: {
+          op: 'or',
+          conditions: [
+            {
+              op: 'and',
+              conditions: [
+                { field: 'order_date', op: '>=', value: '2025-01-01' },
+                { field: 'order_date', op: '<', value: '2025-02-01' },
+              ],
+            },
+            { field: 'channel', op: '=', value: 'iOS' },
+          ],
+        },
+      })
+
       chart.measures.update('m_ios', (m) => {
         m.clearWhere()
         expect(m.getWhere()).toBeUndefined()
@@ -197,8 +253,41 @@ describe('P1.2: static chart metadata and exported Zod schemas', () => {
     ).toEqual({ dimensions: [], measures: [] })
     expect(getMissingRequiredChannels('sankey', {})).toEqual({
       dimensions: ['source', 'target'],
-      measures: ['value'],
+      measures: ['size'],
     })
+    expect(getMissingRequiredChannels('hierarchySankey', {})).toEqual({
+      dimensions: ['hierarchy'],
+      measures: ['size'],
+    })
+    expect(
+      getMissingRequiredChannels('boxPlot', {
+        measures: [
+          { encoding: 'min' },
+          { encoding: 'q1' },
+          { encoding: 'median' },
+          { encoding: 'q3' },
+          { encoding: 'max' },
+        ],
+      }),
+    ).toEqual({ dimensions: [], measures: [] })
+    expect(
+      getMissingRequiredChannels('histogram', {
+        measures: [{ encoding: 'x0' }, { encoding: 'x1' }, { encoding: 'yAxis' }],
+      }),
+    ).toEqual({ dimensions: [], measures: [] })
+
+    // Invariant: every required channel for every chart type must be a supported channel for that chart type
+    for (const chartType of types) {
+      const required = getRequiredChannelsForChartType(chartType)
+      const supportedDims = getSupportedDimensionEncodingsForChartType(chartType)
+      const supportedMeasures = getSupportedMeasureEncodingsForChartType(chartType)
+      for (const dimChannel of required.dimensions) {
+        expect(supportedDims).toContain(dimChannel)
+      }
+      for (const meaChannel of required.measures) {
+        expect(supportedMeasures).toContain(meaChannel)
+      }
+    }
 
     expect(getSupportedAggregatesForFieldType('number').dimension).toEqual([])
     expect(getSupportedAggregatesForFieldType('number').measure).toContain('sum')
@@ -240,8 +329,16 @@ describe('P1.4: atomic Builder operations, move, transact, subscribe, and replac
       chart.dimensions.add('channel', (d) => d.setAlias('C'), { id: 'd2' })
       chart.dimensions.move('d2', 0)
       chart.dimensions.move('d2', 0) // no-op same index
+      chart.dimensions.move('d2', Number.NaN) // no-op NaN
+      chart.dimensions.move('d2', 1.9) // truncates fractional index to 1
+      expect(chart.dimensions.findAll().map((d) => d.getId())).toEqual(['d1', 'd2'])
+      chart.dimensions.move('d2', 0)
       chart.dimensions.move('missing', 0) // no-op missing id
       expect(chart.dimensions.findAll().map((d) => d.getId())).toEqual(['d2', 'd1'])
+      // Empty string id falls back to generated UUID consistently
+      chart.calculations.add('m1 + 2', (c) => c.setAlias('AutoId'), { id: '' })
+      expect(chart.calculations.findAll()[0].getId()).not.toBe('')
+      chart.calculations.remove(chart.calculations.findAll()[0].getId())
       chart.dimensions.update('d2', (d) => {
         d.setField('region').setAggregate({ func: 'toDay' }).clearEncoding()
         expect(d.getField()).toBe('region')
@@ -357,6 +454,11 @@ describe('P1.4: atomic Builder operations, move, transact, subscribe, and replac
       expect(chart.build().limit).toBe(50)
       expect(chart.build().queryMode).toBe('detail')
 
+      // No-op transaction and unrelated Y.Map edits must not notify subscribers
+      chart.transact(() => {})
+      chart.doc.getMap('unrelated').set('k', 'v')
+      expect(states).toHaveLength(2)
+
       // Replace again clearing optional limit & queryMode
       chart.replaceDSL({
         connectorId,
@@ -367,15 +469,27 @@ describe('P1.4: atomic Builder operations, move, transact, subscribe, and replac
         locale: 'zh-CN',
         version: 0,
       })
+      expect(states).toHaveLength(3)
       expect(chart.build().limit).toBeUndefined()
       expect(chart.build().queryMode).toBeUndefined()
 
+      // undo, redo, and clear each fire exactly once (empty clear fires 0 times)
       chart.undoManager.undo()
       expect(chart.chartType.getChartType()).toBe('line')
-      expect(states[states.length - 1]).toEqual({ chartType: 'line', canUndo: true, canRedo: true })
+      expect(states).toHaveLength(4)
+      expect(states[3]).toEqual({ chartType: 'line', canUndo: true, canRedo: true })
+
+      chart.undoManager.redo()
+      expect(chart.chartType.getChartType()).toBe('table')
+      expect(states).toHaveLength(5)
+      expect(states[4]).toEqual({ chartType: 'table', canUndo: true, canRedo: false })
 
       chart.undoManager.clear()
-      expect(states[states.length - 1]).toEqual({ chartType: 'line', canUndo: false, canRedo: false })
+      expect(states).toHaveLength(6)
+      expect(states[5]).toEqual({ chartType: 'table', canUndo: false, canRedo: false })
+
+      chart.undoManager.clear()
+      expect(states).toHaveLength(6)
 
       unsubscribe()
       const countBefore = states.length

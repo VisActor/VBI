@@ -29,7 +29,13 @@ function mapClauseToCondition(clause: VBIWhereClause): any[] {
 function mapGroupToCondition(group: VBIWhereGroup): any {
   return {
     op: group.op,
-    conditions: group.conditions.flatMap((c) => mapClauseToCondition(c)),
+    conditions: group.conditions.flatMap((c) => {
+      const mapped = mapClauseToCondition(c)
+      if (group.op !== 'and' && mapped.length > 1) {
+        return [{ op: 'and', conditions: mapped }]
+      }
+      return mapped
+    }),
   }
 }
 
