@@ -1,9 +1,10 @@
 import { Dataset } from './dataset/dataset'
 import {
   VQueryError,
-  type RawDatasetSource,
   type DatasetColumn,
+  type LoadDatasetOptions,
   type QueryAdapter,
+  type RawDatasetSource,
   type StorageAdapter,
   type ValidateExpressionOptions,
 } from './types'
@@ -39,10 +40,18 @@ export class VQuery {
     }
   }
 
-  public async createDataset(datasetId: string, columns: DatasetColumn[] = [], rawDatasetSource?: RawDatasetSource) {
+  public async createDataset(
+    datasetId: string,
+    columns: DatasetColumn[] = [],
+    rawDatasetSource?: RawDatasetSource,
+    options?: LoadDatasetOptions,
+  ) {
+    options?.signal?.throwIfAborted()
     await this.checkInitialized()
 
-    const datasetSource = rawDatasetSource ? await DatasetSourceBuilder.from(rawDatasetSource).build() : undefined
+    const datasetSource = rawDatasetSource
+      ? await DatasetSourceBuilder.from(rawDatasetSource).build(options)
+      : undefined
 
     if (await this.hasDataset(datasetId)) {
       throw new VQueryError(`dataset ${datasetId} already exists`, { code: 'DATASET_ALREADY_EXISTS' })
@@ -56,11 +65,15 @@ export class VQuery {
     datasetId: string,
     columns: DatasetColumn[] = [],
     rawDatasetSource?: RawDatasetSource,
+    options?: LoadDatasetOptions,
   ) {
+    options?.signal?.throwIfAborted()
     await this.checkInitialized()
     await this.checkDatasetExists(datasetId)
 
-    const datasetSource = rawDatasetSource ? await DatasetSourceBuilder.from(rawDatasetSource).build() : undefined
+    const datasetSource = rawDatasetSource
+      ? await DatasetSourceBuilder.from(rawDatasetSource).build(options)
+      : undefined
 
     const datasetSchema = { datasetId, datasetAlias: datasetId, columns }
     await this.storageAdapter.writeDataset(datasetId, datasetSchema, datasetSource)
@@ -76,16 +89,18 @@ export class VQuery {
     datasetId: string,
     temporaryColumns?: DatasetColumn[],
     temporaryRawDatasetSource?: RawDatasetSource,
+    options?: LoadDatasetOptions,
   ): Promise<Dataset> {
+    options?.signal?.throwIfAborted()
     await this.checkInitialized()
     await this.checkDatasetExists(datasetId)
 
     const dataset = new Dataset(this.queryAdapter, this.storageAdapter, datasetId)
     const temporaryDatasetSource = temporaryRawDatasetSource
-      ? await DatasetSourceBuilder.from(temporaryRawDatasetSource).build()
+      ? await DatasetSourceBuilder.from(temporaryRawDatasetSource).build(options)
       : undefined
 
-    await dataset.init(temporaryColumns, temporaryDatasetSource)
+    await dataset.init(temporaryColumns, temporaryDatasetSource, options)
     return dataset
   }
 

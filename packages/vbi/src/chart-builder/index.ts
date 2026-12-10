@@ -1,5 +1,7 @@
 export { VBIChartBuilder } from './builder'
 export {
+  ChartCalculationsBuilder,
+  ChartCalculationNodeBuilder,
   MeasuresBuilder,
   DimensionsBuilder,
   ChartTypeBuilder,
@@ -18,4 +20,17 @@ export {
   LimitBuilder,
   QueryModeBuilder,
   UndoManager,
+  getAvailableChartTypes,
+  getMissingRequiredChannels,
+  getRecommendedDimensionEncodingsForChartType,
+  getRecommendedMeasureEncodingsForChartType,
+  getRequiredChannelsForChartType,
+  getSupportedAggregatesForFieldType,
+  getSupportedDimensionEncodingsForChartType,
+  getSupportedMeasureEncodingsForChartType,
+  type ChartChannelValidationInput,
+  type ChartRequiredChannels,
+  type SupportedDimensionEncoding,
+  type SupportedMeasureEncoding,
+  type VBIFieldType,
 } from './features'

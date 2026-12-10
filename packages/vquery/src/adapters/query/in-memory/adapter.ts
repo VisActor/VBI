@@ -2,7 +2,14 @@ import { loadRows } from '../../../dataset/source/loadRows'
 import type { DataRow } from '../../../dataset/types'
 import { executeSQL } from './execute'
 import { parseSQL } from '../../../sql/parser'
-import { VQueryError, type DatasetColumn, type DatasetSource, type QueryAdapter } from '../../../types'
+import {
+  VQueryError,
+  type DatasetColumn,
+  type DatasetSource,
+  type LoadDatasetOptions,
+  type QueryAdapter,
+  type QueryExecutionOptions,
+} from '../../../types'
 
 class InMemoryTable {
   public readonly numRows: number
@@ -36,9 +43,14 @@ export class InMemoryQueryAdapter implements QueryAdapter {
     if (!this.isOpen) throw new VQueryError('query adapter is not open', { code: 'ADAPTER_NOT_OPEN' })
   }
 
-  public loadDataset = async (datasetId: string, columns: DatasetColumn[], source: DatasetSource): Promise<void> => {
+  public loadDataset = async (
+    datasetId: string,
+    columns: DatasetColumn[],
+    source: DatasetSource,
+    options?: LoadDatasetOptions,
+  ): Promise<void> => {
     this.checkOpen()
-    this.datasets.set(datasetId, { columns, rows: await loadRows(source, columns) })
+    this.datasets.set(datasetId, { columns, rows: await loadRows(source, columns, options) })
   }
 
   public dropDataset = async (datasetId: string): Promise<void> => {
@@ -46,8 +58,9 @@ export class InMemoryQueryAdapter implements QueryAdapter {
     this.datasets.delete(datasetId)
   }
 
-  public query = async (sql: string) => {
+  public query = async (sql: string, options?: QueryExecutionOptions) => {
     this.checkOpen()
+    options?.signal?.throwIfAborted()
     let query: ReturnType<typeof parseSQL>
     try {
       query = parseSQL(sql)
@@ -58,6 +71,7 @@ export class InMemoryQueryAdapter implements QueryAdapter {
     while (source.subquery) source = source.subquery
     const rows = source.table ? this.datasets.get(source.table)?.rows : [{}]
     if (!rows) throw new VQueryError(`Dataset ${source.table} is not loaded`, { code: 'DATASET_NOT_LOADED' })
+    options?.signal?.throwIfAborted()
     const dataset = executeSQL(query, rows)
     return { dataset, table: new InMemoryTable(dataset) }
   }

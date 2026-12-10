@@ -199,17 +199,17 @@ describe('detail query compilation and execution', () => {
     expect(query.mock.calls[1][0].queryDSL).not.toHaveProperty('groupBy')
   })
 
-  for (const type of ['bar', 'pivotTable']) {
-    it(`rejects ${type} detail queries before executing a connector`, async () => {
+  for (const type of ['bar', 'scatter', 'pivotTable']) {
+    it(`supports ${type} detail queries without groupBy and preserves source order when unsorted`, async () => {
       const { vbi, chart } = createChart()
-      const execute = rs.fn(async () => ({ dataset: [] }))
-      vbi.connectors.register(connectorId, { discoverSchema: async () => schema, query: execute })
+      await connect(vbi)
       chart.chartType.changeChartType(type)
       chart.queryMode.setMode('detail')
-      expect(() => chart.buildVQuery()).toThrow('only support table')
-      await expect(chart.query()).rejects.toThrow('only support table')
-      await expect(chart.buildVSeed()).rejects.toThrow('only support table')
-      expect(execute).not.toHaveBeenCalled()
+      const compiled = chart.buildVQuery()
+      expect(compiled).not.toHaveProperty('groupBy')
+      expect(compiled).not.toHaveProperty('orderBy')
+      expect((await chart.query()).dataset).toHaveLength(6)
+      expect((await chart.buildVSeed()).dataset).toHaveLength(6)
     })
   }
 

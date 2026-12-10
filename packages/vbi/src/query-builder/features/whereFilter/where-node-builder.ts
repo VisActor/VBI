@@ -47,11 +47,26 @@ export class WhereFilterNodeBuilder {
   }
 
   /**
+   * @description 获取过滤值
+   */
+  getValue(): unknown {
+    return this.yMap.get('value')
+  }
+
+  /**
    * @description 设置过滤值
    * @param value - 过滤值
    */
   setValue(value: unknown): this {
     this.yMap.set('value', value)
+    return this
+  }
+
+  /**
+   * @description 清除过滤值
+   */
+  clearValue(): this {
+    this.yMap.delete('value')
     return this
   }
 

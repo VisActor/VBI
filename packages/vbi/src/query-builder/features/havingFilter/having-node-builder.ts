@@ -22,6 +22,15 @@ export class HavingFilterNodeBuilder {
   }
 
   /**
+   * @description 设置字段名
+   * @param field - 字段名
+   */
+  setField(field: string): this {
+    this.yMap.set('field', field)
+    return this
+  }
+
+  /**
    * @description 获取过滤操作符
    */
   getOperator(): string | undefined {
@@ -36,11 +45,26 @@ export class HavingFilterNodeBuilder {
   }
 
   /**
+   * @description 获取过滤值
+   */
+  getValue(): unknown {
+    return this.yMap.get('value')
+  }
+
+  /**
    * @description 设置过滤条件的值
    * @param value - 过滤值
    */
   setValue(value: unknown): this {
     this.yMap.set('value', value)
+    return this
+  }
+
+  /**
+   * @description 清除过滤条件的值
+   */
+  clearValue(): this {
+    this.yMap.delete('value')
     return this
   }
 

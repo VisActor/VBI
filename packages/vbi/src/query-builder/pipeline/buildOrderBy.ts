@@ -15,6 +15,10 @@ export const buildOrderBy: buildPipe = (queryDSL, context) => {
     return result
   }
 
+  if (context.vbiDSL.queryMode === 'detail') {
+    return result
+  }
+
   const firstDimension = dimensions[0]
   if (firstDimension) {
     result.orderBy = [{ field: firstDimension.id, order: 'asc' }]

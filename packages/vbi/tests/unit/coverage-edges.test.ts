@@ -102,7 +102,7 @@ describe('unit/coverage edges', () => {
     expect(getSupportedMeasureEncodingsForChartType('unknown-chart')).toEqual(['column'])
     expect(getRecommendedMeasureEncodingsForChartType('unknown-chart', 2)).toEqual(['column', 'column'])
 
-    expect(chartType.getAvailableChartTypes()).not.toEqual(
+    expect(chartType.getAvailableChartTypes()).toEqual(
       expect.arrayContaining([ChartTypeEnum.Boxplot, ChartTypeEnum.Histogram]),
     )
     expect(getSupportedDimensionEncodingsForChartType(ChartTypeEnum.Boxplot)).toContain('xAxis')

@@ -3,7 +3,7 @@ import type { VBIQueryMode } from 'src/types/queryDSL'
 import type { ObserveCallback } from 'src/types/builder/observe'
 import { zVBIQueryMode } from 'src/types/queryDSL/queryMode'
 
-/** @description 查询模式构建器。未配置时按 aggregate 查询；detail 仅用于普通表。 */
+/** @description 查询模式构建器。未配置时按 aggregate 查询；detail 返回源明细行并保持输入顺序。 */
 export class QueryModeBuilder {
   constructor(private dsl: Y.Map<any>) {}
 

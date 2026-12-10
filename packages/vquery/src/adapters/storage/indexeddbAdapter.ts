@@ -46,7 +46,7 @@ export class IndexedDBAdapter implements StorageAdapter {
     }
   }
 
-  public writeDataset = (
+  public writeDataset = async (
     datasetId: string,
     datasetSchema: DatasetSchema,
     datasetSource?: DatasetSource,
@@ -54,8 +54,11 @@ export class IndexedDBAdapter implements StorageAdapter {
     if (!this.db) {
       return Promise.reject('DB is not open')
     }
-    const record: StoredDataset = { datasetId, datasetSchema, datasetSource }
-    return idbPut(this.db, this.datasetStoreName, record).then(() => undefined)
+    const normalizedSource = datasetSource?.rows
+      ? { type: datasetSource.type, blob: datasetSource.blob }
+      : datasetSource
+    const record: StoredDataset = { datasetId, datasetSchema, datasetSource: normalizedSource }
+    await idbPut(this.db, this.datasetStoreName, record)
   }
 
   public readDataset = async (
