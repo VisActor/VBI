@@ -1,12 +1,13 @@
-import type {
-  DatasetColumn,
-  DatasetSource,
-  LoadDatasetOptions,
-  QueryAdapter,
-  QueryDSL,
-  QueryExecutionOptions,
-  RawDatasetSource,
-  StorageAdapter,
+import {
+  VQueryError,
+  type DatasetColumn,
+  type DatasetSource,
+  type LoadDatasetOptions,
+  type QueryAdapter,
+  type QueryDSL,
+  type QueryExecutionOptions,
+  type RawDatasetSource,
+  type StorageAdapter,
 } from '../types'
 import { convertDSLToDuckDB } from '../sql/compiler'
 import { DatasetSourceBuilder } from './source/builder'
@@ -31,7 +32,7 @@ export class Dataset {
     options?.signal?.throwIfAborted()
     const datasetInfo = await this.storageAdapter.readDataset(this._datasetId)
     if (!datasetInfo) {
-      throw new Error(`Dataset ${this._datasetId} not found`)
+      throw new VQueryError(`Dataset ${this._datasetId} not found`, { code: 'DATASET_NOT_FOUND' })
     }
 
     const columns = temporaryColumns ?? datasetInfo.datasetSchema.columns
@@ -53,7 +54,7 @@ export class Dataset {
     }
 
     if (!['csv', 'json', 'rows'].includes(datasetSource.type)) {
-      throw new Error(`Unsupported dataSource type: ${datasetSource.type}`)
+      throw new VQueryError(`Unsupported dataSource type: ${datasetSource.type}`, { code: 'UNSUPPORTED_DATA_SOURCE' })
     }
     if (options !== undefined) {
       await this.queryAdapter.loadDataset(this._datasetId, columns, datasetSource, options)
@@ -76,7 +77,7 @@ export class Dataset {
     options?.signal?.throwIfAborted()
     const datasetInfo = await this.storageAdapter.readDataset(this._datasetId)
     if (!datasetInfo) {
-      throw new Error(`Dataset ${this._datasetId} not found`)
+      throw new VQueryError(`Dataset ${this._datasetId} not found`, { code: 'DATASET_NOT_FOUND' })
     }
 
     const datasetSource = await DatasetSourceBuilder.from(rawDatasetSource).build(options)

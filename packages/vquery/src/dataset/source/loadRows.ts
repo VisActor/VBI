@@ -1,4 +1,10 @@
-import type { DatasetColumn, DatasetSource, LoadDatasetOptions, RowTuple } from '../../types'
+import {
+  VQueryError,
+  type DatasetColumn,
+  type DatasetSource,
+  type LoadDatasetOptions,
+  type RowTuple,
+} from '../../types'
 import type { DataRow } from '../types'
 
 const DEFAULT_CHUNK_SIZE = 4096
@@ -34,7 +40,7 @@ const mapTupleRow = (row: RowTuple, columns: DatasetColumn[]): DataRow => {
 
 const assertRowTuples = (value: unknown): readonly RowTuple[] => {
   if (!Array.isArray(value) || !value.every(Array.isArray)) {
-    throw new Error('Rows dataset must be a 2D array')
+    throw new VQueryError('Rows dataset must be a 2D array', { code: 'UNSUPPORTED_DATA_SOURCE' })
   }
   return value as readonly RowTuple[]
 }
@@ -133,7 +139,9 @@ const parseJson = (text: string): DataRow[] => {
       .filter(Boolean)
       .map((line) => JSON.parse(line) as DataRow)
   }
-  throw new Error('JSON dataset must contain an object or an array of objects')
+  throw new VQueryError('JSON dataset must contain an object or an array of objects', {
+    code: 'UNSUPPORTED_DATA_SOURCE',
+  })
 }
 
 export const loadRows = async (

@@ -1,12 +1,13 @@
 import { isUrl } from './url'
-import type {
-  DatasetSource,
-  DatasetSourceType,
-  DatasetSourceValue,
-  LoadDatasetOptions,
-  RawDatasetSource,
-  RowTuple,
-  TidyDatum,
+import {
+  VQueryError,
+  type DatasetSource,
+  type DatasetSourceType,
+  type DatasetSourceValue,
+  type LoadDatasetOptions,
+  type RawDatasetSource,
+  type RowTuple,
+  type TidyDatum,
 } from '../../types'
 
 const MIME_TYPES: Record<DatasetSourceType, string> = {
@@ -48,7 +49,7 @@ export class DatasetSourceBuilder {
 
     if (this.type === 'rows') {
       if (!Array.isArray(this.value) || !this.value.every(Array.isArray)) {
-        throw new Error('Rows dataset must be a 2D array')
+        throw new VQueryError('Rows dataset must be a 2D array', { code: 'UNSUPPORTED_DATA_SOURCE' })
       }
       return createLazySource('rows', this.value as unknown as readonly RowTuple[])
     }

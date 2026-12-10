@@ -11,6 +11,11 @@ import {
 import { getAvailableChartTypes } from './metadata'
 import { reapplyDimensionEncodings } from './reapply-dimension-encodings'
 import { reapplyMeasureEncodings } from './reapply-measure-encodings'
+import type { EncodingPreferenceMap } from './transition'
+
+export interface ChangeChartTypeOptions {
+  resetEncodings?: boolean
+}
 
 /**
  * @description 图表类型构建器，用于切换和获取图表类型。支持表格、柱状图、折线图、饼图、散点图等多种图表类型
@@ -18,6 +23,7 @@ import { reapplyMeasureEncodings } from './reapply-measure-encodings'
 export class ChartTypeBuilder {
   private doc: Y.Doc
   private dsl: Y.Map<any>
+  private encodingPreferences: EncodingPreferenceMap = new Map()
 
   /**
    * @description 构造函数
@@ -49,14 +55,22 @@ export class ChartTypeBuilder {
   }
 
   /**
-   * @description 设置图表类型
+   * @description 设置图表类型；默认保兼容迁移编码并在内存中记住被替代通道，传入 resetEncodings: true 时按推荐顺序重置
    * @param chartType - 图表类型
+   * @param options - 切换选项
    */
-  changeChartType(chartType: string) {
+  changeChartType(chartType: string, options?: ChangeChartTypeOptions) {
+    const previousChartType = this.getChartType()
+    const resetEncodings = options?.resetEncodings === true
+    if (resetEncodings) {
+      this.encodingPreferences.clear()
+    }
     this.doc.transact(() => {
-      this.dsl.set('chartType', chartType)
-      reapplyDimensionEncodings(this.dsl, chartType)
-      reapplyMeasureEncodings(this.dsl, chartType)
+      if (this.dsl.get('chartType') !== chartType) {
+        this.dsl.set('chartType', chartType)
+      }
+      reapplyDimensionEncodings(this.dsl, chartType, previousChartType, this.encodingPreferences, resetEncodings)
+      reapplyMeasureEncodings(this.dsl, chartType, previousChartType, this.encodingPreferences, resetEncodings)
     })
   }
 

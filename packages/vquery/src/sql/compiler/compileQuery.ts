@@ -1,5 +1,5 @@
 import { Kysely } from 'kysely'
-import type { QueryDSL, VQueryDSL, DatasetColumn } from '../../types'
+import { VQueryError, type QueryDSL, type VQueryDSL, type DatasetColumn } from '../../types'
 import type { CompileQueryOptions, CompiledQuery, SQLStrategy, QueryBuilder } from './types'
 import { mysqlStrategy, duckdbStrategy } from './dialect'
 import { applyWhere, applyGroupBy, applyHaving, applyLimit, applyOrder, prepareSelect } from './clauses'
@@ -11,7 +11,8 @@ const strategies = { mysql: mysqlStrategy, duckdb: duckdbStrategy }
 
 export const compileQuery = <T>(dsl: QueryDSL<T>, options: CompileQueryOptions): CompiledQuery => {
   const dialect = options.dialect ?? 'mysql'
-  if (!Object.hasOwn(strategies, dialect)) throw new Error(`Unsupported query dialect: ${dialect}`)
+  if (!Object.hasOwn(strategies, dialect))
+    throw new VQueryError(`Unsupported query dialect: ${dialect}`, { code: 'INVALID_QUERY_DSL' })
   const strategy: SQLStrategy = strategies[dialect]
   validateQuery(dsl, options.columns)
   const db = new Kysely<Record<string, T>>({ dialect: strategy.dialect })

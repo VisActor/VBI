@@ -2,12 +2,13 @@ import { loadRows } from '../../../dataset/source/loadRows'
 import type { DataRow } from '../../../dataset/types'
 import { executeSQL } from './execute'
 import { parseSQL } from '../../../sql/parser'
-import type {
-  DatasetColumn,
-  DatasetSource,
-  LoadDatasetOptions,
-  QueryAdapter,
-  QueryExecutionOptions,
+import {
+  VQueryError,
+  type DatasetColumn,
+  type DatasetSource,
+  type LoadDatasetOptions,
+  type QueryAdapter,
+  type QueryExecutionOptions,
 } from '../../../types'
 
 class InMemoryTable {
@@ -39,7 +40,7 @@ export class InMemoryQueryAdapter implements QueryAdapter {
   }
 
   private checkOpen(): void {
-    if (!this.isOpen) throw new Error('query adapter is not open')
+    if (!this.isOpen) throw new VQueryError('query adapter is not open', { code: 'ADAPTER_NOT_OPEN' })
   }
 
   public loadDataset = async (
@@ -60,11 +61,16 @@ export class InMemoryQueryAdapter implements QueryAdapter {
   public query = async (sql: string, options?: QueryExecutionOptions) => {
     this.checkOpen()
     options?.signal?.throwIfAborted()
-    const query = parseSQL(sql)
+    let query: ReturnType<typeof parseSQL>
+    try {
+      query = parseSQL(sql)
+    } catch (error) {
+      throw new VQueryError((error as Error).message, { code: 'INVALID_SQL', cause: error })
+    }
     let source = query
     while (source.subquery) source = source.subquery
     const rows = source.table ? this.datasets.get(source.table)?.rows : [{}]
-    if (!rows) throw new Error(`Dataset ${source.table} is not loaded`)
+    if (!rows) throw new VQueryError(`Dataset ${source.table} is not loaded`, { code: 'DATASET_NOT_LOADED' })
     options?.signal?.throwIfAborted()
     const dataset = executeSQL(query, rows)
     return { dataset, table: new InMemoryTable(dataset) }
@@ -73,7 +79,7 @@ export class InMemoryQueryAdapter implements QueryAdapter {
   public getSchema = async (datasetId: string) => {
     this.checkOpen()
     const dataset = this.datasets.get(datasetId)
-    if (!dataset) throw new Error(`Dataset ${datasetId} is not loaded`)
+    if (!dataset) throw new VQueryError(`Dataset ${datasetId} is not loaded`, { code: 'DATASET_NOT_LOADED' })
     return dataset.columns.map((column, cid) => ({
       cid,
       name: column.name,

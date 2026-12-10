@@ -105,13 +105,18 @@ describe('P1.1: calculation encoding/format, conditional measure.where, and deta
         autoFormat: true,
       })
 
+      // Switching chartType transitions encoded calculations cleanly: incompatible secondaryYAxis -> angle, compatible tooltip preserved
+      chart.chartType.changeChartType('pie')
+      expect(chart.calculations.find((c) => c.getId() === 'c_margin')?.getEncoding()).toBe('angle')
+      expect(chart.calculations.find((c) => c.getId() === 'c_profit')?.getEncoding()).toBe('tooltip')
+
       chart.calculations.update('c_margin', (c) => {
         c.clearEncoding().clearFormat()
         expect(c.getEncoding()).toBeUndefined()
         expect(c.getFormat()).toBeUndefined()
       })
-      // Switching chartType remaps encoded calculations cleanly and leaves unencoded ones untouched
-      chart.chartType.changeChartType('pie')
+      // Unencoded calculations remain unencoded when resetting encodings on chart type switch
+      chart.chartType.changeChartType('pie', { resetEncodings: true })
       expect(chart.calculations.find((c) => c.getId() === 'c_profit')?.getEncoding()).toBe('angle')
       expect(chart.calculations.find((c) => c.getId() === 'c_margin')?.getEncoding()).toBeUndefined()
       const rawDoc = new Y.Doc()
