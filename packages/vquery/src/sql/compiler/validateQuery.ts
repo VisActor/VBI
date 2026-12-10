@@ -1,5 +1,5 @@
 import { getQuerySchema } from './getQuerySchema'
-import type { DatasetColumn, VQueryDSL } from '../../types'
+import { VQueryError, type DatasetColumn, type VQueryDSL, type VQueryErrorCode } from '../../types'
 import { toSqlOperator } from './utils'
 import { parseNumericExpression } from '../numericExpression'
 
@@ -36,8 +36,13 @@ const operators = [
   'is not null',
 ]
 
-function assert(ok: unknown, message: string): asserts ok {
-  if (!ok) throw new Error(message)
+function assert(
+  ok: unknown,
+  message: string,
+  code: VQueryErrorCode = 'INVALID_QUERY_DSL',
+  column?: string,
+): asserts ok {
+  if (!ok) throw new VQueryError(message, { code, column })
 }
 const object = (value: unknown): value is Record<string, any> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -50,11 +55,16 @@ const scalar = (value: unknown) =>
   (typeof value === 'number' && Number.isFinite(value))
 
 function aggregate(value: unknown, allowDates: boolean) {
-  assert(object(value), 'Invalid aggregate')
-  assert(aggregates.includes(value.func) || (allowDates && dates.includes(value.func)), 'Unsupported aggregate')
+  assert(object(value), 'Invalid aggregate', 'INVALID_AGGREGATE')
+  assert(
+    aggregates.includes(value.func) || (allowDates && dates.includes(value.func)),
+    'Unsupported aggregate',
+    'INVALID_AGGREGATE',
+  )
   assert(
     Object.keys(value).every((key) => key === 'func' || key === 'quantile'),
     'Unsupported aggregate property',
+    'INVALID_AGGREGATE',
   )
   if (value.quantile !== undefined) {
     assert(
@@ -64,6 +74,7 @@ function aggregate(value: unknown, allowDates: boolean) {
         value.quantile >= -1 &&
         value.quantile <= 1,
       'Invalid quantile',
+      'INVALID_AGGREGATE',
     )
   }
 }
@@ -83,42 +94,71 @@ export function validateQuery(dsl: unknown, columns: DatasetColumn[] = []): asse
   const columnTypes = new Map(columns.map((column) => [column.name, column.type]))
   const checkType = (field: string, func: string) => {
     if ((columnTypes.has(field) || completeSchema) && numeric.includes(func)) {
-      assert(columnTypes.get(field) === 'number', `${func} requires a number column: ${field}`)
+      assert(
+        columnTypes.get(field) === 'number',
+        `${func} requires a number column: ${field}`,
+        'INVALID_COLUMN_TYPE',
+        field,
+      )
     }
   }
   const predicate = (node: unknown, having: boolean): void => {
-    assert(object(node), 'Invalid filter')
+    assert(object(node), 'Invalid filter', 'INVALID_FILTER')
     if ('conditions' in node) {
-      assert((node.op === 'and' || node.op === 'or') && Array.isArray(node.conditions), 'Invalid filter group')
+      assert(
+        (node.op === 'and' || node.op === 'or') && Array.isArray(node.conditions),
+        'Invalid filter group',
+        'INVALID_FILTER',
+      )
       node.conditions.forEach((child: unknown) => predicate(child, having))
       return
     }
-    assert(name(node.field), 'Invalid filter field')
+    assert(name(node.field), 'Invalid filter field', 'INVALID_FILTER')
     if (having) {
       assert(
         object(node.aggr) && aggregates.includes(node.aggr.func),
         `Invalid having clause for field "${node.field}": aggr.func is required`,
+        'INVALID_FILTER',
+        node.field,
       )
       aggregate(node.aggr, false)
       checkType(node.field, node.aggr.func)
     }
-    assert(typeof node.op === 'string', 'Invalid filter operator')
+    assert(typeof node.op === 'string', 'Invalid filter operator', 'INVALID_FILTER', node.field)
     const op = toSqlOperator(having ? node.op.trim().toLowerCase() : node.op)
-    assert(operators.includes(op) && (!having || !op.includes('like')), 'Unsupported filter operator')
+    assert(
+      operators.includes(op) && (!having || !op.includes('like')),
+      'Unsupported filter operator',
+      'INVALID_FILTER',
+      node.field,
+    )
     if (op === 'is null' || op === 'is not null') return
     if (op === 'in' || op === 'not in') {
       assert(
         Array.isArray(node.value) ? node.value.length > 0 && node.value.every(scalar) : scalar(node.value),
         'Invalid IN values',
+        'INVALID_FILTER',
+        node.field,
       )
     } else if (op === 'between' || op === 'not between') {
-      assert(Array.isArray(node.value) && node.value.length === 2 && node.value.every(scalar), 'Invalid range')
-    } else assert(scalar(node.value), 'Invalid filter value')
+      assert(
+        Array.isArray(node.value) && node.value.length === 2 && node.value.every(scalar),
+        'Invalid range',
+        'INVALID_FILTER',
+        node.field,
+      )
+    } else assert(scalar(node.value), 'Invalid filter value', 'INVALID_FILTER', node.field)
     const fieldType = columnTypes.get(node.field)
     const type = having && node.aggr.func !== 'min' && node.aggr.func !== 'max' ? 'number' : fieldType
     if (op.includes('like'))
-      assert(node.value === null || typeof node.value === 'string', 'LIKE requires a string pattern')
-    if (columns.length && op.includes('like')) assert(type === 'string', `LIKE requires a string column: ${node.field}`)
+      assert(
+        node.value === null || typeof node.value === 'string',
+        'LIKE requires a string pattern',
+        'INVALID_FILTER',
+        node.field,
+      )
+    if (columns.length && op.includes('like'))
+      assert(type === 'string', `LIKE requires a string column: ${node.field}`, 'INVALID_COLUMN_TYPE', node.field)
     if (!columns.length || !type || op.includes('like')) return
     const values = Array.isArray(node.value) ? node.value : [node.value]
     assert(
@@ -132,6 +172,8 @@ export function validateQuery(dsl: unknown, columns: DatasetColumn[] = []): asse
               : typeof value === 'string' || value instanceof Date),
       ),
       `Filter value does not match ${type} column: ${node.field}`,
+      'INVALID_COLUMN_TYPE',
+      node.field,
     )
   }
   assert(Array.isArray(dsl.select), 'Invalid select')

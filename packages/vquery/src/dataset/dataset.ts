@@ -1,4 +1,12 @@
-import type { DatasetColumn, DatasetSource, RawDatasetSource, QueryDSL, QueryAdapter, StorageAdapter } from '../types'
+import {
+  VQueryError,
+  type DatasetColumn,
+  type DatasetSource,
+  type RawDatasetSource,
+  type QueryDSL,
+  type QueryAdapter,
+  type StorageAdapter,
+} from '../types'
 import { convertDSLToDuckDB } from '../sql/compiler'
 import { DatasetSourceBuilder } from './source/builder'
 
@@ -17,7 +25,7 @@ export class Dataset {
   public async init(temporaryColumns?: DatasetColumn[], temporaryDatasetSource?: DatasetSource) {
     const datasetInfo = await this.storageAdapter.readDataset(this._datasetId)
     if (!datasetInfo) {
-      throw new Error(`Dataset ${this._datasetId} not found`)
+      throw new VQueryError(`Dataset ${this._datasetId} not found`, { code: 'DATASET_NOT_FOUND' })
     }
 
     const columns = temporaryColumns ?? datasetInfo.datasetSchema.columns
@@ -35,7 +43,7 @@ export class Dataset {
     }
 
     if (!['csv', 'json'].includes(datasetSource.type)) {
-      throw new Error(`Unsupported dataSource type: ${datasetSource.type}`)
+      throw new VQueryError(`Unsupported dataSource type: ${datasetSource.type}`, { code: 'UNSUPPORTED_DATA_SOURCE' })
     }
     await this.queryAdapter.loadDataset(this._datasetId, columns, datasetSource)
     this.temporaryColumns = columns
@@ -49,7 +57,7 @@ export class Dataset {
   public async replaceSource(columns: DatasetColumn[], rawDatasetSource: RawDatasetSource): Promise<void> {
     const datasetInfo = await this.storageAdapter.readDataset(this._datasetId)
     if (!datasetInfo) {
-      throw new Error(`Dataset ${this._datasetId} not found`)
+      throw new VQueryError(`Dataset ${this._datasetId} not found`, { code: 'DATASET_NOT_FOUND' })
     }
 
     const datasetSource = await DatasetSourceBuilder.from(rawDatasetSource).build()

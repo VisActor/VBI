@@ -1,5 +1,12 @@
 import { Dataset } from './dataset/dataset'
-import type { RawDatasetSource, DatasetColumn, QueryAdapter, StorageAdapter, ValidateExpressionOptions } from './types'
+import {
+  VQueryError,
+  type RawDatasetSource,
+  type DatasetColumn,
+  type QueryAdapter,
+  type StorageAdapter,
+  type ValidateExpressionOptions,
+} from './types'
 import { DatasetSourceBuilder } from './dataset/source/builder'
 import { parseNumericExpression } from './sql/numericExpression'
 
@@ -28,7 +35,7 @@ export class VQuery {
 
   private async checkDatasetExists(datasetId: string) {
     if (!(await this.hasDataset(datasetId))) {
-      throw new Error(`dataset ${datasetId} not exists, please create it first`)
+      throw new VQueryError(`dataset ${datasetId} not exists, please create it first`, { code: 'DATASET_NOT_FOUND' })
     }
   }
 
@@ -38,7 +45,7 @@ export class VQuery {
     const datasetSource = rawDatasetSource ? await DatasetSourceBuilder.from(rawDatasetSource).build() : undefined
 
     if (await this.hasDataset(datasetId)) {
-      throw new Error(`dataset ${datasetId} already exists`)
+      throw new VQueryError(`dataset ${datasetId} already exists`, { code: 'DATASET_ALREADY_EXISTS' })
     }
 
     const datasetSchema = { datasetId, datasetAlias: datasetId, columns }
