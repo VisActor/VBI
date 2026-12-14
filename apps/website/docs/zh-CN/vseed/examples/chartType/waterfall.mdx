@@ -1,0 +1,205 @@
+# Waterfall
+
+## 基础瀑布图
+
+展示利润从期初余额经过正向增项与负向扣减后汇总至总计的累积变化过程，默认按增加、减少、总计三种语义着色，并自动开启引导线与变化量标签。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "waterfall",
+  "dataset": [
+    {
+      "category": "期初收入",
+      "value": 420
+    },
+    {
+      "category": "新增客户",
+      "value": 180
+    },
+    {
+      "category": "续费扩展",
+      "value": 95
+    },
+    {
+      "category": "客户流失",
+      "value": -110
+    },
+    {
+      "category": "折扣让利",
+      "value": -45
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "category",
+      "alias": "项目"
+    }
+  ],
+  "measures": [
+    {
+      "id": "value",
+      "alias": "金额"
+    }
+  ],
+  "total": {
+    "enable": true,
+    "text": "期末总计"
+  },
+  "leaderLine": {
+    "enable": true
+  },
+  "stackLabel": {
+    "enable": true,
+    "valueType": "change"
+  }
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 透视瀑布图
+
+结合列透视维度，将不同区域的收支变化拆分为并排的瀑布图矩阵。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "waterfall",
+  "dataset": [
+    {
+      "region": "华东",
+      "item": "期初",
+      "amount": 200
+    },
+    {
+      "region": "华东",
+      "item": "新增",
+      "amount": 90
+    },
+    {
+      "region": "华东",
+      "item": "成本",
+      "amount": -60
+    },
+    {
+      "region": "华北",
+      "item": "期初",
+      "amount": 160
+    },
+    {
+      "region": "华北",
+      "item": "新增",
+      "amount": 75
+    },
+    {
+      "region": "华北",
+      "item": "成本",
+      "amount": -50
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "item",
+      "alias": "科目",
+      "encoding": "xAxis"
+    },
+    {
+      "id": "region",
+      "alias": "区域",
+      "encoding": "column"
+    }
+  ],
+  "measures": [
+    {
+      "id": "amount",
+      "alias": "金额"
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 分组堆叠瀑布图
+
+当显式映射颜色维度时，瀑布图支持在每个类目下按系列堆叠展示正负变化，并在末尾自动汇总总计柱。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "waterfall",
+  "dataset": [
+    {
+      "quarter": "Q1",
+      "channel": "线上",
+      "profit": 80
+    },
+    {
+      "quarter": "Q1",
+      "channel": "线下",
+      "profit": 40
+    },
+    {
+      "quarter": "Q2",
+      "channel": "线上",
+      "profit": 65
+    },
+    {
+      "quarter": "Q2",
+      "channel": "线下",
+      "profit": -20
+    },
+    {
+      "quarter": "Q3",
+      "channel": "线上",
+      "profit": -35
+    },
+    {
+      "quarter": "Q3",
+      "channel": "线下",
+      "profit": 25
+    },
+    {
+      "quarter": "Q4",
+      "channel": "线上",
+      "profit": 90
+    },
+    {
+      "quarter": "Q4",
+      "channel": "线下",
+      "profit": 30
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "quarter",
+      "alias": "季度",
+      "encoding": "xAxis"
+    },
+    {
+      "id": "channel",
+      "alias": "渠道",
+      "encoding": "color"
+    }
+  ],
+  "measures": [
+    {
+      "id": "profit",
+      "alias": "利润变动"
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+

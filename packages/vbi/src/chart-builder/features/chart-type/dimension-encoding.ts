@@ -18,6 +18,7 @@ const DIMENSION_ENCODING_SUPPORT = {
   area: ['xAxis', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
   areaPercent: ['xAxis', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
   dualAxis: ['xAxis', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
+  waterfall: ['xAxis', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
   bar: ['yAxis', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
   barParallel: ['yAxis', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
   barPercent: ['yAxis', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
@@ -28,6 +29,8 @@ const DIMENSION_ENCODING_SUPPORT = {
   rose: ['angle', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
   roseParallel: ['angle', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
   radar: ['angle', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
+  gauge: ['color', 'detail', 'tooltip', 'row', 'column'],
+  gaugeSegment: ['color', 'detail', 'tooltip', 'row', 'column'],
   heatmap: ['xAxis', 'yAxis', 'color', 'detail', 'tooltip', 'label', 'row', 'column'],
   boxplot: ['xAxis', 'color', 'tooltip', 'label', 'row', 'column'],
   histogram: ['color', 'detail', 'tooltip', 'label', 'row', 'column'],
@@ -89,6 +92,10 @@ const STRATEGY_BY_CHART_TYPE: Record<string, DimensionEncodingStrategy> = {
     supported: DIMENSION_ENCODING_SUPPORT.dualAxis,
     recommend: repeatEncoding('xAxis', 'color'),
   },
+  [ChartTypeEnum.Waterfall]: {
+    supported: DIMENSION_ENCODING_SUPPORT.waterfall,
+    recommend: repeatEncoding('xAxis', 'color'),
+  },
   [ChartTypeEnum.Bar]: {
     supported: DIMENSION_ENCODING_SUPPORT.bar,
     recommend: repeatEncoding('yAxis', 'color'),
@@ -128,6 +135,14 @@ const STRATEGY_BY_CHART_TYPE: Record<string, DimensionEncodingStrategy> = {
   [ChartTypeEnum.Radar]: {
     supported: DIMENSION_ENCODING_SUPPORT.radar,
     recommend: repeatEncoding('angle', 'color'),
+  },
+  [ChartTypeEnum.Gauge]: {
+    supported: DIMENSION_ENCODING_SUPPORT.gauge,
+    recommend: repeatEncoding('color'),
+  },
+  [ChartTypeEnum.GaugeSegment]: {
+    supported: DIMENSION_ENCODING_SUPPORT.gaugeSegment,
+    recommend: repeatEncoding('color'),
   },
   [ChartTypeEnum.Heatmap]: {
     supported: DIMENSION_ENCODING_SUPPORT.heatmap,

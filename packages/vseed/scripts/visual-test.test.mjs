@@ -12,10 +12,13 @@ import { build } from './visual/build.mjs'
 import { execFileSync } from 'node:child_process'
 
 const suite = fileURLToPath(new URL('../__tests__/visual', import.meta.url))
-test('首批清单恰好四项，非法参数和结果漏项/重复项拒绝', async () => {
+test('清单包含已登记用例，非法参数和结果漏项/重复项拒绝', async () => {
   const cases = await loadCases(suite)
-  assert.equal(cases.length, 4)
+  assert.equal(cases.length, 7)
   assert.equal(selectCases(cases, { case: 'table-select' })[0].id, 'table-select')
+  assert.equal(selectCases(cases, { case: 'waterfall' })[0].id, 'waterfall')
+  assert.equal(selectCases(cases, { case: 'gauge' })[0].id, 'gauge')
+  assert.equal(selectCases(cases, { case: 'gauge-segment' })[0].id, 'gauge-segment')
   for (const args of [
     ['--offline'],
     ['--baseline', 'abc'],

@@ -14,6 +14,7 @@ const dynamicFilterConfig: Partial<Record<ChartType, string[]>> = {
   column: ['barStyle', 'annotationPoint', 'annotationHorizontalLine', 'label'],
   columnParallel: ['barStyle', 'annotationPoint', 'annotationHorizontalLine', 'label'],
   columnPercent: ['barStyle', 'annotationPoint', 'annotationHorizontalLine', 'label'],
+  waterfall: ['barStyle', 'annotationPoint', 'annotationHorizontalLine', 'label'],
   line: ['lineStyle', 'pointStyle', 'annotationPoint', 'annotationHorizontalLine', 'label'],
   area: ['lineStyle', 'pointStyle', 'annotationPoint', 'annotationHorizontalLine', 'label'],
   areaPercent: ['lineStyle', 'pointStyle', 'annotationPoint', 'annotationHorizontalLine', 'label'],

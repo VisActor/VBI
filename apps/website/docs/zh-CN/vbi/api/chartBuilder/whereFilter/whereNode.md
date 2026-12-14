@@ -90,6 +90,18 @@ setOperator(operator: string): this
 | --- | --- | --- |
 | `operator` | string | - 操作符 |
 
+### getValue
+
+获取过滤值
+
+**定义**:
+
+```typescript
+getValue(): unknown
+```
+
+**返回**: `unknown`
+
 ### setValue
 
 设置过滤值
@@ -107,6 +119,18 @@ setValue(value: unknown): this
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
 | `value` | unknown | - 过滤值 |
+
+### clearValue
+
+清除过滤值
+
+**定义**:
+
+```typescript
+clearValue(): this
+```
+
+**返回**: `this`
 
 ### setDate
 

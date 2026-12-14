@@ -20,6 +20,21 @@ export const cases = [
     purpose: '更新 VSeed DSL 后实例使用新的数据配置',
     file: './chart-update.mjs',
   },
+  {
+    id: 'waterfall',
+    purpose: 'VSeed DSL 生成瀑布图配置、自动总计柱与引导线并实际绘制',
+    file: './waterfall.mjs',
+  },
+  {
+    id: 'gauge',
+    purpose: 'VSeed DSL 生成仪表盘进度环、指针、刻度轴与中心指标并实际绘制',
+    file: './gauge.mjs',
+  },
+  {
+    id: 'gauge-segment',
+    purpose: 'VSeed DSL 生成分段仪表盘多段构成、离散图例、指针与中心指标并实际绘制',
+    file: './gauge-segment.mjs',
+  },
 ]
 /** Node 与浏览器读取相同冻结模块。 */
 export function loadCase(item) {

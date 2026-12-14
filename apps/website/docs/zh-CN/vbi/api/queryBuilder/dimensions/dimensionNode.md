@@ -42,6 +42,48 @@ getField(): string
 
 **返回**: `string`
 
+### setField
+
+设置字段名
+
+**定义**:
+
+```typescript
+setField(field: string): this
+```
+
+**返回**: `this`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `field` | string | - 字段名 |
+
+### getAlias
+
+获取显示名称
+
+**定义**:
+
+```typescript
+getAlias(): string
+```
+
+**返回**: `string`
+
+### getAggregate
+
+获取日期聚合配置
+
+**定义**:
+
+```typescript
+getAggregate(): VBIQueryDimension['aggregate'] | undefined
+```
+
+**返回**: `VBIQueryDimension['aggregate'] \| undefined`
+
 ### getSort
 
 获取排序配置

@@ -1,0 +1,17 @@
+{
+  "name": "自定义阈值分段仪表盘",
+  "description": "通过 segments 显式配置业务阈值区间与配色，并用指针指示当前指标所处状态。",
+  "vseed": {
+    "chartType": "gaugeSegment",
+    "dataset": [{ "metric": "系统健康度", "score": 84 }],
+    "dimensions": [{ "id": "metric", "alias": "指标" }],
+    "measures": [{ "id": "score", "alias": "评分" }],
+    "min": 0,
+    "max": 100,
+    "segments": [
+      { "value": 60, "color": "#ED8888", "label": "告警" },
+      { "value": 80, "color": "#F9DF90", "label": "预警" },
+      { "value": 100, "color": "#4EC0B3", "label": "健康" }
+    ]
+  }
+}

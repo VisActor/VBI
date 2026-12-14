@@ -66,6 +66,11 @@
   },
   {
     "type": "file",
+    "name": "waterfall",
+    "label": "Waterfall"
+  },
+  {
+    "type": "file",
     "name": "rose",
     "label": "Rose"
   },
@@ -88,6 +93,16 @@
     "type": "file",
     "name": "radar",
     "label": "Radar"
+  },
+  {
+    "type": "file",
+    "name": "gauge",
+    "label": "Gauge"
+  },
+  {
+    "type": "file",
+    "name": "gaugeSegment",
+    "label": "GaugeSegment"
   },
   {
     "type": "file",

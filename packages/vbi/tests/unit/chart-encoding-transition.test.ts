@@ -330,4 +330,41 @@ describe('smart chart type encoding transition', () => {
       hist.doc.destroy()
     }
   })
+
+  it('transitions encodings cleanly for waterfall and gauge charts', () => {
+    const vbi = createVBI()
+    const chart = vbi.chart.create(vbi.chart.createEmpty('demo'))
+    try {
+      chart.chartType.changeChartType('waterfall')
+      chart.dimensions.add('stage', (d) => d.setEncoding('xAxis'))
+      chart.dimensions.add('region', (d) => d.setEncoding('color'))
+      chart.measures.add('delta', (m) => m.setEncoding('yAxis'))
+      chart.measures.add('note', (m) => m.setEncoding('tooltip'))
+
+      // waterfall <-> bar swaps axes cleanly
+      chart.chartType.changeChartType('bar')
+      expect(chart.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['yAxis', 'color'])
+      expect(chart.measures.findAll().map((m) => m.getEncoding())).toEqual(['xAxis', 'tooltip'])
+
+      chart.chartType.changeChartType('waterfall')
+      expect(chart.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['xAxis', 'color'])
+      expect(chart.measures.findAll().map((m) => m.getEncoding())).toEqual(['yAxis', 'tooltip'])
+
+      // waterfall -> gauge -> gaugeSegment preserves value and tooltip
+      chart.chartType.changeChartType('gauge')
+      expect(chart.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['color', 'color'])
+      expect(chart.measures.findAll().map((m) => m.getEncoding())).toEqual(['value', 'tooltip'])
+
+      chart.chartType.changeChartType('gaugeSegment')
+      expect(chart.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['color', 'color'])
+      expect(chart.measures.findAll().map((m) => m.getEncoding())).toEqual(['value', 'tooltip'])
+
+      // gaugeSegment -> waterfall restores displaced xAxis/yAxis encodings
+      chart.chartType.changeChartType('waterfall')
+      expect(chart.dimensions.findAll().map((d) => d.getEncoding())).toEqual(['xAxis', 'color'])
+      expect(chart.measures.findAll().map((m) => m.getEncoding())).toEqual(['yAxis', 'tooltip'])
+    } finally {
+      chart.doc.destroy()
+    }
+  })
 })

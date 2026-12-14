@@ -26,7 +26,7 @@ constructor(doc: Y.Doc, dsl: Y.Map<any>)
 **定义**:
 
 ```typescript
-add(expr: string, callback: (node: CalculationNodeBuilder) => void): this
+add(expr: string, callback: (node: TNode) => void, options?: { id?: string }): this
 ```
 
 **返回**: `this`
@@ -36,7 +36,8 @@ add(expr: string, callback: (node: CalculationNodeBuilder) => void): this
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
 | `expr` | string | - |
-| `callback` | (node: CalculationNodeBuilder) => void | - |
+| `callback` | (node: TNode) => void | - |
+| `options?` | { id?: string } | - |
 
 ### remove
 
@@ -56,14 +57,14 @@ remove(id: string): this
 | --- | --- | --- |
 | `id` | string | - |
 
-### update
+### move
 
-更新指定 ID 的计算列。
+移动指定 ID 的计算列到目标索引位置。
 
 **定义**:
 
 ```typescript
-update(id: string, callback: (node: CalculationNodeBuilder) => void): this
+move(id: string, toIndex: number): this
 ```
 
 **返回**: `this`
@@ -73,7 +74,26 @@ update(id: string, callback: (node: CalculationNodeBuilder) => void): this
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
 | `id` | string | - |
-| `callback` | (node: CalculationNodeBuilder) => void | - |
+| `toIndex` | number | - |
+
+### update
+
+更新指定 ID 的计算列。
+
+**定义**:
+
+```typescript
+update(id: string, callback: (node: TNode) => void): this
+```
+
+**返回**: `this`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | - |
+| `callback` | (node: TNode) => void | - |
 
 ### find
 
@@ -82,16 +102,16 @@ update(id: string, callback: (node: CalculationNodeBuilder) => void): this
 **定义**:
 
 ```typescript
-find(predicate: (node: CalculationNodeBuilder, index: number) => boolean): CalculationNodeBuilder | undefined
+find(predicate: (node: TNode, index: number) => boolean): TNode | undefined
 ```
 
-**返回**: `CalculationNodeBuilder \| undefined`
+**返回**: `TNode \| undefined`
 
 **参数**:
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| `predicate` | (node: CalculationNodeBuilder, index: number) => boolean | - |
+| `predicate` | (node: TNode, index: number) => boolean | - |
 
 ### findAll
 
@@ -100,10 +120,10 @@ find(predicate: (node: CalculationNodeBuilder, index: number) => boolean): Calcu
 **定义**:
 
 ```typescript
-findAll(): CalculationNodeBuilder[]
+findAll(): TNode[]
 ```
 
-**返回**: `CalculationNodeBuilder[]`
+**返回**: `TNode[]`
 
 ### toJSON
 
@@ -112,7 +132,25 @@ findAll(): CalculationNodeBuilder[]
 **定义**:
 
 ```typescript
-toJSON(): VBICalculation[]
+toJSON(): TField[]
 ```
 
-**返回**: `VBICalculation[]`
+**返回**: `TField[]`
+
+### observe
+
+监听计算列变化，返回取消监听的函数。
+
+**定义**:
+
+```typescript
+observe(callback: ObserveDeepCallback): () => void
+```
+
+**返回**: `() => void`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `callback` | ObserveDeepCallback | - |

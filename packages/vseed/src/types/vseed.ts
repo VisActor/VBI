@@ -11,6 +11,8 @@ import type {
   Donut,
   DualAxis,
   Funnel,
+  Gauge,
+  GaugeSegment,
   Heatmap,
   Histogram,
   Line,
@@ -32,6 +34,7 @@ import type {
   CirclePacking,
   HierarchySankey,
   Sankey,
+  Waterfall,
 } from './chartType'
 
 export type VSeed =
@@ -51,6 +54,7 @@ export type VSeed =
   | AreaPercent
   | Scatter
   | DualAxis
+  | Waterfall
 
   // polar
   | Rose
@@ -58,6 +62,8 @@ export type VSeed =
   | Pie
   | Donut
   | Radar
+  | Gauge
+  | GaugeSegment
 
   // race
   | RaceBar

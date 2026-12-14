@@ -1,0 +1,18 @@
+{
+  "name": "铺满模式分段仪表盘（axis.nice = false）",
+  "description": "通过 axis.nice: false 关闭刻度自动取整，使各维度分段紧贴汇总极值铺满整个半圆弧。",
+  "vseed": {
+    "chartType": "gaugeSegment",
+    "dataset": [
+      { "delivery_method": "标准级", "sales": 9339300 },
+      { "delivery_method": "二级", "sales": 3200000 },
+      { "delivery_method": "一级", "sales": 2500000 },
+      { "delivery_method": "当日", "sales": 1029700 }
+    ],
+    "dimensions": [{ "id": "delivery_method", "alias": "邮寄方式", "encoding": "color" }],
+    "measures": [{ "id": "sales", "alias": "销售额", "encoding": "value" }],
+    "axis": {
+      "nice": false
+    }
+  }
+}

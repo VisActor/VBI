@@ -31,12 +31,15 @@ export const ChartTypeEnum = {
   AreaPercent: 'areaPercent',
   DualAxis: 'dualAxis',
   Scatter: 'scatter',
+  Waterfall: 'waterfall',
   // polar
   Rose: 'rose',
   RoseParallel: 'roseParallel',
   Pie: 'pie',
   Donut: 'donut',
   Radar: 'radar',
+  Gauge: 'gauge',
+  GaugeSegment: 'gaugeSegment',
   // hierarchical
   CirclePacking: 'circlePacking',
   Sankey: 'sankey',
@@ -59,3 +62,7 @@ export const ChartTypeEnum = {
 
 // Heatmap hide cell
 export const DATUM_HIDE_KEY = '__VSEED_HideItem__'
+
+// Gauge segment internal fields
+export const GAUGE_STACK_RING_FIELD = '__VSEED_GAUGE_RING__'
+export const GAUGE_CUMULATIVE_VALUE_FIELD = '__VSEED_GAUGE_CUMULATIVE__'

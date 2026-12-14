@@ -1,0 +1,22 @@
+{
+  "name": "分组堆叠瀑布图",
+  "description": "当显式映射颜色维度时，瀑布图支持在每个类目下按系列堆叠展示正负变化，并在末尾自动汇总总计柱。",
+  "vseed": {
+    "chartType": "waterfall",
+    "dataset": [
+      { "quarter": "Q1", "channel": "线上", "profit": 80 },
+      { "quarter": "Q1", "channel": "线下", "profit": 40 },
+      { "quarter": "Q2", "channel": "线上", "profit": 65 },
+      { "quarter": "Q2", "channel": "线下", "profit": -20 },
+      { "quarter": "Q3", "channel": "线上", "profit": -35 },
+      { "quarter": "Q3", "channel": "线下", "profit": 25 },
+      { "quarter": "Q4", "channel": "线上", "profit": 90 },
+      { "quarter": "Q4", "channel": "线下", "profit": 30 }
+    ],
+    "dimensions": [
+      { "id": "quarter", "alias": "季度", "encoding": "xAxis" },
+      { "id": "channel", "alias": "渠道", "encoding": "color" }
+    ],
+    "measures": [{ "id": "profit", "alias": "利润变动" }]
+  }
+}

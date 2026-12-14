@@ -56,18 +56,9 @@ importers:
       dashboard:
         specifier: workspace:*
         version: link:../../practices/dashboard
-      minimalist:
-        specifier: workspace:*
-        version: link:../../practices/minimalist
-      professional:
-        specifier: workspace:*
-        version: link:../../practices/professional
       standard:
         specifier: workspace:*
         version: link:../../practices/standard
-      streamlined:
-        specifier: workspace:*
-        version: link:../../practices/streamlined
       vbi-react-starter:
         specifier: workspace:*
         version: link:../../practices/vbi-react-starter
@@ -173,7 +164,7 @@ importers:
         version: 2.2.2(@stencil/core@4.43.5)
       '@stencil/vitest':
         specifier: 1.13.2
-        version: 1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.61.0)(vitest@4.1.9)
+        version: 1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.63.0)(vitest@4.1.9)
       '@storybook/addon-docs':
         specifier: 10.5.2
         version: 10.5.2(@types/react-dom@19.2.3(@types/react@19.3.0))(@types/react@19.3.0)(esbuild@0.28.2)(rollup@4.46.1)(storybook@10.5.2(@types/react@19.3.0)(prettier@3.7.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))(webpack@5.104.1(esbuild@0.28.2))
@@ -409,140 +400,6 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
-  practices/minimalist:
-    dependencies:
-      '@ant-design/icons':
-        specifier: 6.1.0
-        version: 6.1.0(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      '@visactor/vbi':
-        specifier: workspace:*
-        version: link:../../packages/vbi
-      '@visactor/vchart':
-        specifier: 2.1.7
-        version: 2.1.7
-      '@visactor/vquery':
-        specifier: workspace:*
-        version: link:../../packages/vquery
-      '@visactor/vseed':
-        specifier: workspace:*
-        version: link:../../packages/vseed
-      '@visactor/vtable':
-        specifier: 1.23.1
-        version: 1.23.1
-      antd:
-        specifier: 6.1.3
-        version: 6.1.3(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      react-dom:
-        specifier: '>=16.9.0'
-        version: 19.2.5(react@19.2.5)
-      zustand:
-        specifier: 5.0.6
-        version: 5.0.6(@types/react@19.2.14)(react@19.2.5)(use-sync-external-store@1.6.0(react@19.2.5))
-    devDependencies:
-      '@rsbuild/plugin-react':
-        specifier: 2.1.0
-        version: 2.1.0(@rsbuild/core@2.2.8(core-js@3.47.0))(@rspack/core@2.2.6(@swc/helpers@0.5.23))
-      '@rslib/core':
-        specifier: 1.0.1
-        version: 1.0.1(core-js@3.47.0)(typescript@7.0.2)
-      '@rstest/adapter-rslib':
-        specifier: 0.12.0
-        version: 0.12.0(@rslib/core@1.0.1(core-js@3.47.0)(typescript@7.0.2))(@rstest/core@0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0)))(typescript@7.0.2)
-      '@rstest/core':
-        specifier: 0.12.0
-        version: 0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))
-      '@rstest/coverage-istanbul':
-        specifier: 0.12.0
-        version: 0.12.0(@rstest/core@0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0)))
-      '@testing-library/jest-dom':
-        specifier: 6.9.1
-        version: 6.9.1
-      '@testing-library/react':
-        specifier: 16.3.1
-        version: 16.3.1(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      '@types/react':
-        specifier: 19.2.14
-        version: 19.2.14
-      happy-dom:
-        specifier: 20.14.5
-        version: 20.14.5
-      react:
-        specifier: 19.2.5
-        version: 19.2.5
-      typescript:
-        specifier: 7.0.2
-        version: 7.0.2
-
-  practices/professional:
-    dependencies:
-      '@ant-design/icons':
-        specifier: 6.1.0
-        version: 6.1.0(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      '@dnd-kit/core':
-        specifier: ^6.3.1
-        version: 6.3.1(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      '@visactor/vbi':
-        specifier: workspace:*
-        version: link:../../packages/vbi
-      '@visactor/vbi-react':
-        specifier: workspace:*
-        version: link:../../packages/vbi-react
-      '@visactor/vchart':
-        specifier: 2.1.7
-        version: 2.1.7
-      '@visactor/vquery':
-        specifier: workspace:*
-        version: link:../../packages/vquery
-      '@visactor/vseed':
-        specifier: workspace:*
-        version: link:../../packages/vseed
-      '@visactor/vtable':
-        specifier: 1.23.1
-        version: 1.23.1
-      antd:
-        specifier: 6.1.3
-        version: 6.1.3(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      zustand:
-        specifier: 5.0.6
-        version: 5.0.6(@types/react@19.2.14)(react@19.2.5)(use-sync-external-store@1.6.0(react@19.2.5))
-    devDependencies:
-      '@rsbuild/plugin-react':
-        specifier: 2.1.0
-        version: 2.1.0(@rsbuild/core@2.2.8(core-js@3.47.0))(@rspack/core@2.2.6(@swc/helpers@0.5.23))
-      '@rslib/core':
-        specifier: 1.0.1
-        version: 1.0.1(core-js@3.47.0)(typescript@7.0.2)
-      '@rstest/core':
-        specifier: 0.12.0
-        version: 0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@26.1.0)
-      '@rstest/coverage-istanbul':
-        specifier: 0.12.0
-        version: 0.12.0(@rstest/core@0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@26.1.0))
-      '@testing-library/jest-dom':
-        specifier: 6.9.1
-        version: 6.9.1
-      '@testing-library/react':
-        specifier: 16.3.1
-        version: 16.3.1(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      '@types/react':
-        specifier: 19.2.14
-        version: 19.2.14
-      '@types/react-dom':
-        specifier: 19.2.3
-        version: 19.2.3(@types/react@19.2.14)
-      jsdom:
-        specifier: 26.1.0
-        version: 26.1.0
-      react:
-        specifier: 19.2.5
-        version: 19.2.5
-      react-dom:
-        specifier: 19.2.5
-        version: 19.2.5(react@19.2.5)
-      typescript:
-        specifier: 7.0.2
-        version: 7.0.2
-
   practices/standard:
     dependencies:
       '@ant-design/icons':
@@ -581,67 +438,6 @@ importers:
       dayjs:
         specifier: 1.11.20
         version: 1.11.20
-      zustand:
-        specifier: 5.0.6
-        version: 5.0.6(@types/react@19.2.14)(react@19.2.5)(use-sync-external-store@1.6.0(react@19.2.5))
-    devDependencies:
-      '@rsbuild/plugin-react':
-        specifier: 2.1.0
-        version: 2.1.0(@rsbuild/core@2.2.8(core-js@3.47.0))(@rspack/core@2.2.6(@swc/helpers@0.5.23))
-      '@rslib/core':
-        specifier: 1.0.1
-        version: 1.0.1(core-js@3.47.0)(typescript@7.0.2)
-      '@rstest/core':
-        specifier: 0.12.0
-        version: 0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@26.1.0)
-      '@rstest/coverage-istanbul':
-        specifier: 0.12.0
-        version: 0.12.0(@rstest/core@0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@26.1.0))
-      '@testing-library/jest-dom':
-        specifier: 6.9.1
-        version: 6.9.1
-      '@testing-library/react':
-        specifier: 16.3.1
-        version: 16.3.1(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      '@types/react':
-        specifier: 19.2.14
-        version: 19.2.14
-      jsdom:
-        specifier: 26.1.0
-        version: 26.1.0
-      react:
-        specifier: 19.2.5
-        version: 19.2.5
-      react-dom:
-        specifier: 19.2.5
-        version: 19.2.5(react@19.2.5)
-      typescript:
-        specifier: 7.0.2
-        version: 7.0.2
-
-  practices/streamlined:
-    dependencies:
-      '@ant-design/icons':
-        specifier: 6.1.0
-        version: 6.1.0(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      '@visactor/vbi':
-        specifier: workspace:*
-        version: link:../../packages/vbi
-      '@visactor/vchart':
-        specifier: 2.1.7
-        version: 2.1.7
-      '@visactor/vquery':
-        specifier: workspace:*
-        version: link:../../packages/vquery
-      '@visactor/vseed':
-        specifier: workspace:*
-        version: link:../../packages/vseed
-      '@visactor/vtable':
-        specifier: 1.23.1
-        version: 1.23.1
-      antd:
-        specifier: 6.1.3
-        version: 6.1.3(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       zustand:
         specifier: 5.0.6
         version: 5.0.6(@types/react@19.2.14)(react@19.2.5)(use-sync-external-store@1.6.0(react@19.2.5))
@@ -806,21 +602,6 @@ importers:
         version: 4.1.8
 
 packages:
-
-  '@playwright/test@1.63.0':
-    resolution: {integrity: sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==}
-    engines: {node: '>=20'}
-    hasBin: true
-
-  playwright@1.63.0:
-    resolution: {integrity: sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==}
-    engines: {node: '>=20'}
-    hasBin: true
-
-  playwright-core@1.63.0:
-    resolution: {integrity: sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg==}
-    engines: {node: '>=20'}
-    hasBin: true
 
   '@adobe/css-tools@4.4.4':
     resolution: {integrity: sha512-Elp+iwUx5rN5+Y8xLt5/GRoG20WGoDCQ/1Fb+1LiGtvwbDavuSk0jhD/eZdckHAuzcDzccnkv+rEjyWfRx18gg==}
@@ -2406,6 +2187,11 @@ packages:
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
 
+  '@playwright/test@1.63.0':
+    resolution: {integrity: sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
@@ -3263,16 +3049,6 @@ packages:
 
   '@rspress/shared@2.0.22':
     resolution: {integrity: sha512-1UXwG6gAhWBw5vClv3wb2Oy8hPXYNgQwQ5zWXEG8auY5ZcMywvHCBi6pFJtYNOgXe5327lNgiOG0S1R8l0OLeg==}
-
-  '@rstest/adapter-rslib@0.12.0':
-    resolution: {integrity: sha512-Yj/4UxhksyMMZWnfIevqcFlii1S9l8lhGcpflZ27HvrnFIOwGqcadw5ee9t04gBqT50b05R5YRWMfWnMQ//buA==}
-    peerDependencies:
-      '@rslib/core': '>=0.18.6 || ^1.0.0-0'
-      '@rstest/core': ^0.12.0
-      typescript: ^5.0.0 || ^6.0.0 || ^7.0.0
-    peerDependenciesMeta:
-      typescript:
-        optional: true
 
   '@rstest/core@0.12.0':
     resolution: {integrity: sha512-jawxfkm97gUroI/KNgNwvEOQ7Ty6gIdWK8U7pbs9MSSDQQxR8I8tMs3SoIRKtaxVLy5n8eDJpWWvffMPF43YZg==}
@@ -4945,11 +4721,6 @@ packages:
     resolution: {integrity: sha512-yhlQgA6mnOJUKOsRUFsgJdQCvkKhcz8tlZG5HBQfReYZy46OwLcY+Zia0mtdHsOo9y/hP+CxMN0TU9QxoOtG4g==}
     engines: {node: '>=6 <7 || >=8'}
 
-  fsevents@2.3.2:
-    resolution: {integrity: sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==}
-    engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
-    os: [darwin]
-
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
@@ -6115,14 +5886,14 @@ packages:
   pkg-types@2.3.0:
     resolution: {integrity: sha512-SIqCzDRg0s9npO5XQ3tNZioRY1uK06lA41ynBC1YmFTmnY6FjUjVt6s4LoADmwoig1qqD0oK8h1p/8mlMx8Oig==}
 
-  playwright-core@1.61.0:
-    resolution: {integrity: sha512-caX7TrY3Ml6egyDX0WUcTHDxodl/b51y5wJOdCEA36QviK/s2g081hvmGs8eaE3DWb6NYZQ6BjO/QkNRPenoPA==}
-    engines: {node: '>=18'}
+  playwright-core@1.63.0:
+    resolution: {integrity: sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg==}
+    engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.61.0:
-    resolution: {integrity: sha512-Z+7BeeqQPRRzklHsVFP4KTGIyMxKUmfeRA4WisM6G3/XW6nwGeX6fX9qYaDa+CiUqpOkb2f6X3nar05R3kSuJQ==}
-    engines: {node: '>=18'}
+  playwright@1.63.0:
+    resolution: {integrity: sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==}
+    engines: {node: '>=20'}
     hasBin: true
 
   pngjs@7.0.0:
@@ -7537,16 +7308,6 @@ packages:
 
 snapshots:
 
-  '@playwright/test@1.63.0':
-    dependencies:
-      playwright: 1.63.0
-
-  playwright@1.63.0:
-    dependencies:
-      playwright-core: 1.63.0
-
-  playwright-core@1.63.0: {}
-
   '@adobe/css-tools@4.4.4': {}
 
   '@ampproject/remapping@2.3.0':
@@ -8884,6 +8645,10 @@ snapshots:
   '@pkgjs/parseargs@0.11.0':
     optional: true
 
+  '@playwright/test@1.63.0':
+    dependencies:
+      playwright: 1.63.0
+
   '@polka/url@1.0.0-next.29': {}
 
   '@puppeteer/browsers@2.10.13':
@@ -9816,13 +9581,6 @@ snapshots:
       - core-js
       - supports-color
 
-  '@rstest/adapter-rslib@0.12.0(@rslib/core@1.0.1(core-js@3.47.0)(typescript@7.0.2))(@rstest/core@0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0)))(typescript@7.0.2)':
-    dependencies:
-      '@rslib/core': 1.0.1(core-js@3.47.0)(typescript@7.0.2)
-      '@rstest/core': 0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))
-    optionalDependencies:
-      typescript: 7.0.2
-
   '@rstest/core@0.12.0(core-js@3.47.0)(happy-dom@20.14.5)(jsdom@26.1.0)':
     dependencies:
       '@rsbuild/core': 2.2.8(core-js@3.47.0)
@@ -9937,18 +9695,18 @@ snapshots:
     dependencies:
       '@stencil/core': 4.43.5
 
-  '@stencil/vitest@1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.61.0)(vitest@4.1.9)':
+  '@stencil/vitest@1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.63.0)(vitest@4.1.9)':
     dependencies:
       '@stencil/core': 4.43.5
       jiti: 2.6.1
       local-pkg: 1.2.1
       vitest: 4.1.9(@opentelemetry/api@1.9.0)(@types/node@25.9.3)(@vitest/browser-playwright@4.1.9)(@vitest/coverage-v8@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))
-      vitest-environment-stencil: 1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.61.0)(vitest@4.1.9)
+      vitest-environment-stencil: 1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.63.0)(vitest@4.1.9)
     optionalDependencies:
-      '@vitest/browser-playwright': 4.1.9(playwright@1.61.0)(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))(vitest@4.1.9)
+      '@vitest/browser-playwright': 4.1.9(playwright@1.63.0)(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))(vitest@4.1.9)
       happy-dom: 20.14.5
       jsdom: 29.1.1(@noble/hashes@1.8.0)
-      playwright: 1.61.0
+      playwright: 1.63.0
 
   '@storybook/addon-docs@10.5.2(@types/react-dom@19.2.3(@types/react@19.3.0))(@types/react@19.3.0)(esbuild@0.28.2)(rollup@4.46.1)(storybook@10.5.2(@types/react@19.3.0)(prettier@3.7.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))(webpack@5.104.1(esbuild@0.28.2))':
     dependencies:
@@ -10540,11 +10298,11 @@ snapshots:
       '@turf/invariant': 6.5.0
       eventemitter3: 4.0.7
 
-  '@vitest/browser-playwright@4.1.9(playwright@1.61.0)(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))(vitest@4.1.9)':
+  '@vitest/browser-playwright@4.1.9(playwright@1.63.0)(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))(vitest@4.1.9)':
     dependencies:
       '@vitest/browser': 4.1.9(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))(vitest@4.1.9)
       '@vitest/mocker': 4.1.9(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))
-      playwright: 1.61.0
+      playwright: 1.63.0
       tinyrainbow: 3.1.0
       vitest: 4.1.9(@opentelemetry/api@1.9.0)(@types/node@25.9.3)(@vitest/browser-playwright@4.1.9)(@vitest/coverage-v8@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))
     transitivePeerDependencies:
@@ -11119,6 +10877,7 @@ snapshots:
   buffer-image-size@0.6.4:
     dependencies:
       '@types/node': 25.9.3
+    optional: true
 
   bundle-name@4.1.0:
     dependencies:
@@ -11498,7 +11257,8 @@ snapshots:
 
   entities@6.0.1: {}
 
-  entities@7.0.1: {}
+  entities@7.0.1:
+    optional: true
 
   entities@8.0.0:
     optional: true
@@ -11838,9 +11598,6 @@ snapshots:
       jsonfile: 4.0.0
       universalify: 0.1.2
 
-  fsevents@2.3.2:
-    optional: true
-
   fsevents@2.3.3:
     optional: true
 
@@ -11954,6 +11711,7 @@ snapshots:
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
+    optional: true
 
   happy-dom@20.4.0:
     dependencies:
@@ -13432,15 +13190,11 @@ snapshots:
       exsolve: 1.0.8
       pathe: 2.0.3
 
-  playwright-core@1.61.0:
-    optional: true
+  playwright-core@1.63.0: {}
 
-  playwright@1.61.0:
+  playwright@1.63.0:
     dependencies:
-      playwright-core: 1.61.0
-    optionalDependencies:
-      fsevents: 2.3.2
-    optional: true
+      playwright-core: 1.63.0
 
   pngjs@7.0.0:
     optional: true
@@ -14766,10 +14520,10 @@ snapshots:
       tsx: 4.23.15
       yaml: 2.9.0
 
-  vitest-environment-stencil@1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.61.0)(vitest@4.1.9):
+  vitest-environment-stencil@1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.63.0)(vitest@4.1.9):
     dependencies:
       '@stencil/core': 4.43.5
-      '@stencil/vitest': 1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.61.0)(vitest@4.1.9)
+      '@stencil/vitest': 1.13.2(@stencil/core@4.43.5)(@vitest/browser-playwright@4.1.9)(happy-dom@20.14.5)(jsdom@29.1.1(@noble/hashes@1.8.0))(playwright@1.63.0)(vitest@4.1.9)
     transitivePeerDependencies:
       - '@playwright/test'
       - '@stencil/mock-doc'
@@ -14895,7 +14649,7 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.9.0
       '@types/node': 25.9.3
-      '@vitest/browser-playwright': 4.1.9(playwright@1.61.0)(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))(vitest@4.1.9)
+      '@vitest/browser-playwright': 4.1.9(playwright@1.63.0)(vite@8.1.5(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.91.0)(sass@1.91.0)(terser@5.43.1)(tsx@4.23.15)(yaml@2.9.0))(vitest@4.1.9)
       '@vitest/coverage-v8': 4.1.9(@vitest/browser@4.1.9)(vitest@4.1.9)
       happy-dom: 20.14.5
       jsdom: 29.1.1(@noble/hashes@1.8.0)
@@ -15059,7 +14813,8 @@ snapshots:
 
   ws@8.20.0: {}
 
-  ws@8.21.3: {}
+  ws@8.21.3:
+    optional: true
 
   wsl-utils@0.1.0:
     dependencies:

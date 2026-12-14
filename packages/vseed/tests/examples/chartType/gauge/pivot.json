@@ -1,0 +1,15 @@
+{
+  "name": "透视仪表盘矩阵",
+  "description": "结合列透视维度，将多个区域的 KPI 达成情况渲染为并排仪表盘矩阵。",
+  "vseed": {
+    "chartType": "gauge",
+    "dataset": [
+      { "region": "华东", "rate": 86 },
+      { "region": "华南", "rate": 72 }
+    ],
+    "dimensions": [{ "id": "region", "alias": "区域", "encoding": "column" }],
+    "measures": [{ "id": "rate", "alias": "完成率" }],
+    "min": 0,
+    "max": 100
+  }
+}

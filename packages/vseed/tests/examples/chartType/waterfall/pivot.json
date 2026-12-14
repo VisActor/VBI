@@ -1,0 +1,20 @@
+{
+  "name": "透视瀑布图",
+  "description": "结合列透视维度，将不同区域的收支变化拆分为并排的瀑布图矩阵。",
+  "vseed": {
+    "chartType": "waterfall",
+    "dataset": [
+      { "region": "华东", "item": "期初", "amount": 200 },
+      { "region": "华东", "item": "新增", "amount": 90 },
+      { "region": "华东", "item": "成本", "amount": -60 },
+      { "region": "华北", "item": "期初", "amount": 160 },
+      { "region": "华北", "item": "新增", "amount": 75 },
+      { "region": "华北", "item": "成本", "amount": -50 }
+    ],
+    "dimensions": [
+      { "id": "item", "alias": "科目", "encoding": "xAxis" },
+      { "id": "region", "alias": "区域", "encoding": "column" }
+    ],
+    "measures": [{ "id": "amount", "alias": "金额" }]
+  }
+}

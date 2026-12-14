@@ -1,6 +1,7 @@
 import { expect, test } from '@rstest/core'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MeasureFormatPanel } from 'src/components/Shelves/common/MeasureFormatPanel'
+import { getMeasureEncodingLabelKey } from 'src/components/Shelves/shelves/MeasureShelf'
 import { VBIStoreProvider } from 'src/model'
 import {
   getDimensionMenuSelectedKeys,
@@ -52,4 +53,34 @@ test('MeasureFormatPanel switches to custom mode in submenu panel', () => {
     fractionDigits: 2,
   })
   expect(screen.getByText('清除格式')).toBeInTheDocument()
+})
+
+test('gauge measure encoding uses target value label and omits unsupported color/label encodings', () => {
+  expect(getMeasureEncodingLabelKey('value', 'gauge')).toBe('shelvesMeasureEncodingGaugeValue')
+  expect(getMeasureEncodingLabelKey('value', 'gaugeSegment')).toBe('shelvesMeasureEncodingGaugeValue')
+  expect(getMeasureEncodingLabelKey('value', 'histogram')).toBe('shelvesMeasureEncodingValue')
+
+  const builder = createDefaultBuilder()
+  builder.chartType.changeChartType('gauge')
+  expect(builder.chartType.getSupportedMeasureEncodings()).toEqual([
+    'value',
+    'min',
+    'max',
+    'detail',
+    'color',
+    'tooltip',
+  ])
+  expect(builder.chartType.getSupportedDimensionEncodings()).toEqual(['color', 'detail', 'tooltip', 'row', 'column'])
+
+  builder.chartType.changeChartType('gaugeSegment')
+  expect(builder.chartType.getSupportedMeasureEncodings()).toEqual([
+    'value',
+    'min',
+    'max',
+    'detail',
+    'color',
+    'tooltip',
+  ])
+  expect(builder.chartType.getSupportedDimensionEncodings()).toEqual(['color', 'detail', 'tooltip', 'row', 'column'])
+  builder.doc.destroy()
 })

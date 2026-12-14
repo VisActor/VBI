@@ -1,0 +1,15 @@
+{
+  "name": "按维度分段仪表盘",
+  "description": "默认开启 axis.nice 自动美化刻度上限并显示指针，按维度沿单环首尾分段并复用主题色板与离散图例。",
+  "vseed": {
+    "chartType": "gaugeSegment",
+    "dataset": [
+      { "delivery_method": "标准级", "sales": 9339300 },
+      { "delivery_method": "二级", "sales": 3200000 },
+      { "delivery_method": "一级", "sales": 2500000 },
+      { "delivery_method": "当日", "sales": 1029700 }
+    ],
+    "dimensions": [{ "id": "delivery_method", "alias": "邮寄方式", "encoding": "color" }],
+    "measures": [{ "id": "sales", "alias": "销售额", "encoding": "value" }]
+  }
+}

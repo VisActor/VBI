@@ -16,6 +16,8 @@ import {
   zBoxPlot,
   zDualAxis,
   zFunnel,
+  zGauge,
+  zGaugeSegment,
   zHeatmap,
   zHistogram,
   zPivotTable,
@@ -34,6 +36,7 @@ import {
   zRaceLine,
   zRacePie,
   zRaceDonut,
+  zWaterfall,
 } from './chartType'
 
 /**
@@ -54,12 +57,15 @@ export const zVSeed: z.ZodTypeAny = z.discriminatedUnion('chartType', [
   zAreaPercent,
   zScatter,
   zDualAxis,
+  zWaterfall,
   // polar
   zPie,
   zDonut,
   zRose,
   zRoseParallel,
   zRadar,
+  zGauge,
+  zGaugeSegment,
 
   // hierarchy
   zTreeMap,

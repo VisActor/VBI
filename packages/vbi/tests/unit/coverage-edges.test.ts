@@ -103,10 +103,36 @@ describe('unit/coverage edges', () => {
     expect(getRecommendedMeasureEncodingsForChartType('unknown-chart', 2)).toEqual(['column', 'column'])
 
     expect(chartType.getAvailableChartTypes()).toEqual(
-      expect.arrayContaining([ChartTypeEnum.Boxplot, ChartTypeEnum.Histogram]),
+      expect.arrayContaining([
+        ChartTypeEnum.Boxplot,
+        ChartTypeEnum.Histogram,
+        ChartTypeEnum.Waterfall,
+        ChartTypeEnum.Gauge,
+        ChartTypeEnum.GaugeSegment,
+      ]),
     )
     expect(getSupportedDimensionEncodingsForChartType(ChartTypeEnum.Boxplot)).toContain('xAxis')
     expect(getSupportedMeasureEncodingsForChartType(ChartTypeEnum.Histogram)).toContain('value')
+    expect(getSupportedDimensionEncodingsForChartType(ChartTypeEnum.Waterfall)).toContain('xAxis')
+    expect(getRecommendedDimensionEncodingsForChartType(ChartTypeEnum.Waterfall, 2)).toEqual(['xAxis', 'color'])
+    expect(getSupportedMeasureEncodingsForChartType(ChartTypeEnum.Waterfall)).toContain('yAxis')
+    expect(getRecommendedMeasureEncodingsForChartType(ChartTypeEnum.Waterfall, 2)).toEqual(['yAxis', 'yAxis'])
+    expect(getSupportedDimensionEncodingsForChartType(ChartTypeEnum.Gauge)).toContain('color')
+    expect(getRecommendedDimensionEncodingsForChartType(ChartTypeEnum.Gauge, 2)).toEqual(['color', 'color'])
+    expect(getSupportedMeasureEncodingsForChartType(ChartTypeEnum.Gauge)).toEqual(
+      expect.arrayContaining(['value', 'min', 'max']),
+    )
+    expect(getRecommendedMeasureEncodingsForChartType(ChartTypeEnum.Gauge, 2)).toEqual(['value', 'value'])
+    expect(getSupportedDimensionEncodingsForChartType(ChartTypeEnum.GaugeSegment)).toContain('color')
+    expect(getSupportedMeasureEncodingsForChartType(ChartTypeEnum.GaugeSegment)).toEqual([
+      'value',
+      'min',
+      'max',
+      'detail',
+      'color',
+      'tooltip',
+    ])
+    expect(getRecommendedMeasureEncodingsForChartType(ChartTypeEnum.GaugeSegment, 2)).toEqual(['value', 'value'])
   })
 
   it('covers field collection defaults, missing removals, and node JSON helpers', () => {

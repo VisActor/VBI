@@ -95,9 +95,16 @@ export type RadarAnimation = {
   params?: AnimationParams<RadarAppearConfig, RadarUpdateConfig, RadarLoopConfig>
 }
 
-export type BarLikeChartType = 'bar' | 'barPercent' | 'barParallel' | 'column' | 'columnPercent' | 'columnParallel'
+export type BarLikeChartType =
+  | 'bar'
+  | 'barPercent'
+  | 'barParallel'
+  | 'column'
+  | 'columnPercent'
+  | 'columnParallel'
+  | 'waterfall'
 export type LineAreaChartType = 'line' | 'area' | 'areaPercent'
-export type PieLikeChartType = 'pie' | 'donut' | 'rose' | 'roseParallel'
+export type PieLikeChartType = 'pie' | 'donut' | 'rose' | 'roseParallel' | 'gauge' | 'gaugeSegment'
 export type SupportedAnimationChartType = BarLikeChartType | LineAreaChartType | PieLikeChartType | 'scatter' | 'radar'
 
 export type ChartAnimationByChartType<T extends SupportedAnimationChartType> = T extends BarLikeChartType

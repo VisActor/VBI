@@ -21,12 +21,15 @@ const MEASURE_ENCODING_SUPPORT = {
   barParallel: ['xAxis', 'detail', 'color', 'label', 'tooltip'],
   barPercent: ['xAxis', 'detail', 'color', 'label', 'tooltip'],
   dualAxis: ['primaryYAxis', 'secondaryYAxis', 'color', 'label', 'tooltip'],
+  waterfall: ['yAxis', 'detail', 'color', 'label', 'tooltip'],
   scatter: ['xAxis', 'yAxis', 'size', 'color', 'label', 'tooltip'],
   pie: ['angle', 'detail', 'color', 'label', 'tooltip'],
   donut: ['angle', 'detail', 'color', 'label', 'tooltip'],
   rose: ['radius', 'detail', 'color', 'label', 'tooltip'],
   roseParallel: ['radius', 'detail', 'color', 'label', 'tooltip'],
   radar: ['radius', 'detail', 'color', 'label', 'tooltip'],
+  gauge: ['value', 'min', 'max', 'detail', 'color', 'tooltip'],
+  gaugeSegment: ['value', 'min', 'max', 'detail', 'color', 'tooltip'],
   funnel: ['size', 'detail', 'color', 'label', 'tooltip'],
   heatmap: ['color', 'detail', 'label', 'tooltip'],
   histogram: ['value', 'x0', 'x1', 'yAxis', 'detail', 'color', 'label', 'tooltip'],
@@ -98,6 +101,10 @@ const STRATEGY_BY_CHART_TYPE: Record<string, MeasureEncodingStrategy> = {
     supported: MEASURE_ENCODING_SUPPORT.dualAxis,
     recommend: (index) => (index === 0 ? 'primaryYAxis' : 'secondaryYAxis'),
   },
+  [ChartTypeEnum.Waterfall]: {
+    supported: MEASURE_ENCODING_SUPPORT.waterfall,
+    recommend: repeatEncoding('yAxis'),
+  },
   [ChartTypeEnum.Scatter]: {
     supported: MEASURE_ENCODING_SUPPORT.scatter,
     recommend: (index) => (index === 0 ? 'xAxis' : 'yAxis'),
@@ -121,6 +128,14 @@ const STRATEGY_BY_CHART_TYPE: Record<string, MeasureEncodingStrategy> = {
   [ChartTypeEnum.Radar]: {
     supported: MEASURE_ENCODING_SUPPORT.radar,
     recommend: repeatEncoding('radius'),
+  },
+  [ChartTypeEnum.Gauge]: {
+    supported: MEASURE_ENCODING_SUPPORT.gauge,
+    recommend: repeatEncoding('value'),
+  },
+  [ChartTypeEnum.GaugeSegment]: {
+    supported: MEASURE_ENCODING_SUPPORT.gaugeSegment,
+    recommend: repeatEncoding('value'),
   },
   [ChartTypeEnum.Funnel]: {
     supported: MEASURE_ENCODING_SUPPORT.funnel,

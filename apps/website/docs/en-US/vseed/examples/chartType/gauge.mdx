@@ -1,0 +1,50 @@
+# Gauge
+
+## Basic Progress Gauge
+
+Displays a KPI metric within a target range using a circular progress arc, pointer, polar tick axis, and formatted center indicator.
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+    chartType: 'gauge',
+    locale: 'en-US',
+    dataset: [{ metric: 'Annual Target Attainment', value: 76 }],
+    dimensions: [{ id: 'metric', alias: 'Metric' }],
+    measures: [{ id: 'value', alias: 'Attainment' }],
+    min: 0,
+    max: 100,
+  }
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## Linear Color Multi-Ring Gauge
+
+Maps a secondary metric to the `color` channel to color concentric progress rings along a continuous gradient scale with a color legend.
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+    chartType: 'gauge',
+    locale: 'en-US',
+    dataset: [
+      { channel: 'Standard', sales: 9339300, profit: 1200000 },
+      { channel: 'Second Class', sales: 3200000, profit: 420000 },
+      { channel: 'First Class', sales: 2100000, profit: 180000 },
+    ],
+    dimensions: [{ id: 'channel', alias: 'Ship Mode', encoding: 'color' }],
+    measures: [
+      { id: 'sales', alias: 'Sales', encoding: 'value' },
+      { id: 'profit', alias: 'Profit', encoding: 'color' },
+    ],
+  }
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```

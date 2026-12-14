@@ -51,17 +51,46 @@ below apply to their owning packages and integrations.
   the owning DSL; Builders own domain operations and DSL consistency.
 - Adapters translate at integration boundaries; UI owns rendering and transient
   state. Consumers use public APIs, and capabilities must remain usable without UI.
+- Expose only encodings, recommendations, and controls that carry clear domain
+  terminology and real runtime effect; verify capabilities end-to-end in
+  consuming integrations such as `practices/standard`.
 - Keep domain terminology consistent. Practices stay independent; move shared
   capabilities into their owning packages or local utilities.
 
 ## VSeed Module (`packages/vseed`)
 
-- Keep each pipe atomic and focused on one responsibility. Do not branch on
-  chart type inside a pipe; select and compose pipes or inject strategies when
-  assembling the pipeline.
-- Preserve the pipeline design philosophy: concise code, high cohesion, low
-  coupling, and composition over special cases. Extend the smallest owning pipe
-  or shared mechanism; avoid duplicated logic and unnecessary abstractions.
+- Keep one chart type per file in `advanced/chart/pipeline/` and
+  `spec/chart/pipeline/`. Pipeline files stay purely declarative (ordered pipe
+  arrays only); place data reshaping, domain calculations, and spec construction
+  in atomic pipes under `pipes/`.
+- Keep each pipe atomic and focused on one responsibility. Never branch on
+  `chartType` or `isPivotChart` inside an atomic pipe; compose chart-specific or
+  mode-specific pipes in the pipeline via `pivotAdapter`, `encodingAdapter`, and
+  a single `colorAdapter([...], [...])` per stage rather than scattering
+  duplicate adapters or nesting hidden adapters inside child pipes.
+- Name pipes for their owning chart domain or universal capability; export
+  semantic aliases from the owning pipe module instead of borrowing another
+  chart's named pipe directly. Confirm every composed pipe takes effect against
+  the initialized spec shape rather than silently no-oping.
+- Build specs through pure declarative transformations—no runtime event
+  listeners, `WeakMap` state, direct DOM/VRender node mutations, private-field
+  reflection, or in-place input mutation. Isolate synthetic helper fields,
+  marks, and series IDs so internal identifiers never leak into legends,
+  tooltips, or axes.
+- Default to data-driven semantics and shared theme palettes/tokens (`light`,
+  `dark`, `tokenTheme`); never hardcode ad-hoc colors or opinionated business
+  presets (keep fixed thresholds/presets opt-in). Use `enable` for boolean
+  toggles, place options by true domain ownership without duplicate aliases, and
+  isolate chart-specific config schemas instead of polluting shared base types.
+- Design across single-series, multi-series (dimension-grouped), and pivot
+  matrix modes, supporting both discrete and continuous (`linearColor`) color
+  channels (including unified pivot color domains). Format and guard all
+  user-visible text—including engine-generated synthetic totals and missing
+  fields—so `undefined`, `NaN`, or raw floats never render.
+- Verify layout coordinate math (radius vs. region units, text baselines,
+  responsive container sizes) and preserve `appear`/`update` animation parity;
+  when native components cannot match target aesthetics cleanly, use lightweight
+  declarative `extensionMark`s.
 - Assess the impact on shared pipes, chart families, and downstream consumers
   before changing behavior. Preserve existing DSL/API semantics, defaults,
   rendering, and interactions; **no breaking changes**. Cover affected existing
@@ -72,7 +101,9 @@ below apply to their owning packages and integrations.
 1. Identify changed packages and affected consumers. Read their `package.json`
    scripts and test configuration for generation, full-test, and coverage commands.
 2. Update relevant docs, examples, and regression tests; remove obsolete cases.
-   Edit the owning source or generator for generated artifacts.
+   Edit the owning source or generator for generated artifacts. Keep visual-case
+   manifests (lowercase kebab-case IDs/filenames) and `verify(page)` semantic
+   assertions synchronized with the rendered series and component structure.
 3. Run each affected package's `g` script (root `pnpm run g` for repository-wide
    generation). Inspect generated diffs, including snapshots. Report absent `g`
    scripts as not applicable.
@@ -96,8 +127,11 @@ below apply to their owning packages and integrations.
 - Read `apps/website/AGENTS.md`, then run `pnpm dev` from the root. It starts the
   Rspress website. Wait for compilation and use the printed URL and port with
   `/VBI/`; keep the server running during acceptance.
-- Verify the home page and affected docs, examples, or playground in a browser.
-  Exercise changed behavior and interactions; check rendering, console errors,
+- Verify the home page and affected docs, examples, or playground in a browser
+  (preferring `ego-browser` / `ego-lite` when available). Before refactoring
+  rendering or pipeline code, capture browser baselines so visual fidelity,
+  alignment, hover interactions, and animations do not regress.
+- Exercise changed behavior and interactions; check rendering, console errors,
   and failed requests. Without visible UI changes, smoke-test the home page and
   a relevant example. An HTTP response alone is not browser acceptance.
 - For stale output or port conflicts, inspect website processes and preview port
@@ -105,5 +139,5 @@ below apply to their owning packages and integrations.
   and remind the user to do the same (`Ctrl+Shift+R`).
 - Keep browser acceptance separate from coverage. Fix task-related failures and
   repeat affected checks; report startup/access blockers and unverified behavior.
-- Stop servers you started after validation unless the user needs them; report
-  any server left running and its URL.
+- Stop servers and temporary browser task spaces you started after validation
+  unless the user needs them; report any server left running and its URL.

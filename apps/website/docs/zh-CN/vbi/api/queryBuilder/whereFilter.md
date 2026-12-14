@@ -66,7 +66,7 @@ setOperator(op: 'and' | 'or'): this
 **定义**:
 
 ```typescript
-add(field: string, callback: (node: WhereFilterNodeBuilder) => void): WhereFilterBuilder
+add(field: string, callback: (node: WhereFilterNodeBuilder) => void, options?: { id?: string }): WhereFilterBuilder
 ```
 
 **返回**: `WhereFilterBuilder`
@@ -77,6 +77,7 @@ add(field: string, callback: (node: WhereFilterNodeBuilder) => void): WhereFilte
 | --- | --- | --- |
 | `field` | string | - 字段名 |
 | `callback` | (node: WhereFilterNodeBuilder) => void | - 回调函数 |
+| `options?` | { id?: string } | - |
 
 ### addGroup
 
@@ -85,7 +86,7 @@ add(field: string, callback: (node: WhereFilterNodeBuilder) => void): WhereFilte
 **定义**:
 
 ```typescript
-addGroup(op: 'and' | 'or', callback: (group: WhereGroupBuilder) => void): WhereFilterBuilder
+addGroup(op: 'and' | 'or', callback: (group: WhereGroupBuilder) => void, options?: { id?: string }): WhereFilterBuilder
 ```
 
 **返回**: `WhereFilterBuilder`
@@ -96,6 +97,26 @@ addGroup(op: 'and' | 'or', callback: (group: WhereGroupBuilder) => void): WhereF
 | --- | --- | --- |
 | `op` | 'and' \| 'or' | - 逻辑操作符 |
 | `callback` | (group: WhereGroupBuilder) => void | - 回调函数 |
+| `options?` | { id?: string } | - |
+
+### move
+
+移动指定 ID 的根条件或分组到目标索引位置
+
+**定义**:
+
+```typescript
+move(id: string, toIndex: number): WhereFilterBuilder
+```
+
+**返回**: `WhereFilterBuilder`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | - 条件或分组 ID |
+| `toIndex` | number | - 目标索引 |
 
 ### update
 

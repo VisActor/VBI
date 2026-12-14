@@ -14,6 +14,7 @@ import {
   PartitionOutlined,
   PieChartOutlined,
   RadarChartOutlined,
+  SlidersOutlined,
   TableOutlined,
 } from '@ant-design/icons'
 import { DEMO_DEFAULT_LIMIT, type DemoLocale } from '../../constants/builder'
@@ -138,6 +139,13 @@ export const CHART_TYPE_METAS: ChartTypeMeta[] = [
     icon: <FundProjectionScreenOutlined />,
   },
   {
+    type: 'waterfall',
+    group: 'comparison',
+    labelKey: 'toolbarChartTypeItemsWaterfallLabel',
+    descriptionKey: 'toolbarChartTypeItemsWaterfallDescription',
+    icon: <SlidersOutlined />,
+  },
+  {
     type: 'line',
     group: 'trend',
     labelKey: 'toolbarChartTypeItemsLineLabel',
@@ -192,6 +200,20 @@ export const CHART_TYPE_METAS: ChartTypeMeta[] = [
     labelKey: 'toolbarChartTypeItemsFunnelLabel',
     descriptionKey: 'toolbarChartTypeItemsFunnelDescription',
     icon: <FunnelPlotOutlined />,
+  },
+  {
+    type: 'gauge',
+    group: 'proportion',
+    labelKey: 'toolbarChartTypeItemsGaugeLabel',
+    descriptionKey: 'toolbarChartTypeItemsGaugeDescription',
+    icon: <DashboardOutlined />,
+  },
+  {
+    type: 'gaugeSegment',
+    group: 'proportion',
+    labelKey: 'toolbarChartTypeItemsGaugeSegmentLabel',
+    descriptionKey: 'toolbarChartTypeItemsGaugeSegmentDescription',
+    icon: <DashboardOutlined />,
   },
   {
     type: 'scatter',

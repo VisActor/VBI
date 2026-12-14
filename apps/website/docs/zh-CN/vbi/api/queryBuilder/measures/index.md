@@ -26,7 +26,7 @@ constructor(doc: Y.Doc, dsl: Y.Map<any>)
 **定义**:
 
 ```typescript
-add(field: string, callback: (node: QueryMeasureNodeBuilder) => void): this
+add(field: string, callback: (node: QueryMeasureNodeBuilder) => void, options?: { id?: string }): this
 ```
 
 **返回**: `this`
@@ -37,6 +37,26 @@ add(field: string, callback: (node: QueryMeasureNodeBuilder) => void): this
 | --- | --- | --- |
 | `field` | string | - 字段名 |
 | `callback` | (node: QueryMeasureNodeBuilder) => void | - 回调函数 |
+| `options?` | { id?: string } | - |
+
+### move
+
+移动指定 ID 的度量到目标索引位置
+
+**定义**:
+
+```typescript
+move(id: string, toIndex: number): this
+```
+
+**返回**: `this`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | - 度量 ID |
+| `toIndex` | number | - 目标索引 |
 
 ### remove
 

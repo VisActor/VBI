@@ -33,3 +33,5 @@ export const pieAnimationMorph: VChartSpecPipe = (spec, context) => {
   }
   return result
 }
+
+export const gaugeAnimationMorph: VChartSpecPipe = pieAnimationMorph

@@ -16,6 +16,7 @@ const createBarAnimation = (direction: 'horizontal' | 'vertical') =>
 
 export const barAnimation = createBarAnimation('horizontal')
 export const columnAnimation = createBarAnimation('vertical')
+export const waterfallAnimation = columnAnimation
 
 export const lineAreaAnimation = createAnimationPipe<NonNullable<LineAreaAnimation['params']>>({
   appear: lineOrAreaAppear,
@@ -32,6 +33,7 @@ const pieStages = {
   exit: pieUpdate,
 }
 export const pieAnimation = createAnimationPipe<NonNullable<PieLikeAnimation['params']>>(pieStages)
+export const gaugeAnimation = pieAnimation
 export const roseAnimation = createAnimationPipe<NonNullable<PieLikeAnimation['params']>>({
   ...pieStages,
   appear: roseAppear,

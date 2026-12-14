@@ -13,6 +13,8 @@ export { initRadar } from './radar'
 export { initFunnel } from './funnel'
 export { initPivot } from './pivot'
 export { initDualAxis } from './dualAxis'
+export { initWaterfall } from './waterfall'
+export { initGauge, initGaugeSegment } from './gauge'
 export { initHistogram } from './histogram'
 
 // hierarchy

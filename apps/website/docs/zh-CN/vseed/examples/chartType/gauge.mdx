@@ -1,0 +1,131 @@
+# Gauge
+
+## 基础进度仪表盘
+
+默认采用进度环模式，展示核心 KPI 指标在 0~100 范围内的达成进度、指针位置、刻度轴与中心格式化数值。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "gauge",
+  "dataset": [
+    {
+      "metric": "年度目标达成率",
+      "value": 76
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "metric",
+      "alias": "指标"
+    }
+  ],
+  "measures": [
+    {
+      "id": "value",
+      "alias": "达成率"
+    }
+  ],
+  "min": 0,
+  "max": 100
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 连续色阶多环仪表盘
+
+将辅助指标映射到颜色通道，进度环按连续色阶自动着色并展示连续色阶图例。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "gauge",
+  "dataset": [
+    {
+      "channel": "标准级",
+      "sales": 9339300,
+      "profit": 1200000
+    },
+    {
+      "channel": "二级",
+      "sales": 3200000,
+      "profit": 420000
+    },
+    {
+      "channel": "一级",
+      "sales": 2100000,
+      "profit": 180000
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "channel",
+      "alias": "邮寄方式",
+      "encoding": "color"
+    }
+  ],
+  "measures": [
+    {
+      "id": "sales",
+      "alias": "销售额",
+      "encoding": "value"
+    },
+    {
+      "id": "profit",
+      "alias": "利润",
+      "encoding": "color"
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 透视仪表盘矩阵
+
+结合列透视维度，将多个区域的 KPI 达成情况渲染为并排仪表盘矩阵。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "gauge",
+  "dataset": [
+    {
+      "region": "华东",
+      "rate": 86
+    },
+    {
+      "region": "华南",
+      "rate": 72
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "region",
+      "alias": "区域",
+      "encoding": "column"
+    }
+  ],
+  "measures": [
+    {
+      "id": "rate",
+      "alias": "完成率"
+    }
+  ],
+  "min": 0,
+  "max": 100
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+

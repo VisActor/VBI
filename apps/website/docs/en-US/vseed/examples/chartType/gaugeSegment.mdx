@@ -1,0 +1,53 @@
+# GaugeSegment
+
+## Dimension-Driven Segmented Gauge
+
+Slices a single semi-circle arc sequentially by dimension values using VSeed's theme color palette and discrete legend.
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+    chartType: 'gaugeSegment',
+    locale: 'en-US',
+    dataset: [
+      { delivery_method: 'Standard', sales: 9339300 },
+      { delivery_method: 'Second Class', sales: 3200000 },
+      { delivery_method: 'First Class', sales: 2500000 },
+      { delivery_method: 'Same Day', sales: 1029700 },
+    ],
+    dimensions: [{ id: 'delivery_method', alias: 'Ship Mode', encoding: 'color' }],
+    measures: [{ id: 'sales', alias: 'Sales', encoding: 'value' }],
+  }
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## Explicit Threshold Bands
+
+Optionally configure `segments` to display fixed threshold zones with a pointer indicating the KPI score.
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+    chartType: 'gaugeSegment',
+    locale: 'en-US',
+    dataset: [{ metric: 'System Health', score: 84 }],
+    dimensions: [{ id: 'metric', alias: 'Metric' }],
+    measures: [{ id: 'score', alias: 'Score' }],
+    min: 0,
+    max: 100,
+    segments: [
+      { value: 60, color: '#ED8888', label: 'Critical' },
+      { value: 80, color: '#F9DF90', label: 'Warning' },
+      { value: 100, color: '#4EC0B3', label: 'Healthy' },
+    ],
+  }
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```

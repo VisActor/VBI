@@ -1,0 +1,70 @@
+# Waterfall
+
+## Basic Waterfall
+
+Visualizes cumulative positive additions, negative deductions, and the final total bar, with semantic colors, leader lines, and change labels enabled by default.
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+    chartType: 'waterfall',
+    locale: 'en-US',
+    dataset: [
+      { category: 'Opening', value: 420 },
+      { category: 'New Sales', value: 180 },
+      { category: 'Expansion', value: 95 },
+      { category: 'Churn', value: -110 },
+      { category: 'Discounts', value: -45 },
+    ],
+    dimensions: [{ id: 'category', alias: 'Item' }],
+    measures: [{ id: 'value', alias: 'Amount' }],
+    total: {
+      enable: true,
+      text: 'Ending Total',
+    },
+    leaderLine: {
+      enable: true,
+    },
+    stackLabel: {
+      enable: true,
+      valueType: 'change',
+    },
+  }
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## Grouped Stacked Waterfall
+
+When a `color` dimension is explicitly encoded, each category stacks positive and negative series contributions and summarizes into a final total bar.
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+    chartType: 'waterfall',
+    locale: 'en-US',
+    dataset: [
+      { quarter: 'Q1', channel: 'Online', profit: 80 },
+      { quarter: 'Q1', channel: 'Offline', profit: 40 },
+      { quarter: 'Q2', channel: 'Online', profit: 65 },
+      { quarter: 'Q2', channel: 'Offline', profit: -20 },
+      { quarter: 'Q3', channel: 'Online', profit: -35 },
+      { quarter: 'Q3', channel: 'Offline', profit: 25 },
+      { quarter: 'Q4', channel: 'Online', profit: 90 },
+      { quarter: 'Q4', channel: 'Offline', profit: 30 },
+    ],
+    dimensions: [
+      { id: 'quarter', alias: 'Quarter', encoding: 'xAxis' },
+      { id: 'channel', alias: 'Channel', encoding: 'color' },
+    ],
+    measures: [{ id: 'profit', alias: 'Profit Delta' }],
+  }
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```

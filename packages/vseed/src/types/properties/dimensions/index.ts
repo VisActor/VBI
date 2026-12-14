@@ -17,6 +17,8 @@ export type { ScatterDimension } from './scatterDimension'
 export type { HistogramDimension } from './histogramDimension'
 export type { BoxPlotDimension } from './boxPlotDimension'
 export type { DualAxisDimension } from './dualAxisDimension'
+export type { WaterfallDimension } from './waterfallDimension'
+export type { GaugeDimension } from './gaugeDimension'
 // race
 export type { RaceBarDimension, RaceBarParallelDimension, RaceBarPercentDimension } from './raceBarDimension'
 export type {

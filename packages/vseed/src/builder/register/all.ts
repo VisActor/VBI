@@ -25,6 +25,7 @@ import {
   registerHeatmap,
   registerRadar,
   registerDualAxis,
+  registerWaterfall,
   registerBoxPlot,
   registerHistogram,
   registerTreeMap,
@@ -32,6 +33,8 @@ import {
   registerCirclePacking,
   registerHierarchySankey,
   registerSankey,
+  registerGauge,
+  registerGaugeSegment,
 } from './chartType'
 import { registerDarkTheme } from './theme/dark'
 import { registerLightTheme } from './theme/light'
@@ -62,12 +65,15 @@ export const registerAll = () => {
   registerAreaPercent()
   registerScatter()
   registerDualAxis()
+  registerWaterfall()
   // polar
   registerPie()
   registerDonut()
   registerRose()
   registerRoseParallel()
   registerRadar()
+  registerGauge()
+  registerGaugeSegment()
   // other
   registerFunnel()
   registerHeatmap()

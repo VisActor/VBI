@@ -36,6 +36,9 @@ export {
   registerHierarchySankey,
   registerSankey,
   registerDualAxis,
+  registerWaterfall,
+  registerGauge,
+  registerGaugeSegment,
 } from './builder/register/chartType'
 
 export * from './pipeline'

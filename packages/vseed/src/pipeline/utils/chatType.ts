@@ -29,6 +29,15 @@ export const isSankey = (vseed: VSeed) => {
 export const isHierarchySankey = (vseed: VSeed) => {
   return vseed.chartType === ChartTypeEnum.HierarchySankey
 }
+export const isWaterfall = (vseed: VSeed) => {
+  return vseed.chartType === ChartTypeEnum.Waterfall
+}
+export const isGauge = (vseed: VSeed) => {
+  return vseed.chartType === ChartTypeEnum.Gauge
+}
+export const isGaugeSegment = (vseed: VSeed) => {
+  return vseed.chartType === ChartTypeEnum.GaugeSegment
+}
 
 export const isBarLikeChart = (vseed: VSeed) => {
   return (
@@ -163,6 +172,7 @@ export const isRectungularCoordinate = (chartType: string) => {
       ChartTypeEnum.Area,
       ChartTypeEnum.AreaPercent,
       ChartTypeEnum.DualAxis,
+      ChartTypeEnum.Waterfall,
       ChartTypeEnum.Boxplot,
       ChartTypeEnum.DualAxis,
       ChartTypeEnum.Scatter,

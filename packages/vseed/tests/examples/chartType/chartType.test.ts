@@ -44,62 +44,72 @@ import config_40 from './funnel/basic.json'
 import config_41 from './funnel/example-2.json'
 import config_42 from './funnel/example-3.json'
 import config_43 from './funnel/example-4.json'
-import config_44 from './heatmap/basic.json'
-import config_45 from './heatmap/example-1.json'
-import config_46 from './heatmap/example-2.json'
-import config_47 from './heatmap/example-3.json'
-import config_48 from './hierarchySankey/basic.json'
-import config_49 from './hierarchySankey/multi-level-single-measure.json'
-import config_50 from './hierarchySankey/pivot.json'
-import config_51 from './hierarchySankey/single-value-metric-name-dimension.json'
-import config_52 from './histogram/basic.json'
-import config_53 from './histogram/example-2.json'
-import config_54 from './histogram/example-3.json'
-import config_55 from './histogram/example-4.json'
-import config_56 from './histogram/example-5.json'
-import config_57 from './line/basic.json'
-import config_58 from './line/example-2.json'
-import config_59 from './line/example-3.json'
-import config_60 from './pie/basic.json'
-import config_61 from './pie/example-2.json'
-import config_62 from './pie/example-3.json'
-import config_63 from './pivotTable/basic.json'
-import config_64 from './pivotTable/example-2.json'
-import config_65 from './pivotTable/example-3.json'
-import config_66 from './pivotTable/layout-and-widths.json'
-import config_67 from './raceBar/basic.json'
-import config_68 from './raceColumn/basic.json'
-import config_69 from './raceDonut/basic.json'
-import config_70 from './raceLine/basic.json'
-import config_71 from './racePie/basic.json'
-import config_72 from './raceScatter/basic.json'
-import config_73 from './radar/basic.json'
-import config_74 from './radar/example-2.json'
-import config_75 from './radar/example-3.json'
-import config_76 from './rose/basic.json'
-import config_77 from './rose/example-2.json'
-import config_78 from './rose/example-3.json'
-import config_79 from './rose/example-4.json'
-import config_80 from './rose/stack.json'
-import config_81 from './roseParallel/basic.json'
-import config_82 from './roseParallel/example-2.json'
-import config_83 from './roseParallel/example-3.json'
-import config_84 from './sankey/basic.json'
-import config_85 from './sankey/pivot.json'
-import config_86 from './scatter/basic.json'
-import config_87 from './scatter/example-2.json'
-import config_88 from './scatter/example-3.json'
-import config_89 from './sunburst/basic.json'
-import config_90 from './sunburst/combination.json'
-import config_91 from './sunburst/encoding.json'
-import config_92 from './table/basic.json'
-import config_93 from './table/example-2.json'
-import config_94 from './table/example-3.json'
-import config_95 from './table/example-4.json'
-import config_96 from './table/layout-and-empty-values.json'
-import config_97 from './treeMap/basic.json'
-import config_98 from './treeMap/combination.json'
-import config_99 from './treeMap/encoding.json'
+import config_44 from './gauge/basic.json'
+import config_45 from './gauge/linearColor.json'
+import config_46 from './gauge/pivot.json'
+import config_47 from './gaugeSegment/basic.json'
+import config_48 from './gaugeSegment/fill.json'
+import config_49 from './gaugeSegment/pivot.json'
+import config_50 from './gaugeSegment/threshold.json'
+import config_51 from './heatmap/basic.json'
+import config_52 from './heatmap/example-1.json'
+import config_53 from './heatmap/example-2.json'
+import config_54 from './heatmap/example-3.json'
+import config_55 from './hierarchySankey/basic.json'
+import config_56 from './hierarchySankey/multi-level-single-measure.json'
+import config_57 from './hierarchySankey/pivot.json'
+import config_58 from './hierarchySankey/single-value-metric-name-dimension.json'
+import config_59 from './histogram/basic.json'
+import config_60 from './histogram/example-2.json'
+import config_61 from './histogram/example-3.json'
+import config_62 from './histogram/example-4.json'
+import config_63 from './histogram/example-5.json'
+import config_64 from './line/basic.json'
+import config_65 from './line/example-2.json'
+import config_66 from './line/example-3.json'
+import config_67 from './pie/basic.json'
+import config_68 from './pie/example-2.json'
+import config_69 from './pie/example-3.json'
+import config_70 from './pivotTable/basic.json'
+import config_71 from './pivotTable/example-2.json'
+import config_72 from './pivotTable/example-3.json'
+import config_73 from './pivotTable/layout-and-widths.json'
+import config_74 from './raceBar/basic.json'
+import config_75 from './raceColumn/basic.json'
+import config_76 from './raceDonut/basic.json'
+import config_77 from './raceLine/basic.json'
+import config_78 from './racePie/basic.json'
+import config_79 from './raceScatter/basic.json'
+import config_80 from './radar/basic.json'
+import config_81 from './radar/example-2.json'
+import config_82 from './radar/example-3.json'
+import config_83 from './rose/basic.json'
+import config_84 from './rose/example-2.json'
+import config_85 from './rose/example-3.json'
+import config_86 from './rose/example-4.json'
+import config_87 from './rose/stack.json'
+import config_88 from './roseParallel/basic.json'
+import config_89 from './roseParallel/example-2.json'
+import config_90 from './roseParallel/example-3.json'
+import config_91 from './sankey/basic.json'
+import config_92 from './sankey/pivot.json'
+import config_93 from './scatter/basic.json'
+import config_94 from './scatter/example-2.json'
+import config_95 from './scatter/example-3.json'
+import config_96 from './sunburst/basic.json'
+import config_97 from './sunburst/combination.json'
+import config_98 from './sunburst/encoding.json'
+import config_99 from './table/basic.json'
+import config_100 from './table/example-2.json'
+import config_101 from './table/example-3.json'
+import config_102 from './table/example-4.json'
+import config_103 from './table/layout-and-empty-values.json'
+import config_104 from './treeMap/basic.json'
+import config_105 from './treeMap/combination.json'
+import config_106 from './treeMap/encoding.json'
+import config_107 from './waterfall/basic.json'
+import config_108 from './waterfall/pivot.json'
+import config_109 from './waterfall/stacked.json'
 
 const cases = [
   { name: 'area/basic', vseed: config_0 },
@@ -146,62 +156,72 @@ const cases = [
   { name: 'funnel/example-2', vseed: config_41 },
   { name: 'funnel/example-3', vseed: config_42 },
   { name: 'funnel/example-4', vseed: config_43 },
-  { name: 'heatmap/basic', vseed: config_44 },
-  { name: 'heatmap/example-1', vseed: config_45 },
-  { name: 'heatmap/example-2', vseed: config_46 },
-  { name: 'heatmap/example-3', vseed: config_47 },
-  { name: 'hierarchySankey/basic', vseed: config_48 },
-  { name: 'hierarchySankey/multi-level-single-measure', vseed: config_49 },
-  { name: 'hierarchySankey/pivot', vseed: config_50 },
-  { name: 'hierarchySankey/single-value-metric-name-dimension', vseed: config_51 },
-  { name: 'histogram/basic', vseed: config_52 },
-  { name: 'histogram/example-2', vseed: config_53 },
-  { name: 'histogram/example-3', vseed: config_54 },
-  { name: 'histogram/example-4', vseed: config_55 },
-  { name: 'histogram/example-5', vseed: config_56 },
-  { name: 'line/basic', vseed: config_57 },
-  { name: 'line/example-2', vseed: config_58 },
-  { name: 'line/example-3', vseed: config_59 },
-  { name: 'pie/basic', vseed: config_60 },
-  { name: 'pie/example-2', vseed: config_61 },
-  { name: 'pie/example-3', vseed: config_62 },
-  { name: 'pivotTable/basic', vseed: config_63 },
-  { name: 'pivotTable/example-2', vseed: config_64 },
-  { name: 'pivotTable/example-3', vseed: config_65 },
-  { name: 'pivotTable/layout-and-widths', vseed: config_66 },
-  { name: 'raceBar/basic', vseed: config_67 },
-  { name: 'raceColumn/basic', vseed: config_68 },
-  { name: 'raceDonut/basic', vseed: config_69 },
-  { name: 'raceLine/basic', vseed: config_70 },
-  { name: 'racePie/basic', vseed: config_71 },
-  { name: 'raceScatter/basic', vseed: config_72 },
-  { name: 'radar/basic', vseed: config_73 },
-  { name: 'radar/example-2', vseed: config_74 },
-  { name: 'radar/example-3', vseed: config_75 },
-  { name: 'rose/basic', vseed: config_76 },
-  { name: 'rose/example-2', vseed: config_77 },
-  { name: 'rose/example-3', vseed: config_78 },
-  { name: 'rose/example-4', vseed: config_79 },
-  { name: 'rose/stack', vseed: config_80 },
-  { name: 'roseParallel/basic', vseed: config_81 },
-  { name: 'roseParallel/example-2', vseed: config_82 },
-  { name: 'roseParallel/example-3', vseed: config_83 },
-  { name: 'sankey/basic', vseed: config_84 },
-  { name: 'sankey/pivot', vseed: config_85 },
-  { name: 'scatter/basic', vseed: config_86 },
-  { name: 'scatter/example-2', vseed: config_87 },
-  { name: 'scatter/example-3', vseed: config_88 },
-  { name: 'sunburst/basic', vseed: config_89 },
-  { name: 'sunburst/combination', vseed: config_90 },
-  { name: 'sunburst/encoding', vseed: config_91 },
-  { name: 'table/basic', vseed: config_92 },
-  { name: 'table/example-2', vseed: config_93 },
-  { name: 'table/example-3', vseed: config_94 },
-  { name: 'table/example-4', vseed: config_95 },
-  { name: 'table/layout-and-empty-values', vseed: config_96 },
-  { name: 'treeMap/basic', vseed: config_97 },
-  { name: 'treeMap/combination', vseed: config_98 },
-  { name: 'treeMap/encoding', vseed: config_99 }
+  { name: 'gauge/basic', vseed: config_44 },
+  { name: 'gauge/linearColor', vseed: config_45 },
+  { name: 'gauge/pivot', vseed: config_46 },
+  { name: 'gaugeSegment/basic', vseed: config_47 },
+  { name: 'gaugeSegment/fill', vseed: config_48 },
+  { name: 'gaugeSegment/pivot', vseed: config_49 },
+  { name: 'gaugeSegment/threshold', vseed: config_50 },
+  { name: 'heatmap/basic', vseed: config_51 },
+  { name: 'heatmap/example-1', vseed: config_52 },
+  { name: 'heatmap/example-2', vseed: config_53 },
+  { name: 'heatmap/example-3', vseed: config_54 },
+  { name: 'hierarchySankey/basic', vseed: config_55 },
+  { name: 'hierarchySankey/multi-level-single-measure', vseed: config_56 },
+  { name: 'hierarchySankey/pivot', vseed: config_57 },
+  { name: 'hierarchySankey/single-value-metric-name-dimension', vseed: config_58 },
+  { name: 'histogram/basic', vseed: config_59 },
+  { name: 'histogram/example-2', vseed: config_60 },
+  { name: 'histogram/example-3', vseed: config_61 },
+  { name: 'histogram/example-4', vseed: config_62 },
+  { name: 'histogram/example-5', vseed: config_63 },
+  { name: 'line/basic', vseed: config_64 },
+  { name: 'line/example-2', vseed: config_65 },
+  { name: 'line/example-3', vseed: config_66 },
+  { name: 'pie/basic', vseed: config_67 },
+  { name: 'pie/example-2', vseed: config_68 },
+  { name: 'pie/example-3', vseed: config_69 },
+  { name: 'pivotTable/basic', vseed: config_70 },
+  { name: 'pivotTable/example-2', vseed: config_71 },
+  { name: 'pivotTable/example-3', vseed: config_72 },
+  { name: 'pivotTable/layout-and-widths', vseed: config_73 },
+  { name: 'raceBar/basic', vseed: config_74 },
+  { name: 'raceColumn/basic', vseed: config_75 },
+  { name: 'raceDonut/basic', vseed: config_76 },
+  { name: 'raceLine/basic', vseed: config_77 },
+  { name: 'racePie/basic', vseed: config_78 },
+  { name: 'raceScatter/basic', vseed: config_79 },
+  { name: 'radar/basic', vseed: config_80 },
+  { name: 'radar/example-2', vseed: config_81 },
+  { name: 'radar/example-3', vseed: config_82 },
+  { name: 'rose/basic', vseed: config_83 },
+  { name: 'rose/example-2', vseed: config_84 },
+  { name: 'rose/example-3', vseed: config_85 },
+  { name: 'rose/example-4', vseed: config_86 },
+  { name: 'rose/stack', vseed: config_87 },
+  { name: 'roseParallel/basic', vseed: config_88 },
+  { name: 'roseParallel/example-2', vseed: config_89 },
+  { name: 'roseParallel/example-3', vseed: config_90 },
+  { name: 'sankey/basic', vseed: config_91 },
+  { name: 'sankey/pivot', vseed: config_92 },
+  { name: 'scatter/basic', vseed: config_93 },
+  { name: 'scatter/example-2', vseed: config_94 },
+  { name: 'scatter/example-3', vseed: config_95 },
+  { name: 'sunburst/basic', vseed: config_96 },
+  { name: 'sunburst/combination', vseed: config_97 },
+  { name: 'sunburst/encoding', vseed: config_98 },
+  { name: 'table/basic', vseed: config_99 },
+  { name: 'table/example-2', vseed: config_100 },
+  { name: 'table/example-3', vseed: config_101 },
+  { name: 'table/example-4', vseed: config_102 },
+  { name: 'table/layout-and-empty-values', vseed: config_103 },
+  { name: 'treeMap/basic', vseed: config_104 },
+  { name: 'treeMap/combination', vseed: config_105 },
+  { name: 'treeMap/encoding', vseed: config_106 },
+  { name: 'waterfall/basic', vseed: config_107 },
+  { name: 'waterfall/pivot', vseed: config_108 },
+  { name: 'waterfall/stacked', vseed: config_109 }
 ]
 
 describe('chartType', () => {

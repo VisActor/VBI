@@ -42,6 +42,24 @@ getField(): string
 
 **返回**: `string`
 
+### setField
+
+设置字段名
+
+**定义**:
+
+```typescript
+setField(field: string): this
+```
+
+**返回**: `this`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `field` | string | - 字段名 |
+
 ### getOperator
 
 获取过滤操作符
@@ -66,6 +84,18 @@ getAggregate(): VBIHavingAggregate | undefined
 
 **返回**: `VBIHavingAggregate \| undefined`
 
+### getValue
+
+获取过滤值
+
+**定义**:
+
+```typescript
+getValue(): unknown
+```
+
+**返回**: `unknown`
+
 ### setValue
 
 设置过滤条件的值
@@ -83,6 +113,18 @@ setValue(value: unknown): this
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
 | `value` | unknown | - 过滤值 |
+
+### clearValue
+
+清除过滤条件的值
+
+**定义**:
+
+```typescript
+clearValue(): this
+```
+
+**返回**: `this`
 
 ### setOperator
 

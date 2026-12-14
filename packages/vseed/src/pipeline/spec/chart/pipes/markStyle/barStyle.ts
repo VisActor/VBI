@@ -55,3 +55,4 @@ const createBarStyle =
 
 export const barStyle = createBarStyle('xField', horizontalBarGradient)
 export const columnStyle = createBarStyle('yField', verticalBarGradient)
+export const waterfallStyle = columnStyle

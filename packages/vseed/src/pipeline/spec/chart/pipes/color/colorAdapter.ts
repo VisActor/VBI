@@ -1,25 +1,34 @@
+import { execPipeline } from 'src/pipeline/utils'
 import type {
   AdvancedVSeed,
-  PivotChartSpecPipe,
-  VChartSpecPipe,
-  VSeed,
-  Pipe,
-  SpecPipelineContext,
   Measure,
+  Pipe,
+  PivotChartSpecPipe,
+  PivotChartSpecPipeline,
+  SpecPipelineContext,
+  VChartSpecPipe,
+  VChartSpecPipeline,
+  VSeed,
 } from 'src/types'
 
-export function colorAdapter(ordinalPipe: PivotChartSpecPipe, linearPipe: PivotChartSpecPipe): PivotChartSpecPipe
-export function colorAdapter(ordinalPipe: VChartSpecPipe, linearPipe: VChartSpecPipe): VChartSpecPipe
-export function colorAdapter<TSpec>(
-  ordinalPipe: Pipe<TSpec, SpecPipelineContext>,
-  linearPipe: Pipe<TSpec, SpecPipelineContext>,
-) {
+type SpecPipeOrPipeline<TSpec> = Pipe<TSpec, SpecPipelineContext> | Pipe<TSpec, SpecPipelineContext>[]
+
+export function colorAdapter(
+  ordinalPipe: PivotChartSpecPipe | PivotChartSpecPipeline,
+  linearPipe: PivotChartSpecPipe | PivotChartSpecPipeline,
+): PivotChartSpecPipe
+export function colorAdapter(
+  ordinalPipe: VChartSpecPipe | VChartSpecPipeline,
+  linearPipe: VChartSpecPipe | VChartSpecPipeline,
+): VChartSpecPipe
+export function colorAdapter<TSpec>(ordinalPipe: SpecPipeOrPipeline<TSpec>, linearPipe: SpecPipeOrPipeline<TSpec>) {
   return (spec: Partial<TSpec>, context: SpecPipelineContext) => {
     const { advancedVSeed, vseed } = context
-    if (isLinearColor(advancedVSeed, vseed)) {
-      return linearPipe(spec, context)
+    const target = isLinearColor(advancedVSeed, vseed) ? linearPipe : ordinalPipe
+    if (Array.isArray(target)) {
+      return execPipeline<TSpec, SpecPipelineContext>(target, context, spec)
     }
-    return ordinalPipe(spec, context)
+    return target(spec, context)
   }
 }
 
