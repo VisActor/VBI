@@ -690,7 +690,7 @@
               "name": "vseed",
               "description": "The VSeed configuration object used to render the chart or table.",
               "type": {
-                "text": "Area | AreaPercent | Bar | BarParallel | BarPercent | BoxPlot | CirclePacking | Column | ColumnParallel | ColumnPercent | Donut | DualAxis | Funnel | Heatmap | HierarchySankey | Histogram | Line | Pie | PivotTable | RaceBar | RaceColumn | RaceDonut | RaceLine | RacePie | RaceScatter | Radar | Rose | RoseParallel | Sankey | Scatter | Sunburst | Table | TreeMap",
+                "text": "Area | AreaPercent | Bar | BarParallel | BarPercent | BoxPlot | CirclePacking | Column | ColumnParallel | ColumnPercent | Donut | DualAxis | Funnel | Gauge | GaugeSegment | Heatmap | HierarchySankey | Histogram | Line | Pie | PivotTable | RaceBar | RaceColumn | RaceDonut | RaceLine | RacePie | RaceScatter | Radar | Rose | RoseParallel | Sankey | Scatter | Sunburst | Table | TreeMap | Waterfall",
                 "references": [
                   {
                     "name": "VSeed",

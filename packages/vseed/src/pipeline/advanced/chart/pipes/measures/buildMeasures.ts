@@ -3,7 +3,7 @@ import type { AdvancedPipe, MeasureEncoding, Measures } from 'src/types'
 import { DEFAULT_PARENT_ID } from 'src/pipeline/utils/constant'
 import { ensureParentIdInitialized, isCommonMeasureEncoding } from './utils'
 
-export const buildMeasures = (encodingKeys: string[]): AdvancedPipe => {
+export const buildMeasures = (encodingKeys: string[], preserveEncodings: string[] = []): AdvancedPipe => {
   return (advancedVSeed) => {
     const { measures = [] } = advancedVSeed
     const measuresByView = {} as { [key: string]: Measures }
@@ -14,7 +14,9 @@ export const buildMeasures = (encodingKeys: string[]): AdvancedPipe => {
       const encoding = item.encoding
       const parentId = item.parentId || DEFAULT_PARENT_ID
 
-      const isOtherEncoding = item.encoding && isCommonMeasureEncoding(encoding as MeasureEncoding)
+      const isOtherEncoding =
+        item.encoding &&
+        (isCommonMeasureEncoding(encoding as MeasureEncoding) || preserveEncodings.includes(encoding as string))
 
       ensureParentIdInitialized(parentId, measuresByView, parentIds)
 

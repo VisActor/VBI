@@ -12,10 +12,7 @@
     "@visactor/vbi-react",
     "@internal/bugserver-trigger",
     "dashboard",
-    "professional",
-    "minimalist",
     "standard",
-    "streamlined",
     "vbi-react-starter",
     "vseed-llm-test",
     "website"

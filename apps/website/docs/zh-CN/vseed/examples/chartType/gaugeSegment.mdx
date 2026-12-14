@@ -1,0 +1,216 @@
+# GaugeSegment
+
+## 按维度分段仪表盘
+
+默认开启 axis.nice 自动美化刻度上限并显示指针，按维度沿单环首尾分段并复用主题色板与离散图例。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "gaugeSegment",
+  "dataset": [
+    {
+      "delivery_method": "标准级",
+      "sales": 9339300
+    },
+    {
+      "delivery_method": "二级",
+      "sales": 3200000
+    },
+    {
+      "delivery_method": "一级",
+      "sales": 2500000
+    },
+    {
+      "delivery_method": "当日",
+      "sales": 1029700
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "delivery_method",
+      "alias": "邮寄方式",
+      "encoding": "color"
+    }
+  ],
+  "measures": [
+    {
+      "id": "sales",
+      "alias": "销售额",
+      "encoding": "value"
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 铺满模式分段仪表盘（axis.nice = false）
+
+通过 axis.nice: false 关闭刻度自动取整，使各维度分段紧贴汇总极值铺满整个半圆弧。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "gaugeSegment",
+  "dataset": [
+    {
+      "delivery_method": "标准级",
+      "sales": 9339300
+    },
+    {
+      "delivery_method": "二级",
+      "sales": 3200000
+    },
+    {
+      "delivery_method": "一级",
+      "sales": 2500000
+    },
+    {
+      "delivery_method": "当日",
+      "sales": 1029700
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "delivery_method",
+      "alias": "邮寄方式",
+      "encoding": "color"
+    }
+  ],
+  "measures": [
+    {
+      "id": "sales",
+      "alias": "销售额",
+      "encoding": "value"
+    }
+  ],
+  "axis": {
+    "nice": false
+  }
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 透视分段仪表盘矩阵
+
+通过行/列透视通道将多个分组展开为分段仪表盘矩阵，便于横向对比各分组的健康度区间。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "gaugeSegment",
+  "dataset": [
+    {
+      "region": "华东",
+      "score": 88
+    },
+    {
+      "region": "华北",
+      "score": 72
+    },
+    {
+      "region": "华南",
+      "score": 54
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "region",
+      "alias": "区域",
+      "encoding": "column"
+    }
+  ],
+  "measures": [
+    {
+      "id": "score",
+      "alias": "健康分"
+    }
+  ],
+  "min": 0,
+  "max": 100,
+  "segments": [
+    {
+      "value": 60,
+      "color": "#ED8888",
+      "label": "告警"
+    },
+    {
+      "value": 80,
+      "color": "#F9DF90",
+      "label": "预警"
+    },
+    {
+      "value": 100,
+      "color": "#4EC0B3",
+      "label": "健康"
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 自定义阈值分段仪表盘
+
+通过 segments 显式配置业务阈值区间与配色，并用指针指示当前指标所处状态。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "gaugeSegment",
+  "dataset": [
+    {
+      "metric": "系统健康度",
+      "score": 84
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "metric",
+      "alias": "指标"
+    }
+  ],
+  "measures": [
+    {
+      "id": "score",
+      "alias": "评分"
+    }
+  ],
+  "min": 0,
+  "max": 100,
+  "segments": [
+    {
+      "value": 60,
+      "color": "#ED8888",
+      "label": "告警"
+    },
+    {
+      "value": 80,
+      "color": "#F9DF90",
+      "label": "预警"
+    },
+    {
+      "value": 100,
+      "color": "#4EC0B3",
+      "label": "健康"
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+

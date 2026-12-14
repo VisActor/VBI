@@ -42,6 +42,90 @@ getField(): string
 
 **返回**: `string`
 
+### setField
+
+设置字段名
+
+**定义**:
+
+```typescript
+setField(field: string): this
+```
+
+**返回**: `this`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `field` | string | - 字段名 |
+
+### getAlias
+
+获取显示名称
+
+**定义**:
+
+```typescript
+getAlias(): string
+```
+
+**返回**: `string`
+
+### getAggregate
+
+获取聚合配置
+
+**定义**:
+
+```typescript
+getAggregate(): VBIQueryMeasure['aggregate']
+```
+
+**返回**: `VBIQueryMeasure['aggregate']`
+
+### getWhere
+
+获取条件聚合筛选配置
+
+**定义**:
+
+```typescript
+getWhere(): VBIWhereGroup | undefined
+```
+
+**返回**: `VBIWhereGroup \| undefined`
+
+### setWhere
+
+设置条件聚合筛选配置
+
+**定义**:
+
+```typescript
+setWhere(where: VBIWhereGroup): this
+```
+
+**返回**: `this`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `where` | VBIWhereGroup | - 条件筛选组 |
+
+### clearWhere
+
+清除条件聚合筛选配置
+
+**定义**:
+
+```typescript
+clearWhere(): this
+```
+
+**返回**: `this`
+
 ### getSort
 
 获取排序配置
@@ -161,6 +245,18 @@ setEncoding(encoding: NonNullable<VBIMeasure['encoding']>): this
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
 | `encoding` | NonNullable&lt;VBIMeasure['encoding']> | - 指标编码位置 |
+
+### clearEncoding
+
+清除图表编码位置
+
+**定义**:
+
+```typescript
+clearEncoding(): this
+```
+
+**返回**: `this`
 
 ### setFormat
 

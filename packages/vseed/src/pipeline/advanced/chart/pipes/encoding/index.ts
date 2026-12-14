@@ -22,3 +22,5 @@ export { encodingForRaceDonut, defaultEncodingForRaceDonut } from './raceDonut'
 // hierarchy
 export { encodingForHierarchy, defaultEncodingForHierarchy } from './hierarchy'
 export { encodingForSankey, defaultEncodingForSankey } from './sankey'
+export { encodingForGauge, defaultEncodingForGauge } from './gauge'
+export { encodingForWaterfall, defaultEncodingForWaterfall } from './waterfall'

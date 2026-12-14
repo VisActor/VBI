@@ -1,6 +1,6 @@
 import type { FoldInfo, PivotChartSpecPipe } from 'src/types'
 
-export const heatmapColorDomain: PivotChartSpecPipe = (spec, context) => {
+export const pivotLinearColorDomain: PivotChartSpecPipe = (spec, context) => {
   const { advancedVSeed } = context
 
   const indicators = spec.indicators
@@ -20,3 +20,5 @@ export const heatmapColorDomain: PivotChartSpecPipe = (spec, context) => {
 
   return spec
 }
+
+export const heatmapColorDomain: PivotChartSpecPipe = pivotLinearColorDomain

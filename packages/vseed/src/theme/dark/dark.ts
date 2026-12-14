@@ -7,8 +7,10 @@ import { getBarTheme, getBarParallelTheme, getBarPercentTheme } from './bar'
 import { getAreaTheme, getAreaPercentTheme } from './area'
 import { getScatterTheme } from './scatter'
 import { getDualAxisTheme } from './dualAxis'
+import { getWaterfallTheme } from './waterfall'
 import { getPieTheme, getDonutTheme } from './pie'
 import { getRadarTheme } from './radar'
+import { getGaugeSegmentTheme, getGaugeTheme } from './gauge'
 import { getRoseTheme, getRoseParallelTheme } from './rose'
 import { getFunnelTheme } from './funnel'
 import { getHeatmapTheme } from './heatmap'
@@ -45,6 +47,7 @@ export const darkTheme = (): CustomThemeConfig => {
       areaPercent: getAreaPercentTheme(),
       scatter: getScatterTheme(),
       dualAxis: getDualAxisTheme(),
+      waterfall: getWaterfallTheme(),
 
       // polar
       pie: getPieTheme(),
@@ -52,6 +55,8 @@ export const darkTheme = (): CustomThemeConfig => {
       radar: getRadarTheme(),
       rose: getRoseTheme(),
       roseParallel: getRoseParallelTheme(),
+      gauge: getGaugeTheme(),
+      gaugeSegment: getGaugeSegmentTheme(),
 
       // hierarchy
       treeMap: getTreeMapTheme(),

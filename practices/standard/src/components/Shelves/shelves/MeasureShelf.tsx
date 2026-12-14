@@ -51,6 +51,16 @@ const MEASURE_ENCODING_LABEL_KEY_MAP: Record<NonNullable<VBIMeasure['encoding']>
   x1: 'shelvesMeasureEncodingX1',
 }
 
+export const getMeasureEncodingLabelKey = (
+  encoding: NonNullable<VBIMeasure['encoding']>,
+  chartType?: string,
+): string => {
+  if ((chartType === 'gauge' || chartType === 'gaugeSegment') && encoding === 'value') {
+    return 'shelvesMeasureEncodingGaugeValue'
+  }
+  return MEASURE_ENCODING_LABEL_KEY_MAP[encoding]
+}
+
 export const MeasureShelf = ({ style }: { style?: React.CSSProperties }) => {
   const builder = useVBIStore((state) => state.builder)
   const { token } = theme.useToken()
@@ -151,6 +161,7 @@ export const MeasureShelf = ({ style }: { style?: React.CSSProperties }) => {
   const buildMeasureMenuItems = (measure: (typeof measures)[number]): MenuProps['items'] => {
     const fieldRole = getFieldRole(measure.field)
     const availableAggregates = getAggregateItemsByFieldRole(fieldRole, t)
+    const chartType = builder.chartType.getChartType()
     const supportedEncodings = builder.chartType.getSupportedMeasureEncodings()
     const measureIndex = measures.findIndex((item) => item.id === measure.id)
     const recommendedEncoding =
@@ -238,7 +249,7 @@ export const MeasureShelf = ({ style }: { style?: React.CSSProperties }) => {
 
           return {
             key: `encoding:${encoding}`,
-            label: buildShelfMenuLabel(t(MEASURE_ENCODING_LABEL_KEY_MAP[encoding]), recommendedSuffix),
+            label: buildShelfMenuLabel(t(getMeasureEncodingLabelKey(encoding, chartType)), recommendedSuffix),
             style: SHELF_MENU_ITEM_STYLE,
           }
         }),

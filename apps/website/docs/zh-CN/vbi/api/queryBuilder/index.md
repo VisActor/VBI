@@ -221,6 +221,43 @@ queryBins(options?: BinsOptions): Promise<BinsResult>
 | --- | --- | --- |
 | `options?` = {} | BinsOptions | - |
 
+### transact
+
+在单个 Yjs 事务中执行多项变更，合并为一步撤销记录并统一通知订阅者。
+
+**定义**:
+
+```typescript
+transact(fn: () => T, origin?: unknown): T
+```
+
+**返回**: `T`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `fn` | () => T | - |
+| `origin?` | unknown | - |
+
+### subscribe
+
+在事务结束且撤销栈更新后统一通知最新快照与撤销状态，返回取消订阅函数。
+
+**定义**:
+
+```typescript
+subscribe(listener: (state: { dsl: TDSL; canUndo: boolean; canRedo: boolean }) => void): (() => void)
+```
+
+**返回**: `(() => void)`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `listener` | (state: { dsl: TDSL; canUndo: boolean; canRedo: boolean }) => void | - |
+
 ### isEmpty
 
 **定义**:
@@ -230,6 +267,24 @@ isEmpty(): boolean
 ```
 
 **返回**: `boolean`
+
+### replaceDSL
+
+在单次事务中全量替换查询配置，原地更新集合容器并计为一步撤销。
+
+**定义**:
+
+```typescript
+replaceDSL(input: VBIQueryDSLInput): void
+```
+
+**返回**: `void`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `input` | VBIQueryDSLInput | - |
 
 ### query
 

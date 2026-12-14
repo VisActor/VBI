@@ -232,6 +232,9 @@ describe('P1.2: static chart metadata and exported Zod schemas', () => {
     expect(types).toContain('boxPlot')
     expect(types).toContain('histogram')
     expect(types).toContain('scatter')
+    expect(types).toContain('waterfall')
+    expect(types).toContain('gauge')
+    expect(types).toContain('gaugeSegment')
     expect(getSupportedDimensionEncodingsForChartType('column')).toContain('xAxis')
     expect(getRecommendedDimensionEncodingsForChartType('column', 2)).toEqual(['xAxis', 'color'])
     expect(getSupportedMeasureEncodingsForChartType('dualAxis')).toContain('secondaryYAxis')
@@ -243,6 +246,31 @@ describe('P1.2: static chart metadata and exported Zod schemas', () => {
       measures: ['color'],
     })
     expect(getRequiredChannelsForChartType('table')).toEqual({ dimensions: [], measures: [] })
+    expect(getRequiredChannelsForChartType('waterfall')).toEqual({ dimensions: [], measures: [] })
+    expect(getSupportedDimensionEncodingsForChartType('gauge')).toEqual(['color', 'detail', 'tooltip', 'row', 'column'])
+    expect(getSupportedMeasureEncodingsForChartType('gauge')).toEqual([
+      'value',
+      'min',
+      'max',
+      'detail',
+      'color',
+      'tooltip',
+    ])
+    expect(getRequiredChannelsForChartType('gauge')).toEqual({ dimensions: [], measures: ['value'] })
+    expect(getRequiredChannelsForChartType('gaugeSegment')).toEqual({ dimensions: [], measures: ['value'] })
+    expect(getSupportedMeasureEncodingsForChartType('gaugeSegment')).toEqual([
+      'value',
+      'min',
+      'max',
+      'detail',
+      'color',
+      'tooltip',
+    ])
+    expect(getMissingRequiredChannels('gauge', {})).toEqual({ dimensions: [], measures: ['value'] })
+    expect(getMissingRequiredChannels('gauge', { measures: [{ encoding: 'value' }] })).toEqual({
+      dimensions: [],
+      measures: [],
+    })
 
     expect(
       getMissingRequiredChannels('heatmap', {

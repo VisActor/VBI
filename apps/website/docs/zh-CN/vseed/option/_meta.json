@@ -66,6 +66,16 @@
   },
   {
     "type": "file",
+    "name": "gauge",
+    "label": "gauge "
+  },
+  {
+    "type": "file",
+    "name": "gaugeSegment",
+    "label": "gaugeSegment "
+  },
+  {
+    "type": "file",
     "name": "heatmap",
     "label": "heatmap "
   },
@@ -163,5 +173,10 @@
     "type": "file",
     "name": "treeMap",
     "label": "treeMap "
+  },
+  {
+    "type": "file",
+    "name": "waterfall",
+    "label": "waterfall "
   }
 ]

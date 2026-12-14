@@ -66,7 +66,7 @@ setOperator(op: 'and' | 'or'): this
 **定义**:
 
 ```typescript
-add(field: string, callback: (node: HavingFilterNodeBuilder) => void): HavingFilterBuilder
+add(field: string, callback: (node: HavingFilterNodeBuilder) => void, options?: { id?: string }): HavingFilterBuilder
 ```
 
 **返回**: `HavingFilterBuilder`
@@ -77,6 +77,7 @@ add(field: string, callback: (node: HavingFilterNodeBuilder) => void): HavingFil
 | --- | --- | --- |
 | `field` | string | - 字段名 |
 | `callback` | (node: HavingFilterNodeBuilder) => void | - 回调函数 |
+| `options?` | { id?: string } | - |
 
 ### addGroup
 
@@ -85,7 +86,7 @@ add(field: string, callback: (node: HavingFilterNodeBuilder) => void): HavingFil
 **定义**:
 
 ```typescript
-addGroup(op: 'and' | 'or', callback: (group: HavingGroupBuilder) => void): HavingFilterBuilder
+addGroup(op: 'and' | 'or', callback: (group: HavingGroupBuilder) => void, options?: { id?: string }): HavingFilterBuilder
 ```
 
 **返回**: `HavingFilterBuilder`
@@ -96,6 +97,26 @@ addGroup(op: 'and' | 'or', callback: (group: HavingGroupBuilder) => void): Havin
 | --- | --- | --- |
 | `op` | 'and' \| 'or' | - 逻辑操作符 |
 | `callback` | (group: HavingGroupBuilder) => void | - 回调函数 |
+| `options?` | { id?: string } | - |
+
+### move
+
+移动指定 ID 的根条件或分组到目标索引位置
+
+**定义**:
+
+```typescript
+move(id: string, toIndex: number): HavingFilterBuilder
+```
+
+**返回**: `HavingFilterBuilder`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | - |
+| `toIndex` | number | - |
 
 ### update
 

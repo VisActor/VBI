@@ -41,12 +41,12 @@ observe(callback: ObserveCallback): () => void
 
 ### changeChartType
 
-设置图表类型
+设置图表类型；默认保兼容迁移编码并在内存中记住被替代通道，传入 resetEncodings: true 时按推荐顺序重置
 
 **定义**:
 
 ```typescript
-changeChartType(chartType: string): void
+changeChartType(chartType: string, options?: ChangeChartTypeOptions): void
 ```
 
 **返回**: `void`
@@ -56,6 +56,7 @@ changeChartType(chartType: string): void
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
 | `chartType` | string | - 图表类型 |
+| `options?` | ChangeChartTypeOptions | - 切换选项 |
 
 ### getChartType
 

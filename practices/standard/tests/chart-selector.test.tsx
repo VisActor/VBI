@@ -78,3 +78,20 @@ test('a persistent gallery supports consecutive choices, close, escape and focus
   root.unmount()
   builder.doc.destroy()
 })
+
+test('gallery can select waterfall and gauge charts', async () => {
+  const builder = createDefaultBuilder()
+  const root = render(
+    <VBIStoreProvider builder={builder}>
+      <ChartTypeSelector closeOnSelect={false} />
+    </VBIStoreProvider>,
+  )
+  const trigger = root.container.querySelector('button')!
+  fireEvent.click(trigger)
+  fireEvent.click(await screen.findByRole('button', { name: /^瀑布图:/ }))
+  expect(builder.build().chartType).toBe('waterfall')
+  fireEvent.click(await screen.findByRole('button', { name: /^仪表盘:/ }))
+  expect(builder.build().chartType).toBe('gauge')
+  root.unmount()
+  builder.doc.destroy()
+})

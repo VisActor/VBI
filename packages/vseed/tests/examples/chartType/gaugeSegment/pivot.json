@@ -1,0 +1,21 @@
+{
+  "name": "透视分段仪表盘矩阵",
+  "description": "通过行/列透视通道将多个分组展开为分段仪表盘矩阵，便于横向对比各分组的健康度区间。",
+  "vseed": {
+    "chartType": "gaugeSegment",
+    "dataset": [
+      { "region": "华东", "score": 88 },
+      { "region": "华北", "score": 72 },
+      { "region": "华南", "score": 54 }
+    ],
+    "dimensions": [{ "id": "region", "alias": "区域", "encoding": "column" }],
+    "measures": [{ "id": "score", "alias": "健康分" }],
+    "min": 0,
+    "max": 100,
+    "segments": [
+      { "value": 60, "color": "#ED8888", "label": "告警" },
+      { "value": 80, "color": "#F9DF90", "label": "预警" },
+      { "value": 100, "color": "#4EC0B3", "label": "健康" }
+    ]
+  }
+}

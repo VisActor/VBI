@@ -58,6 +58,7 @@ export const isPositionMeasure = (measure: Measure, chartType: ChartType): boole
         ChartTypeEnum.Column,
         ChartTypeEnum.ColumnParallel,
         ChartTypeEnum.ColumnPercent,
+        ChartTypeEnum.Waterfall,
       ] as string[]
     ).includes(chartType)
   ) {
@@ -68,5 +69,10 @@ export const isPositionMeasure = (measure: Measure, chartType: ChartType): boole
     return measure.encoding === 'xAxis'
   }
 
-  return chartType === ChartTypeEnum.Boxplot && measure.encoding === 'value'
+  return (
+    (chartType === ChartTypeEnum.Boxplot ||
+      chartType === ChartTypeEnum.Gauge ||
+      chartType === ChartTypeEnum.GaugeSegment) &&
+    measure.encoding === 'value'
+  )
 }

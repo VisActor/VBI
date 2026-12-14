@@ -23,8 +23,10 @@ export { sunburstConfig } from './sunburst'
 export { circlePackingConfig } from './circlePacking'
 export { hierarchySankeyConfig } from './hierarchySankey'
 export { sankeyConfig } from './sankey'
+export { waterfallConfig } from './waterfall'
+export { gaugeConfig, gaugeSegmentConfig } from './gauge'
 export { pieStyleConfig, centerTextConfig } from './piePresentation'
-export { pieGeometryConfig, donutGeometryConfig } from './pieGeometry'
+export { pieGeometryConfig, donutGeometryConfig, gaugeGeometryConfig } from './pieGeometry'
 
 // area
 export const areaConfig = lineConfig

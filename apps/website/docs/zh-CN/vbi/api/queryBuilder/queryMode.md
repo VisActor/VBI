@@ -1,6 +1,6 @@
 # QueryModeBuilder
 
-查询模式构建器。未配置时按 aggregate 查询；detail 仅用于普通表。
+查询模式构建器。未配置时按 aggregate 查询；detail 返回源明细行并保持输入顺序。
 
 ## 方法
 

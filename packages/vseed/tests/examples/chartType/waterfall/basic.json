@@ -1,0 +1,27 @@
+{
+  "name": "基础瀑布图",
+  "description": "展示利润从期初余额经过正向增项与负向扣减后汇总至总计的累积变化过程，默认按增加、减少、总计三种语义着色，并自动开启引导线与变化量标签。",
+  "vseed": {
+    "chartType": "waterfall",
+    "dataset": [
+      { "category": "期初收入", "value": 420 },
+      { "category": "新增客户", "value": 180 },
+      { "category": "续费扩展", "value": 95 },
+      { "category": "客户流失", "value": -110 },
+      { "category": "折扣让利", "value": -45 }
+    ],
+    "dimensions": [{ "id": "category", "alias": "项目" }],
+    "measures": [{ "id": "value", "alias": "金额" }],
+    "total": {
+      "enable": true,
+      "text": "期末总计"
+    },
+    "leaderLine": {
+      "enable": true
+    },
+    "stackLabel": {
+      "enable": true,
+      "valueType": "change"
+    }
+  }
+}

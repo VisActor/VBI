@@ -18,6 +18,7 @@ export * from './area'
 export * from './areaPercent'
 export * from './scatter'
 export * from './dualAxis'
+export * from './waterfall'
 export * from './histogram'
 
 // polar
@@ -26,6 +27,8 @@ export * from './roseParallel'
 export * from './pie'
 export * from './donut'
 export * from './radar'
+export * from './gauge'
+export * from './gaugeSegment'
 
 // hierarchy
 export * from './treeMap'

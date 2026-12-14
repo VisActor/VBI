@@ -9,8 +9,14 @@ Inspect these as risk signals, not automatic defects:
 
 - Generated files patched as the fix source instead of regenerated output.
 - Large files, long methods, duplicated logic, or mixed responsibilities.
-- Legacy branches, TODO paths, compatibility aliases, stale comments, or dead
-  exports.
+- Chart-type or mode (`isPivotChart`) branches inside shared atomic pipes,
+  inline business helpers inside declarative pipeline files, or cross-domain
+  named imports that blur ownership.
+- Imperative runtime patches (event-driven node mutations, reflection, leaked
+  internal IDs) working around declarative pipelines, or composed pipes that
+  silently no-op on missing prerequisite fields.
+- Legacy branches, TODO paths, compatibility aliases, dead options without
+  runtime effect, stale comments, or dead exports.
 - Cross-boundary shortcuts: packages depending on apps, UI rebuilding Builder
   internals, practices importing another practice's `src/*`, or LLM-created
   parallel abstractions that ignore existing boundaries.
@@ -25,7 +31,14 @@ Inspect these as risk signals, not automatic defects:
   when they make real behavior simpler.
 - Name code by true semantic scope; split files by domain, builder type, or
   ownership boundary when concerns mix.
+- Fix classes of problems rather than isolated symptoms: audit sibling modules
+  and symmetric paths (standalone vs. pivot, discrete vs. continuous, light vs.
+  dark, single vs. multi-series) in the same pass.
+- Preserve visual, layout, and animation baselines during structural refactors;
+  never trade visual fidelity for a naive rewrite.
 - Invert dependencies to the smallest capability the caller needs.
+- Self-review the full diff before completion to eliminate duplicated helpers,
+  collateral edits to unrelated schemas, dead options, and stale test assertions.
 - Treat "compatibility" and "depends" as insufficient reasons without a concrete
   migration need.
 

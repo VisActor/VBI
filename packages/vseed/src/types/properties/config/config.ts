@@ -6,6 +6,8 @@ import { zBarConfig, zBarParallelConfig, zBarPercentConfig } from './bar'
 import { zAreaConfig, zAreaPercentConfig } from './area'
 import { zScatterConfig } from './scatter'
 import { zDualAxisConfig } from './dualAxis'
+import { zWaterfallConfig } from './waterfall'
+import { zGaugeConfig, zGaugeSegmentConfig } from './gauge'
 import { zDonutConfig, zPieConfig, zRadarConfig } from './pie'
 import { zRoseConfig, zRoseParallelConfig } from './rose'
 import { zFunnelConfig } from './funnel'
@@ -45,6 +47,7 @@ export const zConfig = z.object({
 
   scatter: zScatterConfig.nullish(),
   dualAxis: zDualAxisConfig.nullish(),
+  waterfall: zWaterfallConfig.nullish(),
 
   // polar
   rose: zRoseConfig.nullish(),
@@ -52,6 +55,8 @@ export const zConfig = z.object({
   pie: zPieConfig.nullish(),
   donut: zDonutConfig.nullish(),
   radar: zRadarConfig.nullish(),
+  gauge: zGaugeConfig.nullish(),
+  gaugeSegment: zGaugeSegmentConfig.nullish(),
 
   // race
   raceBar: zRaceBarConfig.nullish(),

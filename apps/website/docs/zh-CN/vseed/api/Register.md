@@ -193,6 +193,28 @@ function registerDualAxis(): void
 function registerFunnel(): void
 ```
 
+### registerGauge
+
+:::note{title=描述}
+注册 Gauge Chart 的构建管线。
+注册后，Builder 将支持构建 Gauge Chart 的 Spec 和 Advanced Config。
+:::
+
+```ts
+function registerGauge(): void
+```
+
+### registerGaugeSegment
+
+:::note{title=描述}
+注册 GaugeSegment Chart（分段仪表盘）的构建管线。
+注册后，Builder 将支持构建 GaugeSegment Chart 的 Spec 和 Advanced Config。
+:::
+
+```ts
+function registerGaugeSegment(): void
+```
+
 ### registerHeatmap
 
 :::note{title=描述}
@@ -405,5 +427,16 @@ function registerTable(): void
 
 ```ts
 function registerTreeMap(): void
+```
+
+### registerWaterfall
+
+:::note{title=描述}
+注册 Waterfall Chart 的构建管线。
+注册后，Builder 将支持构建 Waterfall Chart 的 Spec 和 Advanced Config。
+:::
+
+```ts
+function registerWaterfall(): void
 ```
 

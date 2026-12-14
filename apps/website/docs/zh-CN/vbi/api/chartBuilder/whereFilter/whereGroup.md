@@ -77,7 +77,7 @@ setOperator(op: 'and' | 'or'): this
 **定义**:
 
 ```typescript
-add(field: string, callback: (node: WhereFilterNodeBuilder) => void): this
+add(field: string, callback: (node: WhereFilterNodeBuilder) => void, options?: { id?: string }): this
 ```
 
 **返回**: `this`
@@ -88,6 +88,7 @@ add(field: string, callback: (node: WhereFilterNodeBuilder) => void): this
 | --- | --- | --- |
 | `field` | string | - 字段名 |
 | `callback` | (node: WhereFilterNodeBuilder) => void | - 回调函数 |
+| `options?` | { id?: string } | - |
 
 ### addGroup
 
@@ -96,7 +97,7 @@ add(field: string, callback: (node: WhereFilterNodeBuilder) => void): this
 **定义**:
 
 ```typescript
-addGroup(op: 'and' | 'or', callback: (group: WhereGroupBuilder) => void): this
+addGroup(op: 'and' | 'or', callback: (group: WhereGroupBuilder) => void, options?: { id?: string }): this
 ```
 
 **返回**: `this`
@@ -107,6 +108,26 @@ addGroup(op: 'and' | 'or', callback: (group: WhereGroupBuilder) => void): this
 | --- | --- | --- |
 | `op` | 'and' \| 'or' | - 逻辑操作符 |
 | `callback` | (group: WhereGroupBuilder) => void | - 回调函数 |
+| `options?` | { id?: string } | - |
+
+### move
+
+移动当前分组内指定 ID 的子项到目标索引位置
+
+**定义**:
+
+```typescript
+move(id: string, toIndex: number): this
+```
+
+**返回**: `this`
+
+**参数**:
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | - |
+| `toIndex` | number | - |
 
 ### remove
 

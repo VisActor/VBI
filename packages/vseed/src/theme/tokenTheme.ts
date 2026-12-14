@@ -323,6 +323,72 @@ const withAxesAndExtras = (
     >)
   }
 
+  if (Object.prototype.hasOwnProperty.call(chartRecord, 'total')) {
+    nextChartConfig = mergeThemeNode(nextChartConfig, {
+      total: {
+        totalColor: getAccentColor(tokens),
+      },
+    } as Partial<typeof nextChartConfig>)
+  }
+
+  if (Object.prototype.hasOwnProperty.call(chartRecord, 'leaderLine')) {
+    nextChartConfig = mergeThemeNode(nextChartConfig, {
+      leaderLine: {
+        lineColor: tokens.axisLineColor || tokens.borderColor,
+      },
+    } as Partial<typeof nextChartConfig>)
+  }
+
+  if (Object.prototype.hasOwnProperty.call(chartRecord, 'stackLabel')) {
+    nextChartConfig = mergeThemeNode(nextChartConfig, {
+      stackLabel: {
+        labelColor: tokens.labelColor || tokens.textPrimary,
+        labelFontSize: tokens.dataLabelFontSize ?? tokens.labelFontSize,
+        labelFontWeight: tokens.dataLabelFontWeight,
+      },
+    } as Partial<typeof nextChartConfig>)
+  }
+
+  if (Object.prototype.hasOwnProperty.call(chartRecord, 'pointer')) {
+    nextChartConfig = mergeThemeNode(nextChartConfig, {
+      pointer: {
+        color: tokens.textSecondary,
+        stroke: tokens.surfaceColor || (tokens.baseTheme === 'dark' ? '#21252C' : '#fff'),
+      },
+    } as Partial<typeof nextChartConfig>)
+  }
+
+  if (isRecord(chartRecord.centerText) && Object.prototype.hasOwnProperty.call(chartRecord.centerText, 'titleColor')) {
+    nextChartConfig = mergeThemeNode(nextChartConfig, {
+      centerText: {
+        titleColor: tokens.textPrimary,
+        subTitleColor: tokens.textSecondary,
+      },
+    } as Partial<typeof nextChartConfig>)
+  }
+
+  if (Object.prototype.hasOwnProperty.call(chartRecord, 'track')) {
+    nextChartConfig = mergeThemeNode(nextChartConfig, {
+      track: {
+        color: tokens.borderColor,
+      },
+    } as Partial<typeof nextChartConfig>)
+  }
+
+  if (Object.prototype.hasOwnProperty.call(chartRecord, 'axis')) {
+    nextChartConfig = mergeThemeNode(nextChartConfig, {
+      axis: {
+        tick: {
+          tickColor: tokens.axisLineColor || tokens.borderColor,
+        },
+        label: {
+          labelColor: tokens.axisLabelColor || tokens.textSecondary,
+          labelFontSize: tokens.axisLabelFontSize ?? tokens.axisFontSize,
+        },
+      },
+    } as Partial<typeof nextChartConfig>)
+  }
+
   return nextChartConfig
 }
 

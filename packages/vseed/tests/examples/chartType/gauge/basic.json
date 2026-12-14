@@ -1,0 +1,12 @@
+{
+  "name": "基础进度仪表盘",
+  "description": "默认采用进度环模式，展示核心 KPI 指标在 0~100 范围内的达成进度、指针位置、刻度轴与中心格式化数值。",
+  "vseed": {
+    "chartType": "gauge",
+    "dataset": [{ "metric": "年度目标达成率", "value": 76 }],
+    "dimensions": [{ "id": "metric", "alias": "指标" }],
+    "measures": [{ "id": "value", "alias": "达成率" }],
+    "min": 0,
+    "max": 100
+  }
+}

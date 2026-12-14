@@ -30,6 +30,18 @@ getId(): string
 
 **返回**: `string`
 
+### getAlias
+
+获取显示名称。
+
+**定义**:
+
+```typescript
+getAlias(): string
+```
+
+**返回**: `string`
+
 ### getExpression
 
 获取局部 SQL 表达式。
@@ -128,7 +140,7 @@ clearSort(): this
 **定义**:
 
 ```typescript
-toJSON(): VBICalculation
+toJSON(): TNode
 ```
 
-**返回**: `VBICalculation`
+**返回**: `TNode`

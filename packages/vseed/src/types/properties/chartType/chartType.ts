@@ -15,12 +15,15 @@ export type ChartType =
   | 'areaPercent'
   | 'scatter'
   | 'dualAxis'
+  | 'waterfall'
   // polar
   | 'rose'
   | 'roseParallel'
   | 'pie'
   | 'donut'
   | 'radar'
+  | 'gauge'
+  | 'gaugeSegment'
   // race
   | 'raceBar'
   | 'raceColumn'
@@ -56,12 +59,15 @@ export const zChartType = z.enum([
   'areaPercent',
   'scatter',
   'dualAxis',
+  'waterfall',
   // polar
   'rose',
   'roseParallel',
   'pie',
   'donut',
   'radar',
+  'gauge',
+  'gaugeSegment',
   // race
   'raceBar',
   'raceColumn',
