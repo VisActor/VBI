@@ -22,7 +22,7 @@ export async function verify(page) {
     const extMarks = window.__visualSpec.extensionMark ?? []
     return (
       window.__visualSpec.type === 'gauge' &&
-      allSeries.length === 1 &&
+      Boolean(progressSeries) &&
       latest.length === 1 &&
       window.__visualSpec.indicator?.visible === true &&
       Array.isArray(extMarks) &&

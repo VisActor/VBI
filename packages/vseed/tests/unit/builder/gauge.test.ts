@@ -1064,6 +1064,57 @@ describe('gauge chart', () => {
     }).build() as any
     expect(negativePivotSegment.indicators[0].chartSpec.axes[0].min).toBe(0)
     expect(negativePivotSegment.indicators[0].chartSpec.axes[0].max).toBe(100)
+
+    // Threshold pivot gaugeSegment resolves cell records from vchart DataSet instead of synthetic threshold band series
+    const pivotThresholdTexts = (pivotBandWithColorMeasure.indicators[0].chartSpec.extensionMark as any[]).filter(
+      (m) => m.type === 'text' && m.zIndex === 999,
+    )
+    const thresholdDataId = pivotBandWithColorMeasure.indicators[0].chartSpec.data.id
+    const thresholdValueField = pivotBandWithColorMeasure.indicators[0].chartSpec.valueField
+    const syntheticBandOnlySeries = [
+      {
+        userId: GAUGE_SERIES_ID,
+        type: 'gauge',
+        getViewData: () => ({
+          latestData: [{ __VSEED_GAUGE_SEGMENT__: 'OK', __VSEED_GAUGE_SEGMENT_VALUE__: 100 }],
+        }),
+      },
+    ]
+    const thresholdCellCtx = {
+      ...mockCtx,
+      vchart: {
+        getDataSet: () => ({
+          getDataView: (id: string) =>
+            id === thresholdDataId ? { latestData: [{ [thresholdValueField]: 84, __MeaId__: 'value' }] } : undefined,
+        }),
+        getChart: () => ({ getAllSeries: () => syntheticBandOnlySeries }),
+      },
+    }
+    expect(pivotThresholdTexts[0].style.text({}, thresholdCellCtx)).toBe('84')
+    expect(
+      pivotThresholdTexts[0].style.text(
+        {},
+        { ...mockCtx, vchart: { getChart: () => ({ getAllSeries: () => syntheticBandOnlySeries }) } },
+      ),
+    ).not.toBe('')
+
+    // Streaming extrema handles 200,000+ rows without RangeError: Maximum call stack size exceeded
+    const largeRows = Array.from({ length: 200000 }, (_, idx) => ({
+      value: idx + 1,
+      low: 0,
+      high: 250000,
+    }))
+    const largeRangeSpec = Builder.from({
+      chartType: 'gauge',
+      dataset: largeRows,
+      measures: [
+        { id: 'value', encoding: 'value' },
+        { id: 'low', encoding: 'min' },
+        { id: 'high', encoding: 'max' },
+      ],
+    }).build() as any
+    expect(largeRangeSpec.axes[0].min).toBe(0)
+    expect(largeRangeSpec.axes[0].max).toBe(250000)
   })
 })
 

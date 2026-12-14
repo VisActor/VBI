@@ -66,3 +66,4 @@ export const DATUM_HIDE_KEY = '__VSEED_HideItem__'
 // Gauge segment internal fields
 export const GAUGE_STACK_RING_FIELD = '__VSEED_GAUGE_RING__'
 export const GAUGE_CUMULATIVE_VALUE_FIELD = '__VSEED_GAUGE_CUMULATIVE__'
+export const GAUGE_SEGMENT_CATEGORY = '__VSEED_GAUGE_SEGMENT__'

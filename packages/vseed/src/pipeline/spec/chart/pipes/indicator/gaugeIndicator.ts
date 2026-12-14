@@ -1,25 +1,14 @@
 import type { IIndicatorSpec, ISpec } from '@visactor/vchart'
 import { intl } from 'src/i18n'
-import { createFormatterByMeasure, findMeasureById } from 'src/pipeline/utils'
+import { createFormatterByMeasure, findMeasureById, GAUGE_SEGMENT_CATEGORY } from 'src/pipeline/utils'
 import type { AdvancedVSeed, Datum, GaugeConfig, Measure, Measures, VChartSpecPipe, VSeed } from 'src/types'
 import { isLinearColor } from '../color/colorAdapter'
-import { GAUGE_SERIES_ID } from '../init/gauge'
-import { getGaugeGeometry, isSemiCircleGauge } from '../markStyle/gaugeGeometryUtils'
-import { GAUGE_SEGMENT_CATEGORY } from '../markStyle/gaugeSegmentArc'
-
-interface PivotGaugeMarkContext {
-  getCenter: () => { x: number; y: number }
-  getLayoutRadius: () => number
-  vchart?: {
-    getChart?: () => {
-      getAllSeries?: () => Array<{
-        userId?: string
-        type?: string
-        getViewData?: () => { latestData?: Datum[] } | undefined
-      }>
-    }
-  }
-}
+import {
+  getGaugeGeometry,
+  getGaugeSeriesRows,
+  isSemiCircleGauge,
+  type GaugeMarkContext,
+} from '../markStyle/gaugeGeometryUtils'
 
 const createGaugeTextFormatters = (advancedVSeed: AdvancedVSeed, vseed: VSeed) => {
   const { datasetReshapeInfo, measures = [] } = advancedVSeed
@@ -164,17 +153,6 @@ export const gaugeIndicator: VChartSpecPipe = (spec, context) => {
 
 export const gaugeSegmentIndicator: VChartSpecPipe = gaugeIndicator
 
-const getPivotCellRows = (ctx: PivotGaugeMarkContext | undefined, fallbackRows: Datum[]): Datum[] => {
-  const allSeries = ctx?.vchart?.getChart?.()?.getAllSeries?.() ?? []
-  const mainSeries = allSeries.find((s) => s.userId === GAUGE_SERIES_ID || s.type === 'circularProgress')
-  const mainRows = mainSeries?.getViewData?.()?.latestData
-  if (Array.isArray(mainRows) && mainRows.length > 0 && mainRows[0]?.[GAUGE_SEGMENT_CATEGORY] == null) {
-    return mainRows
-  }
-  const pointerRows = allSeries[0]?.getViewData?.()?.latestData
-  return Array.isArray(pointerRows) ? pointerRows : fallbackRows
-}
-
 /**
  * Pivot cells share one chartSpec template while VTable injects per-cell records into vchart.
  * Because VChart's indicator text callback receives (null, undefined) without cell context,
@@ -182,7 +160,7 @@ const getPivotCellRows = (ctx: PivotGaugeMarkContext | undefined, fallbackRows: 
  */
 export const pivotGaugeIndicator: VChartSpecPipe = (spec, context) => {
   const { advancedVSeed, vseed } = context
-  const { chartType, dataset = [] } = advancedVSeed
+  const { chartType, dataset = [], datasetReshapeInfo } = advancedVSeed
   const config = advancedVSeed.config[chartType] as GaugeConfig | undefined
   const text = config?.centerText
 
@@ -195,6 +173,7 @@ export const pivotGaugeIndicator: VChartSpecPipe = (spec, context) => {
     return spec
   }
 
+  const dataId = datasetReshapeInfo[0]?.id
   const fallbackRows = dataset as Datum[]
   const { formatRowsTitle, formatRowsSubTitle } = createGaugeTextFormatters(advancedVSeed, vseed)
   const { innerRadius, startAngle, endAngle } = getGaugeGeometry(config ?? {})
@@ -203,7 +182,7 @@ export const pivotGaugeIndicator: VChartSpecPipe = (spec, context) => {
   const existing =
     ((spec as unknown as Record<string, unknown>).extensionMark as Record<string, unknown>[] | undefined) ?? []
 
-  const resolveFontSize = (ctx?: PivotGaugeMarkContext) => {
+  const resolveFontSize = (ctx?: GaugeMarkContext) => {
     if (text?.titleFontSize != null) return text.titleFontSize
     const radius = ctx ? ctx.getLayoutRadius() : 120
     return Math.max(14, Math.min(28, Math.round(radius * 0.2)))
@@ -218,19 +197,21 @@ export const pivotGaugeIndicator: VChartSpecPipe = (spec, context) => {
         visible: true,
         zIndex: 999,
         style: {
-          text: (_datum: Datum, ctx?: PivotGaugeMarkContext) =>
-            text?.titleText != null ? String(text.titleText) : formatRowsTitle(getPivotCellRows(ctx, fallbackRows)),
+          text: (_datum: Datum, ctx?: GaugeMarkContext) =>
+            text?.titleText != null
+              ? String(text.titleText)
+              : formatRowsTitle(getGaugeSeriesRows(ctx, fallbackRows, dataId)),
           fill: text?.titleColor as string | undefined,
           fontFamily: config?.fontFamily as string | undefined,
           fontWeight: text?.titleFontWeight ?? 500,
-          fontSize: (_datum: Datum, ctx?: PivotGaugeMarkContext) => resolveFontSize(ctx),
-          maxLineWidth: (_datum: Datum, ctx?: PivotGaugeMarkContext) =>
+          fontSize: (_datum: Datum, ctx?: GaugeMarkContext) => resolveFontSize(ctx),
+          maxLineWidth: (_datum: Datum, ctx?: GaugeMarkContext) =>
             ctx ? Math.max(48, ctx.getLayoutRadius() * innerRadius * 1.4) : undefined,
           ellipsis: '...',
           textAlign: 'center',
           textBaseline: semiCircle ? 'alphabetic' : 'middle',
-          x: (_datum: Datum, ctx?: PivotGaugeMarkContext) => (ctx ? ctx.getCenter().x : 0),
-          y: (_datum: Datum, ctx?: PivotGaugeMarkContext) => (ctx ? ctx.getCenter().y : 0),
+          x: (_datum: Datum, ctx?: GaugeMarkContext) => (ctx ? ctx.getCenter().x : 0),
+          y: (_datum: Datum, ctx?: GaugeMarkContext) => (ctx ? ctx.getCenter().y : 0),
         },
       },
       {
@@ -238,21 +219,21 @@ export const pivotGaugeIndicator: VChartSpecPipe = (spec, context) => {
         visible: true,
         zIndex: 999,
         style: {
-          text: (_datum: Datum, ctx?: PivotGaugeMarkContext) =>
+          text: (_datum: Datum, ctx?: GaugeMarkContext) =>
             text?.subTitleText != null
               ? String(text.subTitleText)
-              : formatRowsSubTitle(getPivotCellRows(ctx, fallbackRows)),
+              : formatRowsSubTitle(getGaugeSeriesRows(ctx, fallbackRows, dataId)),
           fill: text?.subTitleColor as string | undefined,
           fillOpacity: text?.subTitleOpacity ?? 0.8,
           fontFamily: config?.fontFamily as string | undefined,
           fontSize: text?.subTitleFontSize ?? 11,
-          maxLineWidth: (_datum: Datum, ctx?: PivotGaugeMarkContext) =>
+          maxLineWidth: (_datum: Datum, ctx?: GaugeMarkContext) =>
             ctx ? Math.max(48, ctx.getLayoutRadius() * innerRadius * 1.4) : undefined,
           ellipsis: '...',
           textAlign: 'center',
           textBaseline: 'bottom',
-          x: (_datum: Datum, ctx?: PivotGaugeMarkContext) => (ctx ? ctx.getCenter().x : 0),
-          y: (_datum: Datum, ctx?: PivotGaugeMarkContext) =>
+          x: (_datum: Datum, ctx?: GaugeMarkContext) => (ctx ? ctx.getCenter().x : 0),
+          y: (_datum: Datum, ctx?: GaugeMarkContext) =>
             ctx ? ctx.getCenter().y - Math.round(resolveFontSize(ctx) * (semiCircle ? 0.82 : 0.55)) - gap : 0,
         },
       },

@@ -4,6 +4,7 @@ import {
   createFormatterByMeasure,
   findMeasureById,
   GAUGE_CUMULATIVE_VALUE_FIELD,
+  GAUGE_SEGMENT_CATEGORY,
   GAUGE_STACK_RING_FIELD,
 } from 'src/pipeline/utils'
 import type { Datum, GaugeSegmentConfig, Measure, Measures, SpecPipelineContext, VChartSpecPipe } from 'src/types'
@@ -12,7 +13,7 @@ import { hasExplicitGaugeSegments, resolveGaugeSegmentRange } from '../dataset/d
 import { GAUGE_SERIES_ID } from '../init/gauge'
 import { getGaugeGeometry, isSemiCircleGauge } from './gaugeGeometryUtils'
 
-export const GAUGE_SEGMENT_CATEGORY = '__VSEED_GAUGE_SEGMENT__'
+export { GAUGE_SEGMENT_CATEGORY }
 export const GAUGE_SEGMENT_VALUE = '__VSEED_GAUGE_SEGMENT_VALUE__'
 export const GAUGE_SEGMENT_COLOR = '__VSEED_GAUGE_SEGMENT_COLOR__'
 export const GAUGE_SEGMENT_RANGE = '__VSEED_GAUGE_SEGMENT_RANGE__'

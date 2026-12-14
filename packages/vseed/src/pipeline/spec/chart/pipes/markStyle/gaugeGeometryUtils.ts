@@ -1,4 +1,5 @@
 import type { ISpec } from '@visactor/vchart'
+import { GAUGE_SEGMENT_CATEGORY } from 'src/pipeline/utils'
 import type { Datum, GaugeConfig } from 'src/types'
 
 export interface GaugeSeriesLike {
@@ -7,8 +8,13 @@ export interface GaugeSeriesLike {
   getViewData?: () => { latestData?: Datum[] } | undefined
 }
 
+export interface GaugeDataSetLike {
+  getDataView?: (name: string) => { latestData?: Datum[] } | undefined
+}
+
 export interface GaugeVChartLike {
   getChart?: () => { getAllSeries?: () => GaugeSeriesLike[] } | undefined
+  getDataSet?: () => GaugeDataSetLike | undefined
 }
 
 export interface GaugeMarkContext {
@@ -17,9 +23,28 @@ export interface GaugeMarkContext {
   vchart?: GaugeVChartLike
 }
 
-export const getGaugeSeriesRows = (ctx: GaugeMarkContext | undefined, fallbackRows: Datum[]): Datum[] => {
-  const rows = ctx?.vchart?.getChart?.()?.getAllSeries?.()?.[0]?.getViewData?.()?.latestData
-  return Array.isArray(rows) ? rows : fallbackRows
+const isRealValueRows = (rows: unknown): rows is Datum[] =>
+  Array.isArray(rows) && rows.length > 0 && rows[0]?.[GAUGE_SEGMENT_CATEGORY] == null
+
+export const getGaugeSeriesRows = (
+  ctx: GaugeMarkContext | undefined,
+  fallbackRows: Datum[],
+  dataId?: string,
+): Datum[] => {
+  if (dataId) {
+    const dataViewRows = ctx?.vchart?.getDataSet?.()?.getDataView?.(dataId)?.latestData
+    if (isRealValueRows(dataViewRows)) {
+      return dataViewRows
+    }
+  }
+  const allSeries = ctx?.vchart?.getChart?.()?.getAllSeries?.() ?? []
+  for (const series of allSeries) {
+    const rows = series.getViewData?.()?.latestData
+    if (isRealValueRows(rows)) {
+      return rows
+    }
+  }
+  return fallbackRows
 }
 
 export const degreeToRadian = (degree: number) => (degree / 180) * Math.PI

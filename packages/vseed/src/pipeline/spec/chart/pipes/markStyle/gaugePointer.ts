@@ -53,11 +53,12 @@ const createGaugePointer = (
 
     const { innerRadius, startAngle, endAngle } = getGaugeGeometry(config)
     const { min, max, value: fallbackValue } = resolveRange(advancedVSeed)
-    const valueField = advancedVSeed.datasetReshapeInfo[0].foldInfo.measureValue
+    const { id: dataId, foldInfo } = advancedVSeed.datasetReshapeInfo[0]
+    const valueField = foldInfo.measureValue
     const fallbackRows = advancedVSeed.dataset as Datum[]
 
     const getPointerValue = (datum?: Datum, ctx?: GaugeMarkContext): number => {
-      const rows = getGaugeSeriesRows(ctx, fallbackRows)
+      const rows = getGaugeSeriesRows(ctx, fallbackRows, dataId)
       if (rows.length > 1) {
         let sum = 0
         let count = 0
@@ -116,7 +117,7 @@ const createGaugePointer = (
           : {}),
         style: {
           visible: (datum: Datum, ctx?: GaugeMarkContext) => {
-            const rows = getGaugeSeriesRows(ctx, fallbackRows)
+            const rows = getGaugeSeriesRows(ctx, fallbackRows, dataId)
             return resolveVisible({
               advancedVSeed,
               rows,

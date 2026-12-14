@@ -52,9 +52,14 @@ const resolveGaugeRangeByMode = (advancedVSeed: AdvancedVSeed, cumulativeSegment
   const pivotFields = [...(encoding?.row ?? []), ...(encoding?.column ?? [])]
   const isPivotMatrix = pivotFields.length > 0
 
-  const values: number[] = []
-  const encodedMins: number[] = []
-  const encodedMaxs: number[] = []
+  let valueCount = 0
+  let firstValue = 0
+  let sumValues = 0
+  let positiveSum = 0
+  let rawDataMin = Infinity
+  let rawDataMax = -Infinity
+  let rawEncodedMin = Infinity
+  let rawEncodedMax = -Infinity
   const minField = encoding?.min?.[0]
   const maxField = encoding?.max?.[0]
   const cellPositiveTotals = new Map<string, { sum: number; count: number }>()
@@ -62,7 +67,12 @@ const resolveGaugeRangeByMode = (advancedVSeed: AdvancedVSeed, cumulativeSegment
   for (const row of rows) {
     const val = toFiniteNumber(row?.[foldInfo?.measureValue])
     if (val !== undefined) {
-      values.push(val)
+      if (valueCount === 0) firstValue = val
+      valueCount += 1
+      sumValues += val
+      if (val > 0) positiveSum += val
+      if (val < rawDataMin) rawDataMin = val
+      if (val > rawDataMax) rawDataMax = val
       if (isPivotMatrix) {
         const key = pivotFields.map((field) => String(row?.[field] ?? '')).join('\u0000')
         const cell = cellPositiveTotals.get(key) ?? { sum: 0, count: 0 }
@@ -74,20 +84,20 @@ const resolveGaugeRangeByMode = (advancedVSeed: AdvancedVSeed, cumulativeSegment
     const originalRow = row?.[ORIGINAL_DATA] as Datum | undefined
     if (minField) {
       const eMin = toFiniteNumber(row?.[minField] ?? originalRow?.[minField])
-      if (eMin !== undefined) encodedMins.push(eMin)
+      if (eMin !== undefined && eMin < rawEncodedMin) rawEncodedMin = eMin
     }
     if (maxField) {
       const eMax = toFiniteNumber(row?.[maxField] ?? originalRow?.[maxField])
-      if (eMax !== undefined) encodedMaxs.push(eMax)
+      if (eMax !== undefined && eMax > rawEncodedMax) rawEncodedMax = eMax
     }
   }
 
-  const value = values[0] ?? 0
-  const total = values.length > 1 ? values.reduce((acc, item) => acc + item, 0) : value
-  const dataMin = values.length > 0 ? Math.min(...values) : 0
-  const dataMax = values.length > 0 ? Math.max(...values) : 0
-  const encodedMin = encodedMins.length > 0 ? Math.min(...encodedMins) : undefined
-  const encodedMax = encodedMaxs.length > 0 ? Math.max(...encodedMaxs) : undefined
+  const value = valueCount > 0 ? firstValue : 0
+  const total = valueCount > 1 ? sumValues : value
+  const dataMin = valueCount > 0 ? rawDataMin : 0
+  const dataMax = valueCount > 0 ? rawDataMax : 0
+  const encodedMin = rawEncodedMin < Infinity ? rawEncodedMin : undefined
+  const encodedMax = rawEncodedMax > -Infinity ? rawEncodedMax : undefined
 
   const segments = (config as GaugeSegmentConfig | undefined)?.segments
   const hasExplicitSegs = Boolean(segments && segments.length > 0)
@@ -96,7 +106,7 @@ const resolveGaugeRangeByMode = (advancedVSeed: AdvancedVSeed, cumulativeSegment
   const zero = config?.axis?.zero !== false
 
   const explicitMin = toFiniteNumber(config?.min) ?? encodedMin
-  const boundMin = isDataDrivenSegment && values.length > 1 ? 0 : dataMin
+  const boundMin = isDataDrivenSegment && valueCount > 1 ? 0 : dataMin
   const autoMin = zero
     ? boundMin < 0
       ? nice
@@ -108,16 +118,25 @@ const resolveGaugeRangeByMode = (advancedVSeed: AdvancedVSeed, cumulativeSegment
       : boundMin
   const min = explicitMin ?? autoMin
 
-  const segmentMax = hasExplicitSegs ? Math.max(...segments!.map((item) => item.value), dataMax) : undefined
+  let segmentMax: number | undefined
+  if (hasExplicitSegs) {
+    segmentMax = dataMax
+    for (const item of segments!) {
+      if (item.value > segmentMax) segmentMax = item.value
+    }
+  }
 
   let boundMax = dataMax
-  if (isDataDrivenSegment && !isPivotMatrix && values.length > 1) {
-    const positiveSum = values.reduce((acc, item) => acc + Math.max(0, item), 0)
+  if (isDataDrivenSegment && !isPivotMatrix && valueCount > 1) {
     boundMax = positiveSum > 0 ? positiveSum : dataMax
   } else if (isDataDrivenSegment && isPivotMatrix) {
-    const cells = Array.from(cellPositiveTotals.values())
-    if (cells.some((cell) => cell.count > 1)) {
-      const maxCellSum = Math.max(...cells.map((cell) => cell.sum))
+    let hasMultiRowCell = false
+    let maxCellSum = 0
+    for (const cell of cellPositiveTotals.values()) {
+      if (cell.count > 1) hasMultiRowCell = true
+      if (cell.sum > maxCellSum) maxCellSum = cell.sum
+    }
+    if (hasMultiRowCell) {
       boundMax = maxCellSum > 0 ? maxCellSum : dataMax
     }
   }
