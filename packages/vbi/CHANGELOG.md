@@ -1,5 +1,16 @@
 # @visactor/vbi
 
+## 0.9.0
+
+### Minor Changes
+
+- 731b653: feat: add `waterfall`, `gauge`, and `gaugeSegment` chart types across VSeed, VBI, and Standard practice
+
+### Patch Changes
+
+- Updated dependencies [731b653]
+  - @visactor/vseed@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes
