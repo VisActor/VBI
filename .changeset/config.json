@@ -12,7 +12,6 @@
     "@visactor/vbi-react",
     "@internal/bugserver-trigger",
     "dashboard",
-    "standard",
     "vbi-react-starter",
     "vseed-llm-test",
     "website"
