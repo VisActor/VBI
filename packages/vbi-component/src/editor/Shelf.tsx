@@ -12,21 +12,21 @@ import type { Shelf as ShelfRole, SourceDrag } from './model'
 export function Shelf({
   role,
   label,
+  addLabel,
   fields,
   onAdd,
   onPick,
   onDrop,
   children,
-  empty,
 }: {
   role: ShelfRole
   label: string
+  addLabel: string
   fields: SourceField[]
   onAdd?: (f: SourceField) => void
   onPick?: (anchor: HTMLButtonElement) => void
   onDrop: (drag: SourceDrag, before: string | undefined, anchor: HTMLButtonElement) => void
   children: ReactNode
-  empty: boolean
 }) {
   const { t } = useTranslation()
   const addButton = useRef<HTMLButtonElement>(null)
@@ -47,13 +47,13 @@ export function Shelf({
       size='xs'
       variant='ghost'
       type='button'
-      className='h-6 px-1.5 text-xs font-normal text-muted-foreground'
+      className='h-6 gap-1 rounded-full border border-dashed border-border/75 px-2 text-xs font-normal text-muted-foreground hover:border-border hover:bg-accent hover:text-foreground'
       aria-label={t('sql_vq_add_to', { shelf: label })}
       aria-haspopup='dialog'
       onClick={onPick ? (event) => onPick(event.currentTarget) : undefined}
     >
-      <Plus className='size-3' />
-      {empty && t('sql_vq_add_field')}
+      <Plus className='size-3 shrink-0' />
+      <span>{addLabel}</span>
     </Button>
   )
   return (

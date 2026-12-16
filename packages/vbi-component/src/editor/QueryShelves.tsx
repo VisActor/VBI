@@ -74,8 +74,8 @@ export function QueryShelves({ fields, config, onChange, searchFilterValues }: P
         key={role}
         role={role}
         label={t(`sql_vq_${role}`)}
+        addLabel={t(`sql_vq_add_${role}`)}
         fields={fields}
-        empty={!config[role].length}
         onAdd={(f) => onChange((current) => putBinding(current, f, role))}
         onDrop={(source, before) => {
           const field = fieldsById.get(source.fieldId)
@@ -122,9 +122,9 @@ export function QueryShelves({ fields, config, onChange, searchFilterValues }: P
         key={role}
         role={role}
         label={t(`sql_vq_${role}`)}
+        addLabel={t('sql_vq_add_filter')}
         fields={fields}
         onPick={(anchor) => openFilterMenu({ kind: 'pick', role, anchor })}
-        empty={!group.conditions.length}
         onDrop={(source, before, anchor) => {
           const { bindingId } = source
           if (source.from === role && bindingId) {

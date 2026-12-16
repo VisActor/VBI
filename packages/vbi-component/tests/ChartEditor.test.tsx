@@ -39,6 +39,12 @@ describe('ChartEditor UI component', () => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'column')
     })
 
+    // Unified shelf add buttons stay labeled with role-specific text even when shelves contain chips
+    expect(screen.getByRole('button', { name: '向维度添加字段' })).toHaveTextContent('添加维度')
+    expect(screen.getByRole('button', { name: '向指标添加字段' })).toHaveTextContent('添加指标')
+    expect(screen.getByRole('button', { name: '向明细筛选添加字段' })).toHaveTextContent('添加筛选')
+    expect(screen.getByRole('button', { name: '向结果筛选添加字段' })).toHaveTextContent('添加筛选')
+
     // Switch chart type to waterfall via ChartPicker -> ChartDirectory
     fireEvent.click(screen.getByRole('button', { name: '图表类型 · 柱状图' }))
     fireEvent.click(await screen.findByRole('option', { name: '瀑布图' }))
