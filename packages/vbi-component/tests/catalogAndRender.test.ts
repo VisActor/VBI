@@ -2,16 +2,32 @@ import { describe, expect, test } from '@rstest/core'
 import { Builder } from '@visactor/vseed'
 
 import { chartFamilies, chartFamilyNames, getChartFamily } from '../src/render/catalog'
+import { prepareChart } from '../src/render/registrations'
 import { buildRenderSpec } from '../src/render/spec'
 import { resolveShadcnChartTheme } from '../src/theme/shadcnThemes'
 
 describe('chart catalog and VSeed spec rendering', () => {
-  test('includes waterfall, gauge, gaugeSegment, and all 36 VBI chart types', () => {
+  test('includes waterfall, gauge, gaugeSegment, and excludes dynamic, boxPlot, and histogram charts', () => {
     const allCharts = chartFamilyNames.flatMap((family) => [...chartFamilies[family]])
-    expect(allCharts).toHaveLength(36)
+    expect(allCharts).toHaveLength(28)
+    expect(chartFamilyNames).not.toContain('dynamic')
     expect(allCharts).toContain('waterfall')
     expect(allCharts).toContain('gauge')
     expect(allCharts).toContain('gaugeSegment')
+    for (const removed of [
+      'boxPlot',
+      'histogram',
+      'raceBar',
+      'raceColumn',
+      'raceLine',
+      'raceScatter',
+      'racePie',
+      'raceDonut',
+    ] as const) {
+      expect(allCharts).not.toContain(removed)
+      expect(getChartFamily(removed)).toBeUndefined()
+      expect(() => prepareChart(removed, 'light')).toThrow(`Unsupported chart type: ${removed}`)
+    }
     expect(getChartFamily('waterfall')).toBe('comparison')
     expect(getChartFamily('gauge')).toBe('proportion')
     expect(getChartFamily('gaugeSegment')).toBe('proportion')

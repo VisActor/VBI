@@ -10,7 +10,7 @@ import {
 } from '../src/theme/shadcnThemes'
 
 describe('8-language i18n and shadcn theme engine', () => {
-  test('provides complete translations across all 8 locales for all 36 chart types and UI labels', () => {
+  test('provides complete translations across all 8 locales for all 28 chart types and UI labels', () => {
     expect(SUPPORTED_LOCALES).toHaveLength(8)
     const allCharts = chartFamilyNames.flatMap((family) => [...chartFamilies[family]])
 
@@ -30,6 +30,8 @@ describe('8-language i18n and shadcn theme engine', () => {
         const key = `sql_vq_preset_${preset}`
         expect(translate(locale, key)).not.toBe(key)
       }
+      expect(translate(locale, 'sql_vq_query_error')).not.toBe('sql_vq_query_error')
+      expect(translate(locale, 'sql_vq_toggle_logic')).not.toBe('sql_vq_toggle_logic')
     }
 
     expect(translate('en-US', 'sql_vq_value_count', { count: 1 })).toBe('1 value')

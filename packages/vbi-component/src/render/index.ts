@@ -1,0 +1,5 @@
+export { default as QueryCanvas, prefetchChartRenderer } from './QueryCanvas'
+export { chartFamilies, chartFamilyNames, type ChartFamily, type ChartType } from './catalog'
+export { prepareChart } from './registrations'
+export { rendererKind } from './rendererKind'
+export { buildRenderSpec, type RenderSpec, type RendererKind } from './spec'

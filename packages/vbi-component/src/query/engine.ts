@@ -2,11 +2,37 @@ import { createVBI, type VBIQueryResult } from '@visactor/vbi'
 import { VQuery, VQueryError } from '@visactor/vquery'
 
 import { lookupFilterValues } from './filterValues'
+import { createLruCache } from './lruCache'
 import { chartRowLimit, type QueryConfig, type SourceField, type SourceRows } from './model'
-import type { FilterValueRequest, QueryOptions, QueryOutput } from './protocol'
+import type { FilterValue, FilterValueRequest, QueryOptions, QueryOutput } from './protocol'
 import { sourceValue } from './sourceFields'
 
 const table = 'chart_editor_data'
+const MAX_QUERY_CACHE = 24
+const MAX_FILTER_VALUE_CACHE = 64
+
+function awaitWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) {
+    return promise
+  }
+  if (signal.aborted) {
+    return Promise.reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (error: unknown) => {
+        signal.removeEventListener('abort', onAbort)
+        reject(error)
+      },
+    )
+  })
+}
 
 function normalizeRowTuples(fields: SourceField[], rows: SourceRows) {
   const limited = rows.slice(0, chartRowLimit(rows.length))
@@ -31,36 +57,65 @@ export async function openEngine(fields: SourceField[], rows: SourceRows, signal
     signal?.throwIfAborted()
     const dataset = await engine.connectDataset(table, columns, { type: 'rows', rawDataset }, { signal })
     signal?.throwIfAborted()
-    let cached: { key: string; result: VBIQueryResult } | undefined
+    const fieldsById = new Map(fields.map((item) => [item.id, item]))
+    const queryCache = createLruCache<VBIQueryResult>(MAX_QUERY_CACHE)
+    const filterValueCache = createLruCache<FilterValue[]>(MAX_FILTER_VALUE_CACHE)
+    const inFlightFilterValues = new Map<string, Promise<FilterValue[]>>()
     const vbi = createVBI()
     const builder = vbi.chart.create(vbi.chart.createEmpty(table), {
       adapters: {
         query: async ({ queryDSL, options: queryOptions }) => {
           const key = JSON.stringify(queryDSL)
-          if (!cached || cached.key !== key) {
-            const { dataset: records } = await dataset.query(queryDSL, {
-              signal: queryOptions?.signal,
-            })
-            cached = {
-              key,
-              result: { dataset: records },
-            }
+          const cached = queryCache.get(key)
+          if (cached) {
+            return cached
           }
-          return cached.result
+          const { dataset: records } = await dataset.query(queryDSL, {
+            signal: queryOptions?.signal,
+          })
+          const result: VBIQueryResult = { dataset: records }
+          queryCache.set(key, result)
+          return result
         },
       },
     })
     return {
       close: () => {
+        queryCache.clear()
+        filterValueCache.clear()
+        inFlightFilterValues.clear()
         builder.doc.destroy()
         return engine.close()
       },
       async searchFilterValues(request: FilterValueRequest, requestSignal?: AbortSignal) {
-        const field = fields.find((item) => item.id === request.fieldId)
+        requestSignal?.throwIfAborted()
+        const field = fieldsById.get(request.fieldId)
         if (!field) {
           throw new Error('Unknown filter field: ' + request.fieldId)
         }
-        return lookupFilterValues(dataset, field, request, requestSignal)
+        const cacheKey = JSON.stringify([
+          request.fieldId,
+          request.search,
+          request.aggregate ?? null,
+          request.aggregate ? (request.scope ?? null) : null,
+        ])
+        const cached = filterValueCache.get(cacheKey)
+        if (cached) {
+          return cached
+        }
+        let shared = inFlightFilterValues.get(cacheKey)
+        if (!shared) {
+          shared = lookupFilterValues(dataset, field, request)
+            .then((values) => {
+              filterValueCache.set(cacheKey, values)
+              return values
+            })
+            .finally(() => {
+              inFlightFilterValues.delete(cacheKey)
+            })
+          inFlightFilterValues.set(cacheKey, shared)
+        }
+        return awaitWithSignal(shared, requestSignal)
       },
       async query(config: QueryConfig, options: QueryOptions): Promise<QueryOutput> {
         builder.replaceDSL({
@@ -78,7 +133,7 @@ export async function openEngine(fields: SourceField[], rows: SourceRows, signal
           return { seed }
         } catch (error) {
           if (error instanceof VQueryError && error.column) {
-            const field = fields.find((item) => item.id === error.column)
+            const field = fieldsById.get(error.column)
             if (field && field.name !== field.id) {
               throw new Error(error.message + ' (' + field.name + ')', {
                 cause: error,

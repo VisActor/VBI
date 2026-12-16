@@ -1,6 +1,7 @@
 import { Check, Moon, Palette, Sun } from 'lucide-react'
+import { memo } from 'react'
 
-import motion from '../editor/menuMotion.module.css'
+import motion from '../visual-query/menuMotion.module.css'
 import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
 import {
@@ -29,7 +30,7 @@ interface ThemeCustomizerProps {
   onSyncChartChange: (sync: boolean) => void
 }
 
-export function ThemeCustomizer({
+export const ThemeCustomizer = memo(function ThemeCustomizer({
   mode,
   preset,
   radius,
@@ -163,4 +164,4 @@ export function ThemeCustomizer({
       </PopoverContent>
     </Popover>
   )
-}
+})

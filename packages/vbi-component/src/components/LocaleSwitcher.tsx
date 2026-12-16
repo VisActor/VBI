@@ -1,6 +1,7 @@
 import { Globe } from 'lucide-react'
+import { memo } from 'react'
 
-import motion from '../editor/menuMotion.module.css'
+import motion from '../visual-query/menuMotion.module.css'
 import { type ChartEditorLocale, LOCALE_LABELS, SUPPORTED_LOCALES, useTranslation } from '../i18n'
 import { Button } from './ui/button'
 import {
@@ -12,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 
-export function LocaleSwitcher({
+export const LocaleSwitcher = memo(function LocaleSwitcher({
   value,
   onChange,
   supportedLocales = SUPPORTED_LOCALES,
@@ -55,4 +56,4 @@ export function LocaleSwitcher({
       </DropdownMenuContent>
     </DropdownMenu>
   )
-}
+})

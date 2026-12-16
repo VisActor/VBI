@@ -12,9 +12,8 @@ export const chartFamilies = {
   ],
   trends: ['line', 'area', 'areaPercent'],
   proportion: ['pie', 'donut', 'rose', 'roseParallel', 'funnel', 'gauge', 'gaugeSegment'],
-  distribution: ['scatter', 'heatmap', 'radar', 'boxPlot', 'histogram'],
+  distribution: ['scatter', 'heatmap', 'radar'],
   hierarchy: ['treeMap', 'sunburst', 'circlePacking', 'sankey', 'hierarchySankey'],
-  dynamic: ['raceBar', 'raceColumn', 'raceLine', 'raceScatter', 'racePie', 'raceDonut'],
 } as const
 
 export type ChartFamily = keyof typeof chartFamilies

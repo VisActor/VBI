@@ -1,16 +1,38 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
-import type * as React from 'react'
+import * as React from 'react'
 
 import { cn } from '../../lib/utils'
 import { usePortalContainer } from './portal-context'
 
-function TooltipProvider({ delayDuration = 300, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
-  return <TooltipPrimitive.Provider data-slot='tooltip-provider' delayDuration={delayDuration} {...props} />
+const HasTooltipProviderContext = React.createContext(false)
+
+function TooltipProvider({
+  delayDuration = 300,
+  disableHoverableContent = true,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+  return (
+    <HasTooltipProviderContext.Provider value={true}>
+      <TooltipPrimitive.Provider
+        data-slot='tooltip-provider'
+        delayDuration={delayDuration}
+        disableHoverableContent={disableHoverableContent}
+        {...props}
+      />
+    </HasTooltipProviderContext.Provider>
+  )
 }
 
-function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+function Tooltip({
+  delayDuration,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Root> & { delayDuration?: number }) {
+  const hasProvider = React.useContext(HasTooltipProviderContext)
+  if (hasProvider && delayDuration === undefined) {
+    return <TooltipPrimitive.Root data-slot='tooltip' {...props} />
+  }
   return (
-    <TooltipProvider>
+    <TooltipProvider delayDuration={delayDuration}>
       <TooltipPrimitive.Root data-slot='tooltip' {...props} />
     </TooltipProvider>
   )
@@ -37,7 +59,7 @@ function TooltipContent({
         translate='no'
         sideOffset={sideOffset}
         className={cn(
-          'bg-foreground text-background animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs text-balance',
+          'pointer-events-none select-none bg-foreground text-background z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs text-balance',
           className,
         )}
         {...props}

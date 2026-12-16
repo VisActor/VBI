@@ -1,10 +1,14 @@
 import { describe, expect, test } from '@rstest/core'
 import { createVBI } from '@visactor/vbi'
 
-import { createChartSession } from '../src/chartSession'
-import { initialFilterCondition, resolveFilterCondition, selectFilterOperator } from '../src/editor/filter-condition'
-import { filterLabel, filterOperatorLabelKey } from '../src/editor/filter-labels'
-import { filterEditForDrop, moveFilter, saveFilter, setFilterLogic } from '../src/editor/filter-model'
+import { createChartSession } from '../src/chart-editor/chartSession'
+import {
+  initialFilterCondition,
+  resolveFilterCondition,
+  selectFilterOperator,
+} from '../src/visual-query/filter-condition'
+import { filterLabel, filterOperatorLabelKey } from '../src/visual-query/filter-labels'
+import { filterEditForDrop, moveFilter, saveFilter, setFilterLogic } from '../src/visual-query/filter-model'
 import {
   aggregates,
   missingChartChannel,
@@ -13,10 +17,11 @@ import {
   setFieldSelected,
   updateBinding,
   withoutBinding,
-} from '../src/editor/model'
-import { chartCsvBlob } from '../src/exportCsv'
+} from '../src/visual-query/model'
+import { chartCsvBlob } from '../src/chart-editor/exportCsv'
 import { translate } from '../src/i18n'
-import { normalizeCsvRows, parseCsv } from '../src/query/localDataset'
+import { openEngine } from '../src/query/engine'
+import { normalizeCsvRows, parseCsv, parseCsvAsync } from '../src/query'
 import { allowsDetailRows, chartRowLimit, editedChartRowLimit, initialConfig, setDetailRows } from '../src/query/model'
 import { inferFields, schemaToSourceFields, type SourceField } from '../src/query/sourceFields'
 
@@ -184,5 +189,49 @@ describe('query model, editor bindings, filters, and CSV utilities', () => {
     })
     expect(text).toContain('"\'=CMD()"')
     expect(text).toContain('"42"')
+
+    // parseCsvAsync handles both small (<64KB) and large (>=64KB) payloads identically to parseCsv
+    expect(await parseCsvAsync('a,b\n1,2\n')).toEqual([
+      ['a', 'b'],
+      ['1', '2'],
+    ])
+    const largeCsv = `col_a,col_b\n${'hello_world,1234567890\n'.repeat(3500)}`
+    expect(largeCsv.length).toBeGreaterThan(64 * 1024)
+    const parsedLarge = await parseCsvAsync(largeCsv)
+    expect(parsedLarge).toHaveLength(3501)
+    expect(parsedLarge[0]).toEqual(['col_a', 'col_b'])
+    expect(parsedLarge[3500]).toEqual(['hello_world', '1234567890'])
+  })
+
+  test('openEngine caches query results (LRU) and deduplicates/caches filter value lookups', async () => {
+    const engine = await openEngine(sampleFields, [
+      ['Beijing', '2025-01-01', 100, 2],
+      ['Shanghai', '2025-01-02', 200, 3],
+      ['Beijing', '2025-01-03', 150, 1],
+    ])
+    try {
+      // Concurrent identical filter value lookups deduplicate into one promise and populate LRU cache
+      const [first, second] = await Promise.all([
+        engine.searchFilterValues({ fieldId: 'province', search: '' }),
+        engine.searchFilterValues({ fieldId: 'province', search: '' }),
+      ])
+      expect(first).toEqual(['Beijing', 'Shanghai'])
+      expect(second).toBe(first)
+
+      // Subsequent lookup returns cached reference immediately
+      const cached = await engine.searchFilterValues({ fieldId: 'province', search: '' })
+      expect(cached).toBe(first)
+
+      // Query LRU cache keeps multiple recent chart configs warm (e.g. toggling between chart types / filters)
+      const baseConfig = initialConfig(sampleFields)
+      const colResult = await engine.query(baseConfig, { theme: 'light', locale: 'zh-CN' })
+      const barResult = await engine.query({ ...baseConfig, chartType: 'bar' }, { theme: 'light', locale: 'zh-CN' })
+      const colAgain = await engine.query(baseConfig, { theme: 'light', locale: 'zh-CN' })
+      expect(colResult.seed.dataset).toHaveLength(2)
+      expect(barResult.seed.dataset).toHaveLength(2)
+      expect(colAgain.seed.dataset).toEqual(colResult.seed.dataset)
+    } finally {
+      await engine.close()
+    }
   })
 })

@@ -1,21 +1,21 @@
 # @visactor/vbi-component
 
-`@visactor/vbi-component` provides the shadcn-based visual query chart editor component (`ChartEditor`) built on `@visactor/vbi`, `@visactor/vquery`, and `@visactor/vseed`.
+`@visactor/vbi-component` provides composable shadcn/ui-based visual query and chart editor components built on `@visactor/vbi`, `@visactor/vquery`, and `@visactor/vseed`.
 
-## Features
+## Architecture & Modular Exports
 
-- **36 Chart Types**: full VBI/VSeed catalog including column, bar, line, area, pie, donut, waterfall, gauge, gaugeSegment, scatter, radar, funnel, heatmap, boxPlot, histogram, race charts, tables, and pivot tables.
-- **Visual Query Workbench**: field search & type filter, drag-and-drop dimension/measure shelves, detail & group filters, detail mode toggle, row limit, undo/redo, CSV import/export, PNG export, and fullscreen mode.
-- **shadcn Theming**: light/dark modes, 8 color presets, 5 border-radius scales, live VSeed palette sync, and host `themeToken` mapping.
-- **8-Language i18n**: `zh-CN`, `en-US`, `ja-JP`, `ko-KR`, `de-DE`, `fr-FR`, `id-ID`, and `vi-VN`.
-- **Dual Mode**: standalone mode with built-in sample/CSV dataset or controlled `VBIChartBuilder` mode (`edit` and `view`).
+- **`ChartEditor`** (`@visactor/vbi-component/chart-editor`): complete chart editor & viewer workbench (`edit` / `view` modes, `VBIChartBuilder` or local CSV dataset, VQuery execution + LRU caching, VChart/VTable rendering, shadcn theming, 8-language i18n, CSV/PNG export).
+- **`VisualQueryEditor`** (`@visactor/vbi-component/visual-query`): standalone visual-query workbench (field sidebar, dimension/measure/filter shelves, detail mode, row limit, drag-and-drop) with a composable `children` preview slot.
+- **`FilterTreeEditor` / `FilterTreeDialog` / `FilterGroupChip`** (`@visactor/vbi-component/filter-tree`): standalone nested `AND` / `OR` filter tree editors and pure tree operations.
+- **Additional category subpaths**: `@visactor/vbi-component/query`, `@visactor/vbi-component/render`, `@visactor/vbi-component/theme`, `@visactor/vbi-component/i18n`, `@visactor/vbi-component/styles.css`.
 
 ## Usage
+
+### `ChartEditor` (Complete Chart Workbench)
 
 ```tsx
 import { ChartEditor } from '@visactor/vbi-component'
 
-// Standalone workbench
 export function Demo() {
   return (
     <div style={{ height: 720 }}>
@@ -34,6 +34,12 @@ import { ChartEditor } from '@visactor/vbi-component'
 export function EmbeddedChart({ builder }: { builder: VBIChartBuilder }) {
   return <ChartEditor builder={builder} mode='view' border={false} />
 }
+```
+
+### `VisualQueryEditor` (Standalone Composable Query Workbench)
+
+```tsx
+import { VisualQueryEditor } from '@visactor/vbi-component/visual-query'
 ```
 
 ## Development

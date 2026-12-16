@@ -3,7 +3,8 @@ import { FileUp } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { useTranslation } from '../i18n'
-import { type LoadedDataset, normalizeCsvRows, parseCsv } from '../query/localDataset'
+import { parseCsvAsync } from '../query/csvWorker'
+import { type LoadedDataset, normalizeCsvRows } from '../query/localDataset'
 import { inferFields } from '../query/sourceFields'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
@@ -51,9 +52,9 @@ export function CsvImportDialog({ open, onOpenChange, onImport }: CsvImportDialo
     setError(null)
     try {
       const text = await file.text()
-      const [headerRow = [], ...dataRows] = parseCsv(text)
-      const trimmedHeaders = headerRow.map((h) => h.trim()).filter(Boolean)
-      if (!trimmedHeaders.length) {
+      const [headerRow = [], ...dataRows] = await parseCsvAsync(text)
+      const trimmedHeaders = headerRow.map((h, index) => h.trim() || `col_${index + 1}`)
+      if (!headerRow.some((h) => h.trim().length > 0)) {
         setError(t('sql_vq_csv_empty_error'))
         return
       }
@@ -139,7 +140,7 @@ export function CsvImportDialog({ open, onOpenChange, onImport }: CsvImportDialo
           </div>
         ) : (
           <>
-            <div className='max-h-72 overflow-y-auto rounded-md border'>
+            <div className='vbi-ce-scroll max-h-72 overflow-y-auto rounded-md border'>
               <table className='w-full border-collapse text-xs'>
                 <thead className='sticky top-0 bg-muted/70 text-left text-muted-foreground backdrop-blur-xs'>
                   <tr className='border-b'>
