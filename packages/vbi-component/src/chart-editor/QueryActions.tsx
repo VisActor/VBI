@@ -1,14 +1,14 @@
 import { Check, Copy, FileSpreadsheet, ImageDown, Loader2 } from 'lucide-react'
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 
-import type { ReadChartPng } from './chartImage'
 import { Button } from '../components/ui/button'
 import { SimpleTooltip } from '../components/ui/simple-tooltip'
-import type { OutputColumn } from './exportCsv'
 import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
 import { chartBindings, type QueryConfig } from '../query/model'
 import type { QueryOutput } from '../query/protocol'
+import type { ReadChartPng } from './chartImage'
+import type { OutputColumn } from './exportCsv'
 
 function exportColumns(config: QueryConfig, rows?: Record<string, unknown>[]): OutputColumn[] {
   const bindings = chartBindings(config)
@@ -22,7 +22,7 @@ function exportColumns(config: QueryConfig, rows?: Record<string, unknown>[]): O
   return first ? Object.keys(first).map((id) => ({ id, label: id })) : []
 }
 
-export const QueryActions = memo(function QueryActions({
+export function useQueryExportActions({
   output,
   config,
   getConfig,
@@ -49,7 +49,7 @@ export const QueryActions = memo(function QueryActions({
   const rows = output?.seed.dataset as Record<string, unknown>[] | undefined
   const hasRows = Boolean(rows?.length)
 
-  const handleCsv = async () => {
+  const handleCsv = useCallback(async () => {
     if (!rows?.length || csvBusy) return
     const activeConfig = getConfig ? getConfig() : config
     if (!activeConfig) return
@@ -63,9 +63,9 @@ export const QueryActions = memo(function QueryActions({
     } finally {
       setCsvBusy(false)
     }
-  }
+  }, [rows, csvBusy, getConfig, config, t])
 
-  const handlePng = async () => {
+  const handlePng = useCallback(async () => {
     if (!readPng) return
     setFeedbackError(null)
     try {
@@ -74,9 +74,9 @@ export const QueryActions = memo(function QueryActions({
     } catch {
       setFeedbackError(t('sql_vq_render_error'))
     }
-  }
+  }, [readPng, t])
 
-  const handleCopyPng = async () => {
+  const handleCopyPng = useCallback(async () => {
     if (!readPng) return
     setFeedbackError(null)
     try {
@@ -88,7 +88,37 @@ export const QueryActions = memo(function QueryActions({
     } catch {
       setFeedbackError(t('sql_vq_copy_png_failed'))
     }
+  }, [readPng, t])
+
+  return {
+    hasRows,
+    csvBusy,
+    copied,
+    feedbackError,
+    handleCsv,
+    handlePng,
+    handleCopyPng,
   }
+}
+
+export const QueryActions = memo(function QueryActions({
+  output,
+  config,
+  getConfig,
+  readPng,
+}: {
+  output?: QueryOutput
+  config?: QueryConfig
+  getConfig?: () => QueryConfig
+  readPng: ReadChartPng | null
+}) {
+  const { t } = useTranslation()
+  const { hasRows, csvBusy, copied, feedbackError, handleCsv, handlePng, handleCopyPng } = useQueryExportActions({
+    output,
+    config,
+    getConfig,
+    readPng,
+  })
 
   return (
     <>
@@ -97,7 +127,7 @@ export const QueryActions = memo(function QueryActions({
           type='button'
           variant='ghost'
           size='xs'
-          className='h-7 gap-1 font-normal text-muted-foreground hover:text-foreground'
+          className='h-7 gap-1 px-1.5 font-normal text-muted-foreground hover:text-foreground'
           aria-label={t('sql_vq_download_csv')}
           aria-busy={csvBusy || undefined}
           disabled={!hasRows || csvBusy}
@@ -116,7 +146,7 @@ export const QueryActions = memo(function QueryActions({
           type='button'
           variant='ghost'
           size='xs'
-          className='h-7 gap-1 font-normal text-muted-foreground hover:text-foreground'
+          className='h-7 gap-1 px-1.5 font-normal text-muted-foreground hover:text-foreground'
           aria-label={t('sql_vq_export_png')}
           disabled={!hasRows || !readPng}
           onClick={() => void handlePng()}

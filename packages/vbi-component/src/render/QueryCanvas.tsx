@@ -179,7 +179,7 @@ export default function QueryCanvas({ seed, theme, chartTheme, locale, onExportR
         </div>
       )}
       {failure !== undefined && (
-        <div className='absolute inset-0 bg-background' role='alert'>
+        <div className='absolute inset-0 bg-card' role='alert'>
           <ErrorBlock
             title={t('sql_vq_render_error')}
             detail={failure}

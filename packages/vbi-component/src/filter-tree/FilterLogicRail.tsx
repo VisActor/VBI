@@ -2,6 +2,7 @@ import { memo } from 'react'
 
 import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
+import { logicTone } from './logicTone'
 import type { FilterLogicOp } from './tree-model'
 
 export interface FilterLogicRailProps {
@@ -22,7 +23,7 @@ export const FilterLogicRail = memo(function FilterLogicRail({
   className,
 }: FilterLogicRailProps) {
   const { t } = useTranslation()
-  const isOr = op === 'or'
+  const tone = logicTone[op]
   const label = `${t(`sql_vq_match_${op}`)} · ${t('sql_vq_toggle_logic')}`
 
   return (
@@ -41,7 +42,7 @@ export const FilterLogicRail = memo(function FilterLogicRail({
           className={cn(
             'pointer-events-none absolute right-0 left-1/2 rounded-l-md border-y-[1.5px] border-l-[1.5px]',
             compact ? 'top-[14px] bottom-[14px]' : 'top-[15px] bottom-[15px]',
-            isOr ? 'border-amber-500/40 dark:border-amber-400/45' : 'border-border',
+            tone.railLine,
           )}
         />
       )}
@@ -53,9 +54,7 @@ export const FilterLogicRail = memo(function FilterLogicRail({
         onClick={() => onToggle(groupId)}
         className={cn(
           'relative z-10 inline-flex h-[22px] min-w-[38px] cursor-pointer items-center justify-center rounded-[5px] border px-1.5 font-mono text-[10.5px] font-semibold tracking-wider transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-ring/30',
-          isOr
-            ? 'border-amber-500/35 bg-amber-500/10 text-amber-700 hover:border-amber-500/60 hover:bg-amber-500/15 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:border-amber-400/60'
-            : 'border-border bg-secondary text-foreground hover:border-ring hover:bg-muted',
+          tone.railToggle,
           !multi && 'opacity-70',
         )}
       >

@@ -11,7 +11,7 @@ outline: false
 
 - **28-Chart Catalog**: covers column, bar, line, area, pie, donut, **waterfall (`waterfall`)**, **gauge (`gauge`)**, **segment gauge (`gaugeSegment`)**, scatter, radar, funnel, heatmap, hierarchy charts, and list/pivot tables.
 - **Visual Query Workbench**: searchable field panel with type filtering, drag-and-drop dimension & measure shelves, detail and having filters, detail mode toggle, row limit, undo/redo, CSV import/export, PNG export, and fullscreen mode.
-- **shadcn Theming**: light/dark modes, 8 color presets, 5 radius scales, live VSeed chart palette synchronization, and host `themeToken` mapping.
+- **Light & Dark Theming**: clean light and dark modes with optional VSeed `chartTheme` override and host `themeToken` mapping.
 - **8-Language i18n**: built-in `zh-CN`, `en-US`, `ja-JP`, `ko-KR`, `de-DE`, `fr-FR`, `id-ID`, and `vi-VN`.
 - **Standalone or Builder-Controlled**: runs standalone with the built-in sample/CSV dataset, or attaches to an external `VBIChartBuilder` in `edit` or `view` mode.
 
@@ -37,7 +37,7 @@ import { ChartEditor } from '@visactor/vbi-component'
 export function App() {
   return (
     <div style={{ height: 720 }}>
-      <ChartEditor locale='en-US' theme='light' themePreset='mauve' />
+      <ChartEditor locale='en-US' theme='light' />
     </div>
   )
 }
@@ -62,8 +62,6 @@ export function DashboardChart({ builder }: { builder: VBIChartBuilder }) {
 | `mode` | `'edit' \| 'view'` | `'edit'` | `'edit'` renders the full workbench; `'view'` renders only the chart canvas. |
 | `locale` | `ChartEditorLocale` | `'zh-CN'` | UI and chart locale (8 locales supported). |
 | `theme` | `'light' \| 'dark'` | `'light'` | Light or dark appearance mode. |
-| `themePreset` | `ShadcnThemePreset` | `'mauve'` | shadcn color preset. |
-| `radius` | `ShadcnRadius` | `0.625` | shadcn border-radius scale (`rem`). |
 | `chartTheme` | `string` | - | Optional registered VSeed theme override. |
 | `themeToken` | `HostThemeToken` | - | Optional host design tokens mapped onto shadcn CSS variables. |
 | `border` | `boolean` | `true` | Show outer container border and radius. |

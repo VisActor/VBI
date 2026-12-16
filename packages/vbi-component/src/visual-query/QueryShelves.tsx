@@ -1,16 +1,5 @@
 import { Braces, SlidersHorizontal, X } from 'lucide-react'
-import {
-  lazy,
-  memo,
-  Suspense,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-  type FocusEvent,
-  type PointerEvent,
-  type RefObject,
-} from 'react'
+import { lazy, memo, Suspense, useCallback, useMemo, useRef, useState, type RefObject } from 'react'
 
 import type { EditChart } from '../chart-editor/chartEditing'
 import { Button } from '../components/ui/button'
@@ -54,7 +43,7 @@ import {
   updateBinding,
   withoutBinding,
 } from './model'
-import styles from './shelfChip.module.css'
+import { shelfChipClass } from './shelfChip'
 
 const loadFilterMenu = () => import('./FilterMenu').then((mod) => ({ default: mod.FilterMenu }))
 const FilterMenu = lazy(loadFilterMenu)
@@ -65,26 +54,6 @@ const FilterTreeDialog = lazy(loadFilterTreeDialog)
 
 export function prefetchFilterTreeDialog() {
   void loadFilterTreeDialog().catch(() => {})
-}
-
-export function updateChipRoom(event: FocusEvent | PointerEvent) {
-  const chip = (event.target as HTMLElement).closest<HTMLElement>(`.${styles.chip}`)
-  const row = chip?.parentElement
-  if (!chip || !row || (event.relatedTarget instanceof Node && chip.contains(event.relatedTarget))) {
-    return
-  }
-  if (event.type === 'pointerout' || event.type === 'blur') {
-    const stillActive = event.type === 'pointerout' ? ':has(:focus-visible)' : ':hover'
-    if (!chip.matches(stillActive)) {
-      chip.style.removeProperty('--chip-row-room')
-    }
-    return
-  }
-  if ('buttons' in event && (event.pointerType === 'touch' || event.buttons !== 0)) {
-    return
-  }
-  const rowEnd = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight)
-  chip.style.setProperty('--chip-row-room', `${Math.max(0, rowEnd - chip.getBoundingClientRect().left)}px`)
 }
 
 const ShelfBindingItem = memo(function ShelfBindingItem({
@@ -222,25 +191,25 @@ const ShelfFilterConditionItem = memo(function ShelfFilterConditionItem({
     <DraggableField
       source={source}
       label={name}
-      className={`${styles.chip} inline-flex max-w-full items-center rounded-full bg-muted px-0.5`}
+      className={`${shelfChipClass.container} bg-card ring-1 ring-black/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:ring-black/[0.15] dark:bg-secondary/90 dark:ring-white/[0.1] dark:shadow-none dark:hover:bg-secondary`}
     >
       <Button
         type='button'
         size='xs'
         variant='ghost'
-        className={`${styles.trigger} h-6 min-w-0 max-w-64 shrink gap-1 rounded-full px-1.5 font-normal`}
+        className={`${shelfChipClass.trigger} max-w-64`}
         title={name}
         aria-haspopup='dialog'
         onClick={handleEdit}
       >
         <FieldIcon field={field} role={role === 'havingFilter' ? 'measures' : undefined} />
-        <span className='truncate'>{name}</span>
+        <span className='min-w-0 truncate'>{name}</span>
       </Button>
       <Button
         type='button'
         variant='ghost'
         size='icon-sm'
-        className={`${styles.removeAction} size-5 rounded-full text-muted-foreground`}
+        className={shelfChipClass.removeButton}
         data-drag-action
         aria-label={t('sql_vq_remove', { name })}
         onClick={handleRemove}
@@ -292,7 +261,11 @@ const ShelfFilterGroupItem = memo(function ShelfFilterGroupItem({
   )
 
   return (
-    <DraggableField source={source} label={`${node.op.toUpperCase()} · ${summary}`} className='inline-flex max-w-full'>
+    <DraggableField
+      source={source}
+      label={`${node.op.toUpperCase()} · ${summary}`}
+      className='inline-flex min-w-0 max-w-full'
+    >
       <FilterGroupChip
         group={node}
         fields={fields}
@@ -389,7 +362,7 @@ export const FilterShelf = memo(function FilterShelf({
       key={`draft-${draftCondition.id}`}
       ref={onDraftAnchor}
       data-slot='filter-draft-chip'
-      className='inline-flex h-6 max-w-64 items-center gap-1 rounded-full bg-muted/85 px-2 text-xs font-normal text-foreground/90 ring-1 ring-ring/45'
+      className='inline-flex h-6 max-w-64 items-center gap-1 rounded-full bg-card px-2 text-xs font-normal text-foreground/90 ring-1 ring-ring/55 shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:bg-secondary dark:shadow-none'
     >
       <FieldIcon field={draftCondition.field} role={role === 'havingFilter' ? 'measures' : undefined} />
       <span className='truncate'>{draftCondition.field.name}</span>
@@ -420,7 +393,7 @@ export const FilterShelf = memo(function FilterShelf({
             aria-label={`${shelfLabel} · ${t('sql_vq_add_group')}`}
             aria-haspopup='dialog'
             onClick={handleAddGroupClick}
-            className='size-6 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground'
+            className='size-6 rounded-full text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-[0_1px_1px_rgba(15,23,42,0.04)]'
           >
             <Braces className='size-3 shrink-0' />
           </Button>
@@ -806,13 +779,7 @@ export const QueryShelves = memo(function QueryShelves({ fields, config, onChang
   )
 
   return (
-    <div
-      className='min-w-0'
-      onPointerOverCapture={updateChipRoom}
-      onPointerOutCapture={updateChipRoom}
-      onFocusCapture={updateChipRoom}
-      onBlurCapture={updateChipRoom}
-    >
+    <div className='min-w-0'>
       <BindingShelf
         role='dimensions'
         items={config.dimensions}
@@ -880,21 +847,18 @@ export const QueryShelves = memo(function QueryShelves({ fields, config, onChang
       {config.calculations.length > 0 && (
         <div className='flex flex-wrap items-center gap-1 py-1'>
           {config.calculations.map((node) => (
-            <div
-              key={node.id}
-              className={`${styles.chip} ${styles.calculation} inline-flex max-w-full items-center gap-1 rounded-full pl-2 pr-0.5 text-xs ${fieldTone.measures.chip}`}
-            >
-              <span aria-hidden='true' className={`font-serif italic ${fieldTone.measures.ink}`}>
+            <div key={node.id} className={`${shelfChipClass.container} gap-1 pl-2 text-xs ${fieldTone.measures.chip}`}>
+              <span aria-hidden='true' className={`shrink-0 font-serif italic ${fieldTone.measures.ink}`}>
                 ƒx
               </span>
-              <span className='truncate' title={node.alias}>
+              <span className='min-w-0 truncate' title={node.alias}>
                 {node.alias}
               </span>
               <Button
                 type='button'
                 variant='ghost'
                 size='icon-sm'
-                className={`${styles.removeAction} size-5 rounded-full text-muted-foreground`}
+                className={shelfChipClass.removeButton}
                 aria-label={t('sql_vq_remove', { name: node.alias })}
                 onClick={() => onChange((current) => withoutBinding(current, 'calculations', node.id))}
               >

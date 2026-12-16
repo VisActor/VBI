@@ -46,23 +46,32 @@ export const WorkbenchLayout = memo(function WorkbenchLayout({
     <div
       className={cn(
         styles.editor,
-        'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-background text-foreground',
+        'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-shell text-foreground',
       )}
     >
-      <div className='flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border/60 bg-muted/20 px-3 py-1.5'>
-        {toolbar}
-        {toolbarActions && <div className='ml-auto flex shrink-0 items-center gap-0.5'>{toolbarActions}</div>}
-      </div>
       <FieldDragContext>
-        <div className={cn(styles.workspace, 'min-h-0 flex-1')}>
+        <div className={cn(styles.workspace, 'min-h-0 flex-1 gap-2 p-2')}>
           {sidebar}
-          <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto'>
-            <div className='shrink-0 border-b px-3 py-1.5'>{shelves}</div>
-            {hint}
+          <div className={cn(styles.stage, 'vbi-ce-scroll flex min-h-0 min-w-0 flex-1 flex-col gap-2')}>
             <div
+              data-workbench-card='query'
+              className={cn(
+                styles.queryCard,
+                'flex shrink-0 flex-col overflow-hidden rounded-lg border border-black/[0.06] bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04),0_2px_6px_-2px_rgba(15,23,42,0.03)] dark:border-white/[0.08] dark:shadow-[0_1px_3px_rgba(0,0,0,0.32)]',
+              )}
+            >
+              <div className='flex shrink-0 flex-wrap items-center gap-x-1.5 gap-y-1 border-b border-border/60 px-2.5 py-1.5'>
+                {toolbar}
+                {toolbarActions && <div className='ml-auto flex shrink-0 items-center gap-0.5'>{toolbarActions}</div>}
+              </div>
+              <div className='vbi-ce-scroll min-h-0 overflow-y-auto px-3 py-2'>{shelves}</div>
+              {hint}
+            </div>
+            <div
+              data-workbench-card='preview'
               className={cn(
                 styles.preview,
-                'relative flex w-full min-w-0 flex-1 flex-col overflow-hidden px-3 pt-3 pb-2',
+                'relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-black/[0.06] bg-card text-card-foreground px-3 pt-3 pb-2 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_2px_6px_-2px_rgba(15,23,42,0.03)] dark:border-white/[0.08] dark:shadow-[0_1px_3px_rgba(0,0,0,0.32)]',
               )}
             >
               {children}
@@ -131,21 +140,16 @@ export const VisualQueryEditor = memo(function VisualQueryEditor({
               <FieldPicker
                 fields={visibleFields}
                 header={fieldHeader}
+                tooltip={fieldsLabel}
                 onChoose={choose}
                 trigger={
-                  <Button
-                    variant='ghost'
-                    size='icon-sm'
-                    className='size-7'
-                    aria-label={fieldsLabel}
-                    title={fieldsLabel}
-                  >
+                  <Button variant='ghost' size='icon-sm' className='size-7' aria-label={fieldsLabel}>
                     <Columns3 className='size-3.5' />
                   </Button>
                 }
               />
             </span>
-            <Separator orientation='vertical' className='mx-1 data-[orientation=vertical]:h-4' />
+            <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
             <IconAction label={t('sql_vq_undo')} disabled={!canUndo} onClick={undo}>
               <Undo2 className='size-3.5' />
             </IconAction>
@@ -153,13 +157,15 @@ export const VisualQueryEditor = memo(function VisualQueryEditor({
               <Redo2 className='size-3.5' />
             </IconAction>
           </div>
+          <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
           <DetailModeControl config={config} onChange={onChange} />
+          <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
           <ChartRowLimit value={config.limit} onChange={handleLimitChange} />
         </>
       }
       toolbarActions={toolbarActions}
       sidebar={
-        <aside className={cn(styles.fields, 'min-h-0 flex-col border-r border-border/70 bg-muted/15')}>
+        <aside className={cn(styles.fields, 'min-h-0 flex-col bg-transparent')}>
           {fieldHeader}
           <FieldList fields={visibleFields} onChoose={choose} activeFieldIds={activeFieldIds} draggable />
         </aside>

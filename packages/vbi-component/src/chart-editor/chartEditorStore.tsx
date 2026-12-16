@@ -5,21 +5,13 @@ import { createStore, type StoreApi } from 'zustand/vanilla'
 import { type ChartEditorLocale, DEFAULT_LOCALE } from '../i18n'
 import type { QueryConfig } from '../query/model'
 import type { QueryOutput, SearchFilterValues, VisualQueryResult } from '../query/protocol'
-import {
-  resolveShadcnChartTheme,
-  type ShadcnRadius,
-  type ShadcnThemePreset,
-  type ThemeMode,
-} from '../theme/shadcnThemes'
+import { resolveChartTheme, type ThemeMode } from '../theme/shadcnThemes'
 import type { ReadChartPng } from './chartImage'
 import type { ChartSession } from './chartSession'
 
 export interface ChartEditorAppearance {
   locale: ChartEditorLocale
   themeMode: ThemeMode
-  themePreset: ShadcnThemePreset
-  radius: ShadcnRadius
-  syncChart: boolean
   chartTheme?: string
 }
 
@@ -49,9 +41,6 @@ export interface ChartEditorState extends ChartEditorAppearance {
   setReadPng: (readPng: ReadChartPng | null) => void
   setLocale: (locale: ChartEditorLocale) => void
   setThemeMode: (themeMode: ThemeMode) => void
-  setThemePreset: (themePreset: ShadcnThemePreset) => void
-  setRadius: (radius: ShadcnRadius) => void
-  setSyncChart: (syncChart: boolean) => void
   syncAppearance: (patch: Partial<ChartEditorAppearance>) => void
 }
 
@@ -60,9 +49,6 @@ export type ChartEditorStoreApi = StoreApi<ChartEditorState>
 const DEFAULT_APPEARANCE: ChartEditorAppearance = {
   locale: DEFAULT_LOCALE,
   themeMode: 'light',
-  themePreset: 'mauve',
-  radius: 0.625,
-  syncChart: true,
   chartTheme: undefined,
 }
 
@@ -88,39 +74,21 @@ export function createChartEditorStore(
   const patchAppearance = (state: ChartEditorState, patch: Partial<ChartEditorAppearance>) => {
     const locale = patch.locale ?? state.locale
     const themeMode = patch.themeMode ?? state.themeMode
-    const themePreset = patch.themePreset ?? state.themePreset
-    const radius = patch.radius ?? state.radius
-    const syncChart = patch.syncChart ?? state.syncChart
     const chartTheme = 'chartTheme' in patch ? patch.chartTheme : state.chartTheme
-    if (
-      locale === state.locale &&
-      themeMode === state.themeMode &&
-      themePreset === state.themePreset &&
-      radius === state.radius &&
-      syncChart === state.syncChart &&
-      chartTheme === state.chartTheme
-    ) {
+    if (locale === state.locale && themeMode === state.themeMode && chartTheme === state.chartTheme) {
       return state
     }
     return {
       locale,
       themeMode,
-      themePreset,
-      radius,
-      syncChart,
       chartTheme,
-      resolvedChartTheme: resolveShadcnChartTheme(themeMode, themePreset, syncChart, chartTheme),
+      resolvedChartTheme: resolveChartTheme(themeMode, chartTheme),
     }
   }
 
   return createStore<ChartEditorState>((set) => ({
     ...appearance,
-    resolvedChartTheme: resolveShadcnChartTheme(
-      appearance.themeMode,
-      appearance.themePreset,
-      appearance.syncChart,
-      appearance.chartTheme,
-    ),
+    resolvedChartTheme: resolveChartTheme(appearance.themeMode, appearance.chartTheme),
     config: initialSnapshot.config,
     canUndo: initialSnapshot.canUndo,
     canRedo: initialSnapshot.canRedo,
@@ -180,9 +148,6 @@ export function createChartEditorStore(
 
     setLocale: (locale) => set((state) => patchAppearance(state, { locale })),
     setThemeMode: (themeMode) => set((state) => patchAppearance(state, { themeMode })),
-    setThemePreset: (themePreset) => set((state) => patchAppearance(state, { themePreset })),
-    setRadius: (radius) => set((state) => patchAppearance(state, { radius })),
-    setSyncChart: (syncChart) => set((state) => patchAppearance(state, { syncChart })),
     syncAppearance: (patch) => set((state) => patchAppearance(state, patch)),
   }))
 }

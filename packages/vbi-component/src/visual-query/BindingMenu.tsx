@@ -12,7 +12,7 @@ import { FieldIcon, fieldTone } from './FieldIcon'
 import { useFieldDrag } from './fieldDrag'
 import motion from './menuMotion.module.css'
 import type { Binding, BindingPatch, Role } from './model'
-import styles from './shelfChip.module.css'
+import { shelfChipClass } from './shelfChip'
 
 export const BindingMenu = memo(function BindingMenu({
   role,
@@ -64,7 +64,7 @@ export const BindingMenu = memo(function BindingMenu({
     >
       <PopoverAnchor asChild>
         <div
-          className={`${styles.chip} inline-flex touch-none cursor-grab data-[dragging]:opacity-50 max-w-full items-center rounded-full px-0.5 ${fieldTone[role].chip}`}
+          className={`${shelfChipClass.container} touch-none cursor-grab data-[dragging]:opacity-50 ${fieldTone[role].chip}`}
           data-field-role={role}
           {...drag}
         >
@@ -74,7 +74,7 @@ export const BindingMenu = memo(function BindingMenu({
                 type='button'
                 size='xs'
                 variant='ghost'
-                className={`${styles.trigger} h-6 min-w-0 max-w-60 shrink gap-1 rounded-full px-1.5 font-normal hover:bg-transparent dark:hover:bg-transparent`}
+                className={`${shelfChipClass.trigger} max-w-60`}
                 onPointerDownCapture={(event) => {
                   if (event.button === 0) {
                     event.stopPropagation()
@@ -86,7 +86,7 @@ export const BindingMenu = memo(function BindingMenu({
                 aria-description={filterSummary}
               >
                 <FieldIcon field={field} role={role} />
-                <span className='truncate'>{name}</span>
+                <span className='min-w-0 truncate'>{name}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -108,25 +108,23 @@ export const BindingMenu = memo(function BindingMenu({
                 }
               }}
             >
-              {menuOpen && (
-                <BindingOptions
-                  item={item}
-                  role={role}
-                  config={configRef.current}
-                  field={field}
-                  onSave={onSave}
-                  onFilters={
-                    onFilters &&
-                    (() => {
-                      pendingDetail.current = 'filter'
-                    })
-                  }
-                  filterSummary={filterSummary}
-                  onDetail={(kind) => {
-                    pendingDetail.current = kind
-                  }}
-                />
-              )}
+              <BindingOptions
+                item={item}
+                role={role}
+                config={configRef.current}
+                field={field}
+                onSave={onSave}
+                onFilters={
+                  onFilters &&
+                  (() => {
+                    pendingDetail.current = 'filter'
+                  })
+                }
+                filterSummary={filterSummary}
+                onDetail={(kind) => {
+                  pendingDetail.current = kind
+                }}
+              />
             </DropdownMenuContent>
           </DropdownMenu>
           <Button
@@ -134,7 +132,7 @@ export const BindingMenu = memo(function BindingMenu({
             data-drag-action
             size='icon-sm'
             variant='ghost'
-            className={`${styles.removeAction} mr-0.5 size-5 rounded-full text-muted-foreground`}
+            className={shelfChipClass.removeButton}
             title={t('sql_vq_remove', { name })}
             aria-label={t('sql_vq_remove', { name })}
             onClick={onRemove}

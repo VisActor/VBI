@@ -45,8 +45,8 @@ const SidebarFieldRow = memo(function SidebarFieldRow({
         className={cn(
           'group flex h-7 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-[12.5px] transition-colors cursor-grab active:cursor-grabbing outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
           active
-            ? 'bg-accent/70 font-medium text-accent-foreground hover:bg-accent'
-            : 'font-normal text-foreground/90 hover:bg-accent/70 hover:text-accent-foreground',
+            ? 'bg-card font-medium text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-border/60 hover:bg-card dark:shadow-[0_1px_2px_rgba(0,0,0,0.25)]'
+            : 'font-normal text-foreground/85 hover:bg-card/65 hover:text-foreground',
         )}
       >
         <FieldIcon field={field} role={role} />
@@ -189,8 +189,8 @@ function SidebarFieldList({
 
   return (
     <div className='flex min-h-0 min-w-0 flex-1 flex-col'>
-      <div className='shrink-0 border-b border-border/60 px-2.5 pb-2.5'>
-        <div className='flex h-7 items-center gap-1.5 rounded-md border border-border/80 bg-background px-2 transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20'>
+      <div className='shrink-0 px-1.5 pb-2'>
+        <div className='flex h-7 items-center gap-1.5 rounded-md border border-border/75 bg-card/90 px-2 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-[background-color,border-color,box-shadow] focus-within:border-ring focus-within:bg-card focus-within:ring-2 focus-within:ring-ring/20'>
           <Search className='size-3.5 shrink-0 text-muted-foreground/75' strokeWidth={1.6} aria-hidden />
           <input
             type='text'
@@ -216,7 +216,7 @@ function SidebarFieldList({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className={cn(styles.sidebarScroll, 'vbi-ce-scroll min-h-0 flex-1 overflow-y-auto px-2 py-2')}
+        className={cn(styles.sidebarScroll, 'vbi-ce-scroll min-h-0 flex-1 overflow-y-auto px-1.5 py-1')}
       >
         {!groups.length ? (
           <div className='px-2 py-6 text-center text-xs text-muted-foreground'>{t('sql_vq_no_fields')}</div>
@@ -233,7 +233,7 @@ function SidebarFieldList({
                 <section
                   key={role}
                   aria-label={t(`sql_vq_${role}`)}
-                  className={cn(groupIndex > 0 && 'border-t border-border/60 pt-2.5')}
+                  className={cn(groupIndex > 0 && 'border-t border-border/55 pt-2.5')}
                 >
                   <div className='mb-1 flex items-center justify-between px-1.5'>
                     <span className='text-[11px] font-medium text-muted-foreground'>{t(`sql_vq_${role}`)}</span>
@@ -273,7 +273,7 @@ function SidebarFieldList({
                           [role]: !current[role],
                         }))
                       }
-                      className='mt-1 h-6 w-full justify-center gap-1 rounded-md text-[11px] font-normal text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                      className='mt-1 h-6 w-full justify-center gap-1 rounded-md text-[11px] font-normal text-muted-foreground hover:bg-card/65 hover:text-foreground'
                     >
                       {isExpanded ? (
                         <>

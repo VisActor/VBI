@@ -11,7 +11,7 @@ outline: false
 
 - **完整图表覆盖**：支持 28 种 VBI / VSeed 图表类型，包含柱状图、条形图、折线图、面积图、饼图、环图、**瀑布图（`waterfall`）**、**仪表盘（`gauge`）**、**分段仪表盘（`gaugeSegment`）**、散点图、雷达图、漏斗图、热力图、层级图以及明细表/透视表。
 - **可视化查询工作台**：字段检索与类型筛选、维度/指标拖拽货架、明细筛选与分组筛选、明细模式切换、行数上限、撤销/重做、CSV 导入导出、PNG 导出与全屏预览。
-- **shadcn 主题系统**：支持浅色/深色模式、8 套配色预设、5 档圆角梯度、VSeed 调色板实时联动以及宿主 `themeToken` 映射。
+- **浅色 / 深色主题**：提供一套简洁克制的浅色与深色双主题，并支持宿主 `themeToken` 映射与外部 VSeed 主题覆盖。
 - **8 语言国际化**：内置 `zh-CN`、`en-US`、`ja-JP`、`ko-KR`、`de-DE`、`fr-FR`、`id-ID`、`vi-VN`。
 - **双模式集成**：既可零配置独立体验（内置超市示例数据集与本地 CSV 导入），也可传入外部 `VBIChartBuilder` 以 `edit` / `view` 模式嵌入业务或 Dashboard。
 
@@ -37,7 +37,7 @@ import { ChartEditor } from '@visactor/vbi-component'
 export function App() {
   return (
     <div style={{ height: 720 }}>
-      <ChartEditor locale='zh-CN' theme='light' themePreset='mauve' />
+      <ChartEditor locale='zh-CN' theme='light' />
     </div>
   )
 }
@@ -62,8 +62,6 @@ export function DashboardChart({ builder }: { builder: VBIChartBuilder }) {
 | `mode` | `'edit' \| 'view'` | `'edit'` | `'edit'` 展示完整分析工作台；`'view'` 仅展示图表画布 |
 | `locale` | `ChartEditorLocale` | `'zh-CN'` | 界面与图表语言（支持 8 种语言） |
 | `theme` | `'light' \| 'dark'` | `'light'` | 浅色 / 深色外观模式 |
-| `themePreset` | `ShadcnThemePreset` | `'mauve'` | shadcn 主题配色预设 |
-| `radius` | `ShadcnRadius` | `0.625` | shadcn 圆角尺度（`rem`） |
 | `chartTheme` | `string` | - | 外部已注册的 VSeed 主题名覆盖 |
 | `themeToken` | `HostThemeToken` | - | 宿主设计 Token 到 shadcn CSS 变量的映射 |
 | `border` | `boolean` | `true` | 是否显示外框边框与圆角 |

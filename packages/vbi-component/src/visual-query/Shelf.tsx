@@ -52,7 +52,7 @@ export const Shelf = memo(function Shelf({
       size='icon-sm'
       variant='ghost'
       type='button'
-      className='size-6 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground'
+      className='size-6 rounded-full text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-[0_1px_1px_rgba(15,23,42,0.04)]'
       aria-label={t('sql_vq_add_to', { shelf: label })}
       aria-haspopup='dialog'
       onClick={onPick ? (event) => onPick(event.currentTarget) : undefined}
@@ -73,19 +73,23 @@ export const Shelf = memo(function Shelf({
       <div className='flex min-w-0 flex-1 items-start gap-1'>
         <div
           className={cn(
-            'flex min-h-[30px] min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md px-1 py-0.5',
-            isOver ? 'bg-primary/10' : 'bg-muted/20',
+            'flex min-h-[30px] min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md px-1 py-0.5 transition-colors',
+            isOver
+              ? 'bg-primary/10 ring-1 ring-primary/25'
+              : 'bg-muted/55 hover:bg-muted/80 dark:bg-muted/35 dark:hover:bg-muted/45',
           )}
         >
           {children}
-          {onAdd ? (
-            <FieldPicker fields={fields} onChoose={onAdd} trigger={trigger} tooltip={addLabel} />
-          ) : (
-            <SimpleTooltip content={addLabel} side='top'>
-              {trigger}
-            </SimpleTooltip>
-          )}
-          {actions}
+          <span className='inline-flex shrink-0 items-center gap-1.5'>
+            {onAdd ? (
+              <FieldPicker fields={fields} onChoose={onAdd} trigger={trigger} tooltip={addLabel} />
+            ) : (
+              <SimpleTooltip content={addLabel} side='top'>
+                {trigger}
+              </SimpleTooltip>
+            )}
+            {actions}
+          </span>
         </div>
         {trailing && <div className='mt-0.5 flex shrink-0 items-center'>{trailing}</div>}
       </div>

@@ -4,7 +4,7 @@ import { memo, useId } from 'react'
 import type { ChartEditing } from '../chart-editor/chartEditing'
 import { Button } from '../components/ui/button'
 import { Label } from '../components/ui/label'
-import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover'
+import { SimpleTooltip } from '../components/ui/simple-tooltip'
 import { Switch } from '../components/ui/switch'
 import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
@@ -21,7 +21,7 @@ export const DetailModeControl = memo(function DetailModeControl({
   const helpLabel = t('sql_vq_detail_help_label')
 
   return (
-    <div className='mx-1 inline-flex h-7 shrink-0 items-center whitespace-nowrap'>
+    <div className='inline-flex h-7 shrink-0 items-center whitespace-nowrap'>
       <Label
         htmlFor={id}
         className={cn(
@@ -31,23 +31,30 @@ export const DetailModeControl = memo(function DetailModeControl({
       >
         {t('sql_vq_enable_detail')}
       </Label>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            type='button'
-            size='icon-sm'
-            variant='ghost'
-            className='size-6 text-muted-foreground'
-            aria-label={helpLabel}
-          >
-            <CircleHelp className='size-3.5' />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align='start' aria-label={helpLabel} className='grid w-64 gap-2 p-3 text-xs leading-relaxed'>
-          <p>{t('sql_vq_detail_help')}</p>
-          {blocked && <p className='font-medium'>{t('sql_vq_detail_blocked')}</p>}
-        </PopoverContent>
-      </Popover>
+      <SimpleTooltip
+        side='bottom'
+        contentClassName='max-w-60 px-2.5 py-1.5 text-left text-xs leading-relaxed'
+        content={
+          <div className='space-y-1'>
+            <div>{t('sql_vq_detail_help')}</div>
+            {blocked && (
+              <div className='border-t border-background/15 pt-1 font-medium text-amber-300 dark:text-amber-700'>
+                {t('sql_vq_detail_blocked')}
+              </div>
+            )}
+          </div>
+        }
+      >
+        <Button
+          type='button'
+          size='icon-sm'
+          variant='ghost'
+          className='size-6 text-muted-foreground hover:text-foreground'
+          aria-label={helpLabel}
+        >
+          <CircleHelp className='size-3.5' />
+        </Button>
+      </SimpleTooltip>
       <Switch
         id={id}
         className='ml-1'

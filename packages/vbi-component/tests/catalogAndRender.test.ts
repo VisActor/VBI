@@ -1,10 +1,8 @@
 import { describe, expect, test } from '@rstest/core'
-import { Builder } from '@visactor/vseed'
-
 import { chartFamilies, chartFamilyNames, getChartFamily } from '../src/render/catalog'
 import { prepareChart } from '../src/render/registrations'
 import { buildRenderSpec } from '../src/render/spec'
-import { resolveShadcnChartTheme } from '../src/theme/shadcnThemes'
+import { resolveChartTheme } from '../src/theme/shadcnThemes'
 
 describe('chart catalog and VSeed spec rendering', () => {
   test('includes waterfall, gauge, gaugeSegment, and excludes dynamic, boxPlot, and histogram charts', () => {
@@ -53,9 +51,8 @@ describe('chart catalog and VSeed spec rendering', () => {
     expect(waterfall.kind).toBe('chart')
     expect(waterfall.spec).toBeTruthy()
 
-    const gaugeTheme = resolveShadcnChartTheme('dark', 'violet', true)
-    expect(gaugeTheme).toBe('shadcn-violet-dark')
-    expect(Builder.getTheme(gaugeTheme)).toBeTruthy()
+    const gaugeTheme = resolveChartTheme('dark')
+    expect(gaugeTheme).toBe('dark')
 
     const gauge = await buildRenderSpec(
       {
