@@ -1,26 +1,19 @@
 [
   {
-    "type": "dir",
-    "name": "light-dashboard",
-    "label": "轻量Dashboard",
-    "collapsed": false
+    "type": "section-header",
+    "label": "标准示例"
   },
   {
-    "type": "dir",
-    "name": "map-dashboard",
-    "label": "地图 Dashboard",
-    "collapsed": false
-  },
-  {
-    "type": "dir",
-    "name": "map3d-dashboard",
-    "label": "三维地图 Dashboard",
-    "collapsed": false
-  },
-  {
-    "type": "dir",
+    "type": "file",
     "name": "chart-editor",
-    "label": "图表编辑器",
-    "collapsed": false
+    "label": "ChartEditor"
+  },
+  {
+    "type": "divider"
+  },
+  {
+    "type": "dir-section-header",
+    "name": "skills",
+    "label": "Skill 产物"
   }
 ]

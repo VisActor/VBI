@@ -1,25 +1,23 @@
 {
   "compilerOptions": {
-    "allowSyntheticDefaultImports": true,
-    "skipLibCheck": true,
-    "allowUnreachableCode": false,
-    "declaration": false,
-    "experimentalDecorators": true,
-    "lib": ["dom", "es2022"],
-    "moduleResolution": "bundler",
-    "module": "esnext",
-    "target": "es2022",
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "rootDir": "./",
-    "jsx": "react",
-    "jsxFactory": "h",
-    "jsxFragmentFactory": "h.Fragment",
-    "types": ["@stencil/vitest/globals", "node"],
+    "jsx": "react-jsx",
+    "outDir": "dist",
+    "rootDir": "./src",
     "paths": {
       "src/*": ["./src/*"]
     }
   },
-  "include": ["src"],
-  "exclude": ["node_modules"]
+  "references": [
+    {
+      "path": "../../packages/vseed"
+    },
+    {
+      "path": "../../packages/vquery"
+    },
+    {
+      "path": "../../packages/vbi"
+    }
+  ],
+  "include": ["src", "src/**/*.json"],
+  "extends": "../../tsconfig.base.json"
 }

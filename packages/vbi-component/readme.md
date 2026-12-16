@@ -1,105 +1,52 @@
 # @visactor/vbi-component
 
-A shared Web Component library for **VBI (VisActor Business Intelligence)**, built using [Stencil](https://stenciljs.com/).
+`@visactor/vbi-component` provides composable shadcn/ui-based visual query and chart editor components built on `@visactor/vbi`, `@visactor/vquery`, and `@visactor/vseed`.
 
-Since these are standard Web Components, they can be consumed in any major frontend framework (React, Vue, Angular, Svelte) or directly in vanilla HTML/JavaScript.
+## Architecture & Modular Exports
 
----
-
-## Installation
-
-Install the package via npm or pnpm:
-
-```bash
-pnpm add @visactor/vbi-component
-```
-
----
+- **`ChartEditor`** (`@visactor/vbi-component/chart-editor`): complete chart editor & viewer workbench (`edit` / `view` modes, `VBIChartBuilder` or local CSV dataset, VQuery execution + LRU caching, VChart/VTable rendering, shadcn theming, 8-language i18n, CSV/PNG export).
+- **`VisualQueryEditor`** (`@visactor/vbi-component/visual-query`): standalone visual-query workbench (field sidebar, dimension/measure/filter shelves, detail mode, row limit, drag-and-drop) with a composable `children` preview slot.
+- **`FilterTreeEditor` / `FilterTreeDialog` / `FilterGroupChip`** (`@visactor/vbi-component/filter-tree`): standalone nested `AND` / `OR` filter tree editors and pure tree operations.
+- **Additional category subpaths**: `@visactor/vbi-component/query`, `@visactor/vbi-component/render`, `@visactor/vbi-component/theme`, `@visactor/vbi-component/i18n`, `@visactor/vbi-component/styles.css`.
 
 ## Usage
 
-To register and use the Web Components in your project (e.g., React, Vue, or Vanilla JS), import the package directly at your project's entry point file (such as `main.ts`, `index.tsx`, or `app.tsx`):
+### `ChartEditor` (Complete Chart Workbench)
 
-### 1. In React / Vue / Angular / Svelte Applications
+```tsx
+import { ChartEditor } from '@visactor/vbi-component'
 
-```typescript
-import '@visactor/vbi-component'
+export function Demo() {
+  return (
+    <div style={{ height: 720 }}>
+      <ChartEditor locale='zh-CN' theme='light' />
+    </div>
+  )
+}
 ```
 
-### 2. Direct Usage in HTML (Script Tag)
+### With an External `VBIChartBuilder`
 
-If using in static HTML files or applications without a bundler, you can directly embed the script via `<script>` tags:
+```tsx
+import type { VBIChartBuilder } from '@visactor/vbi'
+import { ChartEditor } from '@visactor/vbi-component'
 
-```html
-<!-- For browsers supporting ES Modules -->
-<script type="module" src="node_modules/@visactor/vbi-component/dist/vbi-component/vbi-component.esm.js"></script>
-
-<!-- Fallback for older browsers -->
-<script nomodule src="node_modules/@visactor/vbi-component/dist/vbi-component/vbi-component.js"></script>
+export function EmbeddedChart({ builder }: { builder: VBIChartBuilder }) {
+  return <ChartEditor builder={builder} mode='view' border={false} />
+}
 ```
 
-Once registered, custom elements like `<vbi-config-provider>` and `<vbi-button>` will be ready to use in your DOM.
+### `VisualQueryEditor` (Standalone Composable Query Workbench)
 
----
-
-## Components
-
-Below is the list of available web components in this library and their detailed documentation:
-
-### UI Components
-
-| Component               | Documentation                                                  | Description                                                                      |
-| :---------------------- | :------------------------------------------------------------- | :------------------------------------------------------------------------------- |
-| `<vbi-config-provider>` | [readme.md](./src/components/ui/vbi-config-provider/readme.md) | Root configuration provider managing theme and coordinating the VBI store state. |
-| `<vbi-button>`          | [readme.md](./src/components/ui/vbi-button/readme.md)          | Basic button component.                                                          |
-| `<vbi-checkbox>`        | [readme.md](./src/components/ui/vbi-checkbox/readme.md)        | Checkbox component.                                                              |
-| `<vbi-dropdown>`        | [readme.md](./src/components/ui/vbi-dropdown/readme.md)        | Dropdown component.                                                              |
-| `<vbi-icon>`            | [readme.md](./src/components/ui/vbi-icon/readme.md)            | Icon component.                                                                  |
-| `<vbi-input>`           | [readme.md](./src/components/ui/vbi-input/readme.md)           | Input field component.                                                           |
-| `<vbi-join>`            | [readme.md](./src/components/ui/vbi-join/readme.md)            | Join layout component.                                                           |
-| `<vbi-loading>`         | [readme.md](./src/components/ui/vbi-loading/readme.md)         | Loading indicator component.                                                     |
-| `<vbi-menu>`            | [readme.md](./src/components/ui/vbi-menu/readme.md)            | Menu component.                                                                  |
-| `<vbi-tooltip>`         | [readme.md](./src/components/ui/vbi-tooltip/readme.md)         | Tooltip component.                                                               |
-
-### Chart Components
-
-| Component             | Documentation                                                         | Description                   |
-| :-------------------- | :-------------------------------------------------------------------- | :---------------------------- |
-| `<vbi-chart-editor>`  | [readme.md](./src/components/chart/vbi-chart-editor/readme.md)        | Chart editor component.       |
-| `<vbi-chart-fields>`  | [readme.md](./src/components/chart/fields/vbi-chart-fields/readme.md) | Chart fields component.       |
-| `<vbi-chart-toolbar>` | [readme.md](./src/components/chart/vbi-chart-toolbar/readme.md)       | Toolbar for chart operations. |
-| `<vbi-chart-type>`    | [readme.md](./src/components/chart/vbi-chart-type/readme.md)          | Chart type component.         |
-
----
+```tsx
+import { VisualQueryEditor } from '@visactor/vbi-component/visual-query'
+```
 
 ## Development
 
-Run the following commands from the `packages/vbi-component` folder:
-
-### Storybook
-
-Build and preview components inside Storybook:
-
 ```bash
-pnpm run build
-```
-
-```bash
-pnpm run storybook
-```
-
-### Testing
-
-Run tests:
-
-```bash
-pnpm run test
-```
-
-### Build
-
-Build the component library for production distribution:
-
-```bash
-pnpm run build
+pnpm --filter=@visactor/vbi-component run build
+pnpm --filter=@visactor/vbi-component run test:coverage
+pnpm --filter=@visactor/vbi-component run typecheck
+pnpm --filter=@visactor/vbi-component run lint
 ```

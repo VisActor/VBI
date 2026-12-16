@@ -1,0 +1,74 @@
+---
+title: VBI Component
+outline: false
+---
+
+# VBI Component
+
+`@visactor/vbi-component` provides a shadcn/ui, Radix, and Tailwind CSS v4 visual-query chart component built on `@visactor/vbi`, `@visactor/vquery`, and `@visactor/vseed`, exporting `ChartEditor`.
+
+## Highlights
+
+- **28-Chart Catalog**: covers column, bar, line, area, pie, donut, **waterfall (`waterfall`)**, **gauge (`gauge`)**, **segment gauge (`gaugeSegment`)**, scatter, radar, funnel, heatmap, hierarchy charts, and list/pivot tables.
+- **Visual Query Workbench**: searchable field panel with type filtering, drag-and-drop dimension & measure shelves, detail and having filters, detail mode toggle, row limit, undo/redo, CSV import/export, PNG export, and fullscreen mode.
+- **shadcn Theming**: light/dark modes, 8 color presets, 5 radius scales, live VSeed chart palette synchronization, and host `themeToken` mapping.
+- **8-Language i18n**: built-in `zh-CN`, `en-US`, `ja-JP`, `ko-KR`, `de-DE`, `fr-FR`, `id-ID`, and `vi-VN`.
+- **Standalone or Builder-Controlled**: runs standalone with the built-in sample/CSV dataset, or attaches to an external `VBIChartBuilder` in `edit` or `view` mode.
+
+## Live Demo
+
+import { ChartEditorPractice } from '@components/practices'
+
+<ChartEditorPractice />
+
+## Installation & Usage
+
+Install from the workspace:
+
+```bash
+pnpm --filter=<your-app> add @visactor/vbi-component@workspace:* @visactor/vbi@workspace:* react react-dom
+```
+
+### Standalone Mode
+
+```tsx
+import { ChartEditor } from '@visactor/vbi-component'
+
+export function App() {
+  return (
+    <div style={{ height: 720 }}>
+      <ChartEditor locale='en-US' theme='light' themePreset='mauve' />
+    </div>
+  )
+}
+```
+
+### With an External `VBIChartBuilder`
+
+```tsx
+import type { VBIChartBuilder } from '@visactor/vbi'
+import { ChartEditor } from '@visactor/vbi-component'
+
+export function DashboardChart({ builder }: { builder: VBIChartBuilder }) {
+  return <ChartEditor builder={builder} mode='view' border={false} locale='en-US' theme='light' />
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `builder` | `VBIChartBuilder` | - | External `VBIChartBuilder`. Loads the built-in sample dataset when omitted. |
+| `mode` | `'edit' \| 'view'` | `'edit'` | `'edit'` renders the full workbench; `'view'` renders only the chart canvas. |
+| `locale` | `ChartEditorLocale` | `'zh-CN'` | UI and chart locale (8 locales supported). |
+| `theme` | `'light' \| 'dark'` | `'light'` | Light or dark appearance mode. |
+| `themePreset` | `ShadcnThemePreset` | `'mauve'` | shadcn color preset. |
+| `radius` | `ShadcnRadius` | `0.625` | shadcn border-radius scale (`rem`). |
+| `chartTheme` | `string` | - | Optional registered VSeed theme override. |
+| `themeToken` | `HostThemeToken` | - | Optional host design tokens mapped onto shadcn CSS variables. |
+| `border` | `boolean` | `true` | Show outer container border and radius. |
+| `hideLocale` | `boolean` | `false` | Hide the toolbar locale switcher. |
+| `hideTheme` | `boolean` | `false` | Hide the toolbar light/dark toggle. |
+| `initialDataset` | `{ columns, rows, schema? }` | - | Preloaded dataset for standalone mode (skips default CSV fetch). |
+
+> Note: When an external `builder` is provided, query execution is delegated to its registered connector, and filter conditions use manual value entry (distinct value autocomplete is enabled in standalone local-dataset mode).

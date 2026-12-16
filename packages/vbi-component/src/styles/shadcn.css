@@ -1,0 +1,349 @@
+/* Scoped Tailwind v4 + shadcn/ui theme tokens for VBI Chart Editor.
+ * Preflight is intentionally omitted so embedding in Rspress or Ant Design never leaks resets. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source('../');
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where(.vbi-ce-dark, .vbi-ce-dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Default Magibook shadcn Mauve (light) */
+.vbi-ce {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0.008 326);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0.008 326);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0.008 326);
+  --primary: oklch(0.212 0.019 322.12);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.96 0.003 325.6);
+  --secondary-foreground: oklch(0.212 0.019 322.12);
+  --muted: oklch(0.96 0.003 325.6);
+  --muted-foreground: oklch(0.542 0.034 322.5);
+  --accent: oklch(0.96 0.003 325.6);
+  --accent-foreground: oklch(0.212 0.019 322.12);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0.005 325.62);
+  --input: oklch(0.922 0.005 325.62);
+  --ring: oklch(0.711 0.019 323.02);
+  --chart-1: oklch(0.865 0.012 325.68);
+  --chart-2: oklch(0.542 0.034 322.5);
+  --chart-3: oklch(0.435 0.029 321.78);
+  --chart-4: oklch(0.364 0.029 323.89);
+  --chart-5: oklch(0.263 0.024 320.12);
+  --radius: 0.625rem;
+  color-scheme: light;
+}
+
+/* Default Magibook shadcn Neutral (dark) */
+.vbi-ce.vbi-ce-dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  color-scheme: dark;
+}
+
+/* Shadcn Theme Preset: Neutral (light only; dark mode already uses neutral dark tokens above) */
+.vbi-ce:not(.vbi-ce-dark)[data-shadcn-theme='neutral'] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+}
+
+/* Shadcn Theme Preset: Blue */
+.vbi-ce[data-shadcn-theme='blue'] {
+  --primary: oklch(0.546 0.245 262.881);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.546 0.245 262.881);
+  --accent: oklch(0.955 0.02 255);
+  --accent-foreground: oklch(0.28 0.08 260);
+}
+.vbi-ce.vbi-ce-dark[data-shadcn-theme='blue'] {
+  --primary: oklch(0.623 0.214 259.815);
+  --primary-foreground: oklch(0.145 0.02 260);
+  --ring: oklch(0.623 0.214 259.815);
+  --accent: oklch(0.25 0.04 260);
+  --accent-foreground: oklch(0.96 0.01 260);
+}
+
+/* Shadcn Theme Preset: Emerald */
+.vbi-ce[data-shadcn-theme='emerald'] {
+  --primary: oklch(0.596 0.145 163.225);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.596 0.145 163.225);
+  --accent: oklch(0.955 0.025 163);
+  --accent-foreground: oklch(0.27 0.065 163);
+}
+.vbi-ce.vbi-ce-dark[data-shadcn-theme='emerald'] {
+  --primary: oklch(0.696 0.17 162.48);
+  --primary-foreground: oklch(0.145 0.02 163);
+  --ring: oklch(0.696 0.17 162.48);
+  --accent: oklch(0.24 0.045 163);
+  --accent-foreground: oklch(0.96 0.01 163);
+}
+
+/* Shadcn Theme Preset: Violet */
+.vbi-ce[data-shadcn-theme='violet'] {
+  --primary: oklch(0.541 0.281 293.009);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.541 0.281 293.009);
+  --accent: oklch(0.955 0.025 293);
+  --accent-foreground: oklch(0.28 0.09 293);
+}
+.vbi-ce.vbi-ce-dark[data-shadcn-theme='violet'] {
+  --primary: oklch(0.606 0.25 292.717);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.606 0.25 292.717);
+  --accent: oklch(0.25 0.055 293);
+  --accent-foreground: oklch(0.96 0.01 293);
+}
+
+/* Shadcn Theme Preset: Rose */
+.vbi-ce[data-shadcn-theme='rose'] {
+  --primary: oklch(0.586 0.253 17.585);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.586 0.253 17.585);
+  --accent: oklch(0.96 0.02 17);
+  --accent-foreground: oklch(0.29 0.09 17);
+}
+.vbi-ce.vbi-ce-dark[data-shadcn-theme='rose'] {
+  --primary: oklch(0.645 0.246 16.439);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.645 0.246 16.439);
+  --accent: oklch(0.25 0.05 17);
+  --accent-foreground: oklch(0.96 0.01 17);
+}
+
+/* Shadcn Theme Preset: Orange */
+.vbi-ce[data-shadcn-theme='orange'] {
+  --primary: oklch(0.646 0.222 41.116);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.646 0.222 41.116);
+  --accent: oklch(0.96 0.022 41);
+  --accent-foreground: oklch(0.3 0.08 41);
+}
+.vbi-ce.vbi-ce-dark[data-shadcn-theme='orange'] {
+  --primary: oklch(0.705 0.213 47.604);
+  --primary-foreground: oklch(0.145 0.02 41);
+  --ring: oklch(0.705 0.213 47.604);
+  --accent: oklch(0.25 0.045 41);
+  --accent-foreground: oklch(0.96 0.01 41);
+}
+
+/* Shadcn Theme Preset: Amber */
+.vbi-ce[data-shadcn-theme='amber'] {
+  --primary: oklch(0.666 0.179 58.318);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.666 0.179 58.318);
+  --accent: oklch(0.965 0.025 75);
+  --accent-foreground: oklch(0.3 0.075 58);
+}
+.vbi-ce.vbi-ce-dark[data-shadcn-theme='amber'] {
+  --primary: oklch(0.769 0.188 70.08);
+  --primary-foreground: oklch(0.145 0.02 58);
+  --ring: oklch(0.769 0.188 70.08);
+  --accent: oklch(0.25 0.045 58);
+  --accent-foreground: oklch(0.96 0.01 58);
+}
+
+/* Scoped base normalization inside .vbi-ce without leaking to host page */
+@layer base {
+  .vbi-ce,
+  .vbi-ce *,
+  .vbi-ce ::before,
+  .vbi-ce ::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+
+  .vbi-ce {
+    font-family:
+      var(--vbi-ce-font-family, ui-sans-serif),
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .vbi-ce button,
+  .vbi-ce input,
+  .vbi-ce select,
+  .vbi-ce textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    margin: 0;
+  }
+
+  .vbi-ce button {
+    background-color: transparent;
+  }
+
+  .vbi-ce h1,
+  .vbi-ce h2,
+  .vbi-ce h3,
+  .vbi-ce p {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .vbi-ce h1::before,
+  .vbi-ce h2::before,
+  .vbi-ce h3::before,
+  .vbi-ce h1::after,
+  .vbi-ce h2::after,
+  .vbi-ce h3::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  .vbi-ce svg {
+    display: inline-block;
+    vertical-align: middle;
+  }
+}
+
+@layer components {
+  .vbi-ce [data-radix-popper-content-wrapper]:has(> [data-slot='tooltip-content']) {
+    pointer-events: none;
+  }
+
+  .vbi-ce [data-slot='tooltip-content'][data-state='delayed-open'],
+  .vbi-ce [data-slot='tooltip-content'][data-state='instant-open'] {
+    animation: vbi-tooltip-in 120ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .vbi-ce [data-slot='tooltip-content'][data-state='closed'] {
+    animation: vbi-tooltip-out 100ms ease-in both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vbi-ce [data-slot='tooltip-content'][data-state] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes vbi-tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes vbi-tooltip-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Subtle always-discoverable thin scrollbar for all scrollable panels, lists, popovers and dialogs */
+.vbi-ce-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 32%, transparent) transparent;
+  overscroll-behavior: contain;
+}
+
+.vbi-ce-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.vbi-ce-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vbi-ce-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--muted-foreground) 28%, transparent);
+}
+
+.vbi-ce-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+}

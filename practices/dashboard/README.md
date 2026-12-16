@@ -1,6 +1,6 @@
 # Dashboard practice
 
-`DashboardRenderer` renders a `VBIDashboardBuilder` as a responsive dashboard with preview and chart editing modes. Chart widgets resolve their chart builder with `dashboardBuilder.getChartBuilder()` and pass it to `APP` from `standard` in `mode="view"`. Chart querying, loading states, and rendering use Standard's existing behavior. Insights render their text content.
+`DashboardRenderer` renders a `VBIDashboardBuilder` as a responsive dashboard with preview and chart editing modes. Chart widgets resolve their chart builder with `dashboardBuilder.getChartBuilder()` and pass it to `ChartEditor` from `@visactor/vbi-component` in `mode="view"`. Chart querying, loading states, and rendering use ChartEditor's behavior. Insights render their text content.
 
 ```tsx
 import { createVBI } from '@visactor/vbi'
@@ -187,16 +187,16 @@ All registration goes through `dashboardBuilder.theme.registerTheme(name, defini
 
 `dashboardBuilder.theme.resolveTheme(name?)` resolves the selected or requested theme and ensures its VSeed runtime theme is registered. It returns `{ name, chartTheme, baseTheme, definition }` without changing the saved selection. This works without React or a Dashboard component. Use `getThemeOptions()` for the complete list of built-in and document themes, labels, modes and palettes. The Dashboard subscribes through `observe()` and only adapts the returned tokens to Ant Design styles.
 
-Create the dashboard and its resources with the same `createVBI()` instance. Register a chart connector before rendering chart widgets. Missing resources are shown within the affected card. Changes through Builder APIs or Yjs updates are reflected automatically. Dashboard does not add query retry or cancellation behavior to Standard.
+Create the dashboard and its resources with the same `createVBI()` instance. Register a chart connector before rendering chart widgets. Missing resources are shown within the affected card. Changes through Builder APIs or Yjs updates are reflected automatically. Dashboard does not add query retry or cancellation behavior to ChartEditor.
 
-Internally, a chart widget renders Standard through its public API:
+Internally, a chart widget renders ChartEditor through its public API:
 
 ```tsx
-import { APP as Standard } from 'standard'
+import { ChartEditor } from '@visactor/vbi-component'
 
 const chartBuilder = builder.getChartBuilder(chartId)
 return chartBuilder ? (
-  <Standard
+  <ChartEditor
     builder={chartBuilder}
     mode='view'
     border={false}

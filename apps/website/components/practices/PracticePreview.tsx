@@ -22,8 +22,8 @@ export const PracticePreview = ({ App }: PracticePreviewProps) => {
   const theme = dark ? 'dark' : 'light'
 
   return (
-    <div style={{ width: '100%', height: '700px' }}>
-      <App hideLocale hideTheme locale={locale} theme={theme} />
+    <div className='starter-page' style={{ width: '100%', height: 'clamp(640px, calc(100vh - 180px), 900px)' }}>
+      <App locale={locale} theme={theme} />
     </div>
   )
 }

@@ -17,8 +17,8 @@ import { observerCount, resize } from './resize'
 import { brandTokens } from './theme-fixture'
 
 const standardProps = rs.hoisted(() => rs.fn())
-rs.mock('standard', () => ({
-  APP: (props: {
+rs.mock('@visactor/vbi-component', () => ({
+  ChartEditor: (props: {
     builder: VBIChartBuilder
     mode: string
     locale: string

@@ -1,7 +1,7 @@
 import type { VBIChartBuilder } from '@visactor/vbi'
 import type { Locale } from '@visactor/vseed'
 import { ConfigProvider, Modal } from 'antd'
-import { APP as Standard } from 'standard'
+import { ChartEditor as ChartEditorApp } from '@visactor/vbi-component'
 import { useTranslation } from './i18n'
 import type { ResolvedDashboardTheme } from './theme'
 
@@ -42,7 +42,7 @@ export function ChartEditor({ builder, title, locale, theme, container, onClose 
         }
       >
         <div style={{ height: '100%', minWidth: 720 }}>
-          <Standard
+          <ChartEditorApp
             builder={builder}
             mode='edit'
             border={false}

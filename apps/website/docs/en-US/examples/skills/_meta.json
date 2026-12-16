@@ -1,0 +1,26 @@
+[
+  {
+    "type": "dir",
+    "name": "light-dashboard",
+    "label": "Light Dashboard",
+    "collapsed": true
+  },
+  {
+    "type": "dir",
+    "name": "map-dashboard",
+    "label": "Map Dashboard",
+    "collapsed": true
+  },
+  {
+    "type": "dir",
+    "name": "map3d-dashboard",
+    "label": "3D Map Dashboard",
+    "collapsed": true
+  },
+  {
+    "type": "dir",
+    "name": "chart-editor",
+    "label": "Chart Editor",
+    "collapsed": true
+  }
+]
