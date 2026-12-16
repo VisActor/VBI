@@ -1,0 +1,66 @@
+.editor {
+  container: sql-visual-query / size;
+}
+
+.editor [data-binding] button:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 1px;
+}
+
+.workspace {
+  display: flex;
+  overflow: hidden;
+}
+
+.fields {
+  display: flex;
+  width: clamp(13rem, 22cqw, 16rem);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sidebarScroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--border) 90%, transparent) transparent;
+}
+
+.sidebarScroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebarScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebarScroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--border) 90%, transparent);
+}
+
+.sidebarScroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+.narrow {
+  display: none;
+}
+
+@container sql-visual-query (max-width: 720px) {
+  .fields {
+    display: none;
+  }
+
+  .narrow {
+    display: inline-flex;
+  }
+}
+
+.preview {
+  min-height: 14rem;
+}
+
+@container sql-visual-query (max-height: 440px) {
+  .preview {
+    min-height: 7rem;
+  }
+}

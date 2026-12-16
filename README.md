@@ -14,7 +14,7 @@ VBI describes charts, dashboards, and insights as serializable DSLs. Its Builder
 - [Dashboard gallery](https://visactor.github.io/VBI/en-US/examples/light-dashboard/): browse interactive dashboards across different scenarios.
 - [Chart Builder examples](https://visactor.github.io/VBI/en-US/vbi/examples/chart/): see how to configure chart types, dimensions, measures, and filters.
 - [Dashboard Builder examples](https://visactor.github.io/VBI/en-US/vbi/examples/dashboard): combine charts and insights into a dashboard.
-- [Standard practice](https://visactor.github.io/VBI/en-US/vbi/practices/standard): explore an interactive analysis interface built on VBI.
+- [Chart Editor](https://visactor.github.io/VBI/en-US/vbi/practices/chart-editor): explore an interactive shadcn-based visual query workbench built on VBI.
 
 ## Packages
 

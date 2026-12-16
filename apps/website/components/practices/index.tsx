@@ -1,4 +1,4 @@
-import { APP as StandardApp } from 'standard'
+import { ChartEditor } from '@visactor/vbi-component'
 import { PracticePreview } from './PracticePreview'
 
-export const StandardPractice = () => <PracticePreview App={StandardApp} />
+export const ChartEditorPractice = () => <PracticePreview App={ChartEditor} />

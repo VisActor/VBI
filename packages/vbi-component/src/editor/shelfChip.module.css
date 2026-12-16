@@ -1,0 +1,62 @@
+@media (hover: none), (pointer: coarse) {
+  .chip > .trigger {
+    padding-inline-end: 0.125rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip {
+    --chip-inset: 0.5rem;
+    padding-inline: 0;
+  }
+
+  .chip:is(:hover, :has(:focus-visible)) {
+    max-width: min(100%, var(--chip-row-room, 100%));
+  }
+
+  .chip > .trigger,
+  .chip.calculation {
+    padding-inline: var(--chip-inset);
+  }
+
+  .chip > .trigger {
+    transition: padding-inline-end 120ms ease-out;
+  }
+
+  .chip:not([data-dragging]):is(:hover, :has(:focus-visible)) > .trigger {
+    padding-inline-end: 0.125rem;
+  }
+
+  .chip.calculation {
+    column-gap: 0;
+  }
+
+  .chip.calculation > span + span {
+    margin-inline-start: 0.25rem;
+  }
+
+  .chip > .removeAction {
+    width: 0;
+    overflow: hidden;
+    margin-inline: 0;
+    padding-inline: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      width 120ms ease-out,
+      opacity 120ms ease-out;
+  }
+
+  .chip:not([data-dragging]):is(:hover, :has(:focus-visible)) > .removeAction {
+    width: min(1.25rem, var(--chip-row-room, 0px));
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip > .trigger,
+  .chip > .removeAction {
+    transition: none;
+  }
+}

@@ -2,7 +2,7 @@ import type { VBIChartBuilder, VBIDashboardBuilder, VBIDashboardDSL, VBIInsightB
 import type { Locale } from '@visactor/vseed'
 import { EditOutlined } from '@ant-design/icons'
 import { Button, theme as antdTheme } from 'antd'
-import { APP as Standard } from 'standard'
+import { ChartEditor } from '@visactor/vbi-component'
 import { useBuilderSnapshot } from './useBuilderSnapshot'
 import { useContainerWidth } from './useContainerWidth'
 import { resolveLayout } from './layout'
@@ -73,7 +73,7 @@ export function DashboardGrid({ builder, dsl, locale, theme, onEdit }: Dashboard
                 {insight ? (
                   <Insight builder={insight} locale={locale} />
                 ) : chart ? (
-                  <Standard
+                  <ChartEditor
                     key={chart.getUUID()}
                     builder={chart}
                     mode='view'

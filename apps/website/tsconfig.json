@@ -22,7 +22,7 @@
       "path": "../../packages/vbi"
     },
     {
-      "path": "../../practices/standard"
+      "path": "../../packages/vbi-component"
     },
     {
       "path": "../../practices/vbi-react-starter"
