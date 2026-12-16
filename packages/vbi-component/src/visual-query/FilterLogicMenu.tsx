@@ -2,6 +2,7 @@ import { memo } from 'react'
 
 import { Button } from '../components/ui/button'
 import { SimpleTooltip } from '../components/ui/simple-tooltip'
+import { logicTone } from '../filter-tree/logicTone'
 import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
 import type { VBIWhereGroup } from '../query/model'
@@ -31,9 +32,7 @@ export const FilterLogicMenu = memo(function FilterLogicMenu({
         onClick={() => onChange(isOr ? 'and' : 'or')}
         className={cn(
           'h-6 min-w-[38px] rounded-[5px] px-1.5 font-mono text-[11px] font-semibold tracking-wider transition-colors',
-          isOr
-            ? 'bg-amber-500/12 text-amber-700 hover:bg-amber-500/20 hover:text-amber-800 dark:bg-amber-400/15 dark:text-amber-300 dark:hover:bg-amber-400/25'
-            : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground',
+          logicTone[value].shelfToggle,
         )}
       >
         {value.toUpperCase()}

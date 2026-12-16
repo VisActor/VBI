@@ -11,6 +11,7 @@ import {
   createChartEditorStore,
   createChartSession,
   initialConfig,
+  QueryActions,
   useChartEditorStore,
   VisualQueryEditor,
 } from '../src'
@@ -41,9 +42,10 @@ describe('ChartEditor UI component', () => {
     const view = render(<ChartEditor initialDataset={sampleDataset} locale='zh-CN' theme='light' />)
 
     expect(screen.getByTestId('vbi-chart-editor')).toBeInTheDocument()
+    expect(view.container.querySelector('[data-workbench-card="query"]')).toBeInTheDocument()
+    expect(view.container.querySelector('[data-workbench-card="preview"]')).toBeInTheDocument()
     const root = view.container.querySelector('.vbi-ce')!
     expect(root).toHaveAttribute('data-theme', 'light')
-    expect(root).toHaveAttribute('data-shadcn-theme', 'mauve')
 
     // Wait for initial VQuery execution and canvas render
     await waitFor(() => {
@@ -93,39 +95,81 @@ describe('ChartEditor UI component', () => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'waterfall')
     })
 
-    // Open shadcn theme customizer and switch to dark mode + violet preset + radius 0.5
-    fireEvent.click(screen.getByTestId('shadcn-theme-trigger'))
-    fireEvent.click(await screen.findByRole('button', { name: '深色' }))
+    // Toggle between light and dark theme via converged toolbar more-actions menu
+    const openMoreMenu = () => {
+      const trigger = screen.getByTestId('toolbar-more-menu')
+      fireEvent.keyDown(trigger, { key: 'Enter' })
+    }
+    openMoreMenu()
+    fireEvent.click(await screen.findByTestId('theme-toggle'))
     expect(root).toHaveAttribute('data-theme', 'dark')
     expect(root).toHaveClass('vbi-ce-dark')
-
-    fireEvent.click(screen.getByRole('button', { name: '紫罗兰' }))
-    expect(root).toHaveAttribute('data-shadcn-theme', 'violet')
     await waitFor(() => {
-      expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-theme', 'shadcn-violet-dark')
+      expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-theme', 'dark')
     })
 
-    // Close theme popover before opening locale switcher
-    fireEvent.click(screen.getByTestId('shadcn-theme-trigger'))
+    openMoreMenu()
+    fireEvent.click(await screen.findByTestId('theme-toggle'))
+    expect(root).toHaveAttribute('data-theme', 'light')
+    expect(root).not.toHaveClass('vbi-ce-dark')
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-theme', 'light')
+    })
 
-    // Switch locale to Japanese via LocaleSwitcher
-    const localeTrigger = screen.getByTestId('locale-switcher')
-    fireEvent.pointerDown(localeTrigger, { button: 0, ctrlKey: false })
-    fireEvent.keyDown(localeTrigger, { key: 'Enter' })
+    // Switch to table and toggle detail mode on/off
+    fireEvent.click(screen.getByRole('button', { name: '图表类型 · 瀑布图' }))
+    fireEvent.click(await screen.findByRole('option', { name: '表格' }))
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'table')
+    })
+    const detailSwitch = screen.getByRole('switch')
+    fireEvent.click(detailSwitch)
+    expect(detailSwitch).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(detailSwitch)
+    expect(detailSwitch).toHaveAttribute('aria-checked', 'false')
+
+    // Switch locale to Japanese via converged toolbar menu -> Language submenu
+    openMoreMenu()
+    const localeTrigger = await screen.findByTestId('locale-switcher')
+    fireEvent.keyDown(localeTrigger, { key: 'ArrowRight' })
     const jaOption = await screen.findByRole('menuitemradio', { name: '日本語' })
     fireEvent.click(jaOption)
     await waitFor(() => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-locale', 'ja-JP')
     })
 
-    // Sidebar field search & clear
+    // Sidebar field type filter & search/clear
     const sidebar = within(view.container.querySelector('aside')!)
+    const typeFilterTrigger = sidebar.getByRole('button', { name: /全部类型|すべて/ })
+    fireEvent.pointerDown(typeFilterTrigger, { button: 0, ctrlKey: false })
+    fireEvent.keyDown(typeFilterTrigger, { key: 'Enter' })
+    const numOption = await screen.findByRole('menuitemradio', { name: '数値' })
+    fireEvent.click(numOption)
+    expect(sidebar.getByRole('button', { name: 'sales' })).toBeInTheDocument()
+    expect(sidebar.queryByRole('button', { name: 'province' })).not.toBeInTheDocument()
+
+    fireEvent.pointerDown(sidebar.getByRole('button', { name: /数値/ }), { button: 0, ctrlKey: false })
+    fireEvent.keyDown(sidebar.getByRole('button', { name: /数値/ }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: /すべて/ }))
+    expect(sidebar.getByRole('button', { name: 'province' })).toBeInTheDocument()
+
     const searchInput = sidebar.getByPlaceholderText('フィールドを検索')
     fireEvent.change(searchInput, { target: { value: 'profit' } })
     expect(sidebar.getByRole('button', { name: 'profit' })).toBeInTheDocument()
     expect(sidebar.queryByRole('button', { name: 'province' })).not.toBeInTheDocument()
     fireEvent.click(sidebar.getByRole('button', { name: 'クリア' }))
     expect(sidebar.getByRole('button', { name: 'province' })).toBeInTheDocument()
+
+    // Row limit commit via Enter, blur, and empty reset
+    const limitInput = screen.getByRole('spinbutton') as HTMLInputElement
+    fireEvent.change(limitInput, { target: { value: '250' } })
+    fireEvent.keyDown(limitInput, { key: 'Enter' })
+    fireEvent.blur(limitInput)
+    const updatedLimitInput = screen.getByRole('spinbutton') as HTMLInputElement
+    expect(updatedLimitInput.value).toBe('250')
+    fireEvent.change(updatedLimitInput, { target: { value: '' } })
+    fireEvent.blur(updatedLimitInput)
+    expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('100000')
   })
 
   test('collapses long dimension groups in the sidebar and toggles expand/collapse', async () => {
@@ -193,8 +237,6 @@ describe('ChartEditor UI component', () => {
         border={false}
         locale='en-US'
         theme='dark'
-        themePreset='neutral'
-        radius={0.5}
         chartTheme='dark'
         hideLocale
         hideTheme
@@ -203,8 +245,6 @@ describe('ChartEditor UI component', () => {
     expect(screen.getByTestId('vbi-chart-editor-view')).toBeInTheDocument()
     const root = view.container.querySelector('.vbi-ce') as HTMLElement
     expect(root).toHaveAttribute('data-theme', 'dark')
-    expect(root).toHaveAttribute('data-shadcn-theme', 'neutral')
-    expect(root.style.getPropertyValue('--radius')).toBe('0.5rem')
 
     await waitFor(() => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'bar')
@@ -213,26 +253,19 @@ describe('ChartEditor UI component', () => {
     const initialCalls = querySpy.mock.calls.length
     expect(initialCalls).toBe(1)
 
-    // Controlled updates to theme/locale/themePreset/radius must sync UI without re-querying external builder
+    // Controlled updates to theme/locale must sync UI without re-querying external builder
     view.rerender(
-      <ChartEditor
-        builder={builder}
-        mode='edit'
-        border={false}
-        locale='zh-CN'
-        theme='light'
-        themePreset='emerald'
-        radius={0.3}
-        hideLocale
-        hideTheme
-      />,
+      <ChartEditor builder={builder} mode='edit' border={false} locale='zh-CN' theme='light' hideLocale hideTheme />,
     )
     expect(screen.getByTestId('vbi-chart-editor')).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByTestId('toolbar-more-menu'), { key: 'Enter' })
+    await waitFor(() => {
+      expect(screen.getByRole('menu')).toBeInTheDocument()
+    })
     expect(screen.queryByTestId('locale-switcher')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('shadcn-theme-trigger')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('theme-toggle')).not.toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
     expect(root).toHaveAttribute('data-theme', 'light')
-    expect(root).toHaveAttribute('data-shadcn-theme', 'emerald')
-    expect(root.style.getPropertyValue('--radius')).toBe('0.3rem')
     await waitFor(() => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-locale', 'zh-CN')
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-theme', 'light')
@@ -355,12 +388,9 @@ describe('ChartEditor UI component', () => {
     expect(whereRenders).toBe(2)
     expect(chartTypeRenders).toBe(1)
 
-    // Render-budget guardrail: toggling theme preset, dark mode, or radius triggers 0 rerenders on config/query slices
+    // Render-budget guardrail: toggling dark mode triggers 0 rerenders on config/query slices
     act(() => {
-      storeA.getState().setThemePreset('violet')
       storeA.getState().setThemeMode('dark')
-      storeA.getState().setRadius(0.5)
-      storeA.getState().setSyncChart(false)
     })
     expect(storeA.getState().resolvedChartTheme).toBe('dark')
     expect(dimRenders).toBe(1)
@@ -468,5 +498,39 @@ describe('ChartEditor UI component', () => {
     expect(content?.className).toContain('pointer-events-none')
     expect(content?.className).not.toContain('animate-in')
     expect(content?.className).not.toContain('animate-out')
+  })
+
+  test('renders standalone composable QueryActions with disabled and ready export states', () => {
+    const fields = [
+      { id: 'province', name: 'province', type: 'string' as const },
+      { id: 'sales', name: 'sales', type: 'number' as const },
+    ]
+    const config = initialConfig(fields)
+    const view = render(
+      <TooltipProvider>
+        <QueryActions config={config} output={undefined} readPng={null} />
+      </TooltipProvider>,
+    )
+    expect(screen.getByRole('button', { name: '下载图表数据（CSV）' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '导出图片' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '复制图片' })).toBeDisabled()
+
+    view.rerender(
+      <TooltipProvider>
+        <QueryActions
+          config={config}
+          output={{
+            seed: {
+              chartType: 'column',
+              dataset: [{ province: 'Beijing', sales: 1200 }],
+            },
+          }}
+          readPng={() => 'data:image/png;base64,AA=='}
+        />
+      </TooltipProvider>,
+    )
+    expect(screen.getByRole('button', { name: '下载图表数据（CSV）' })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: '导出图片' })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: '复制图片' })).not.toBeDisabled()
   })
 })

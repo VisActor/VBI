@@ -458,7 +458,7 @@ describe('ChartEditor nested filter groups integration', () => {
     })
 
     // Add group button sits beside Add filter, and Edit button sits on the right (both compact icon-only)
-    const addGroupBtn = screen.getByRole('button', { name: '明细筛选 · 条件组' })
+    const addGroupBtn = screen.getByRole('button', { name: '明细筛选 · 添加条件组' })
     const editTreeBtn = screen.getByRole('button', { name: '编辑明细筛选' })
     expect(addGroupBtn).toHaveTextContent('')
     expect(editTreeBtn).toHaveTextContent('')

@@ -12,6 +12,7 @@ import { useVBI } from '@visactor/vbi-react'
 import type { VSeed } from '@visactor/vseed'
 import type { DatasetColumn } from '@visactor/vquery'
 
+import '@visactor/vbi-react/components.css'
 import './styles/tokens.css'
 import './App.css'
 import { VSeedRender } from './components/Render'

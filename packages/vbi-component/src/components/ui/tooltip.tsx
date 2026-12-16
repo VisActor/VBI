@@ -59,7 +59,7 @@ function TooltipContent({
         translate='no'
         sideOffset={sideOffset}
         className={cn(
-          'pointer-events-none select-none bg-foreground text-background z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs text-balance',
+          'pointer-events-none select-none bg-foreground text-background z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-2.5 py-1.5 text-xs leading-snug',
           className,
         )}
         {...props}

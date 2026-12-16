@@ -4,6 +4,7 @@ import { useVBI } from '@visactor/vbi-react'
 import { FieldPanel, FilterPanel } from '@visactor/vbi-react/components'
 import type { DatasetColumn } from '@visactor/vquery'
 
+import '@visactor/vbi-react/components.css'
 import './App.css'
 import { StarterFooter, type StarterFooterProps } from './components/StarterFooter'
 import { StarterMainPanel } from './components/StarterMainPanel'

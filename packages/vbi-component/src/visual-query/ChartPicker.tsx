@@ -58,11 +58,9 @@ export const ChartPicker = memo(function ChartPicker({
         collisionPadding={8}
         className={`${motion.surface} w-[min(29rem,calc(100vw-1rem))] overflow-hidden p-0`}
       >
-        {open && (
-          <Suspense fallback={<div className='p-4 text-xs text-muted-foreground'>{t('loading')}</div>}>
-            <ChartDirectory value={value} onChoose={handleChoose} />
-          </Suspense>
-        )}
+        <Suspense fallback={<div className='p-4 text-xs text-muted-foreground'>{t('loading')}</div>}>
+          <ChartDirectory value={value} onChoose={handleChoose} />
+        </Suspense>
       </PopoverContent>
     </Popover>
   )

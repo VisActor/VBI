@@ -22,7 +22,7 @@ export const ChartRowLimit = memo(function ChartRowLimit({
   return (
     <Label className='font-normal leading-normal inline-flex items-center gap-1.5 text-xs text-muted-foreground'>
       {t('sql_vq_limit')}
-      <SimpleTooltip content={help} side='bottom' contentClassName='max-w-64'>
+      <SimpleTooltip content={help} side='bottom' contentClassName='max-w-60 text-left leading-relaxed'>
         <Input
           key={limit}
           aria-label={t('sql_vq_limit')}
@@ -33,7 +33,7 @@ export const ChartRowLimit = memo(function ChartRowLimit({
           min={1}
           max={max}
           step={1}
-          className='h-7 w-[5.5rem] bg-background px-2 text-xs tabular-nums md:text-xs'
+          className='h-7 w-[4.25rem] bg-muted/55 px-2 text-xs tabular-nums focus-visible:bg-card dark:bg-muted/35 md:text-xs'
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
               e.preventDefault()

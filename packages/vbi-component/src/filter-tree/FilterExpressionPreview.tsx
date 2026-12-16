@@ -5,6 +5,7 @@ import type { FilterNode } from '../visual-query/filter-model'
 import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
 import type { SourceField } from '../query/model'
+import { logicTone } from './logicTone'
 import { type FilterTreeClause, type FilterTreeGroup, isFilterTreeGroup } from './tree-model'
 
 export interface FilterExpressionPreviewProps {
@@ -16,19 +17,9 @@ export interface FilterExpressionPreviewProps {
 }
 
 function OpKeyword({ op, inverted }: { op: FilterTreeGroup['op']; inverted: boolean }) {
+  const tone = logicTone[op]
   return (
-    <span
-      className={cn(
-        'font-semibold tracking-wide',
-        op === 'or'
-          ? inverted
-            ? 'text-amber-300 dark:text-amber-600'
-            : 'text-amber-700 dark:text-amber-300'
-          : inverted
-            ? 'text-background/85'
-            : 'text-foreground/80',
-      )}
-    >
+    <span className={cn('font-semibold tracking-wide', inverted ? tone.keywordInverted : tone.keyword)}>
       {op.toUpperCase()}
     </span>
   )

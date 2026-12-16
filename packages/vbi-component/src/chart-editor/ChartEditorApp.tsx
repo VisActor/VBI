@@ -1,6 +1,19 @@
 import type { VBIChartBuilder } from '@visactor/vbi'
 import type { DatasetColumn } from '@visactor/vquery'
-import { Maximize2, Minimize2, Upload } from 'lucide-react'
+import {
+  Check,
+  Copy,
+  FileSpreadsheet,
+  Globe,
+  ImageDown,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  Moon,
+  MoreHorizontal,
+  Sun,
+  Upload,
+} from 'lucide-react'
 import {
   lazy,
   memo,
@@ -15,30 +28,44 @@ import {
 } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
-import { LocaleSwitcher } from '../components/LocaleSwitcher'
 import { ErrorBlock, LoadingPlaceholder } from '../components/ResultStates'
-import { ThemeCustomizer } from '../components/ThemeCustomizer'
 import { Button } from '../components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuRadioItemIndicator,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '../components/ui/dropdown-menu'
 import { PortalContainerProvider } from '../components/ui/portal-context'
-import { Separator } from '../components/ui/separator'
 import { SimpleTooltip } from '../components/ui/simple-tooltip'
 import { TooltipProvider } from '../components/ui/tooltip'
-import { type ChartEditorLocale, DEFAULT_LOCALE, I18nProvider, normalizeLocale, useTranslation } from '../i18n'
+import {
+  type ChartEditorLocale,
+  DEFAULT_LOCALE,
+  I18nProvider,
+  LOCALE_LABELS,
+  normalizeLocale,
+  SUPPORTED_LOCALES,
+  useTranslation,
+} from '../i18n'
 import { cn } from '../lib/utils'
 import { type LoadedDataset, loadSupermarketDataset, normalizeCsvRows } from '../query/localDataset'
 import { initialConfig, type SourceField, type SourceRows } from '../query/model'
 import { inferFields, schemaToSourceFields } from '../query/sourceFields'
 import '../styles/shadcn.css'
-import {
-  buildShadcnStyleVars,
-  type HostThemeToken,
-  type ShadcnRadius,
-  type ShadcnThemePreset,
-  type ThemeMode,
-} from '../theme/shadcnThemes'
+import { buildShadcnStyleVars, type HostThemeToken, type ThemeMode } from '../theme/shadcnThemes'
 import { ConnectedWorkbench } from './ConnectedWorkbench'
-import { QueryActions } from './QueryActions'
+import { useQueryExportActions } from './QueryActions'
 import { QueryPreview } from './QueryPreview'
+import motion from '../visual-query/menuMotion.module.css'
 import {
   ChartEditorStoreProvider,
   createChartEditorStore,
@@ -107,53 +134,171 @@ const ConnectedQueryPreview = memo(function ConnectedQueryPreview() {
   )
 })
 
-const ConnectedQueryActions = memo(function ConnectedQueryActions() {
+const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
+  canImportCsv,
+  onImportDataset,
+  hideLocale,
+  hideTheme,
+  fullscreenActive,
+  onToggleFullscreen,
+}: {
+  canImportCsv: boolean
+  onImportDataset: (dataset: LoadedDataset) => void
+  hideLocale: boolean
+  hideTheme: boolean
+  fullscreenActive: boolean
+  onToggleFullscreen: () => void
+}) {
+  const { t } = useTranslation()
   const store = useChartEditorStoreApi()
-  const { output, readPng } = useChartEditorStore(
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [csvOpen, setCsvOpen] = useState(false)
+
+  const { output, readPng, locale, themeMode } = useChartEditorStore(
     useShallow((s) => ({
       output: s.activeOutput,
       readPng: s.exportReadPng,
-    })),
-  )
-  const getConfig = useCallback(() => store.getState().config, [store])
-  return <QueryActions getConfig={getConfig} output={output} readPng={readPng} />
-})
-
-const ConnectedLocaleSwitcher = memo(function ConnectedLocaleSwitcher() {
-  const locale = useChartEditorStore((s) => s.locale)
-  const setLocale = useChartEditorStore((s) => s.setLocale)
-  return <LocaleSwitcher value={locale} onChange={setLocale} />
-})
-
-const ConnectedThemeCustomizer = memo(function ConnectedThemeCustomizer({
-  showModeToggle,
-}: {
-  showModeToggle: boolean
-}) {
-  const { themeMode, themePreset, radius, syncChart } = useChartEditorStore(
-    useShallow((s) => ({
+      locale: s.locale,
       themeMode: s.themeMode,
-      themePreset: s.themePreset,
-      radius: s.radius,
-      syncChart: s.syncChart,
     })),
   )
+  const setLocale = useChartEditorStore((s) => s.setLocale)
   const setThemeMode = useChartEditorStore((s) => s.setThemeMode)
-  const setThemePreset = useChartEditorStore((s) => s.setThemePreset)
-  const setRadius = useChartEditorStore((s) => s.setRadius)
-  const setSyncChart = useChartEditorStore((s) => s.setSyncChart)
+  const getConfig = useCallback(() => store.getState().config, [store])
+  const { hasRows, csvBusy, copied, feedbackError, handleCsv, handlePng, handleCopyPng } = useQueryExportActions({
+    output,
+    getConfig,
+    readPng,
+  })
+
+  const moreLabel = t('sql_vq_more_actions')
+  const nextThemeMode: ThemeMode = themeMode === 'dark' ? 'light' : 'dark'
+  const themeLabel = t(nextThemeMode === 'dark' ? 'sql_vq_theme_dark' : 'sql_vq_theme_light')
+  const fullscreenLabel = t(fullscreenActive ? 'sql_results_exit_fullscreen' : 'sql_results_enter_fullscreen')
+
   return (
-    <ThemeCustomizer
-      mode={themeMode}
-      preset={themePreset}
-      radius={radius}
-      syncChart={syncChart}
-      showModeToggle={showModeToggle}
-      onModeChange={setThemeMode}
-      onPresetChange={setThemePreset}
-      onRadiusChange={setRadius}
-      onSyncChartChange={setSyncChart}
-    />
+    <>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+        <SimpleTooltip content={moreLabel} side='bottom' disabled={menuOpen}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon-sm'
+              data-testid='toolbar-more-menu'
+              aria-label={moreLabel}
+              className='size-7 text-muted-foreground hover:text-foreground'
+              onPointerEnter={canImportCsv ? prefetchCsvImportDialog : undefined}
+              onFocus={canImportCsv ? prefetchCsvImportDialog : undefined}
+            >
+              <MoreHorizontal className='size-4 stroke-[1.6]' />
+            </Button>
+          </DropdownMenuTrigger>
+        </SimpleTooltip>
+        <DropdownMenuContent align='end' collisionPadding={8} className={`${motion.surface} min-w-44`}>
+          {canImportCsv && (
+            <DropdownMenuItem
+              className='min-h-7 py-1 text-xs'
+              onSelect={() => {
+                setCsvOpen(true)
+              }}
+            >
+              <Upload className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
+              <span>{t('sql_vq_import_csv')}</span>
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem
+            className='min-h-7 py-1 text-xs'
+            disabled={!hasRows || csvBusy}
+            onSelect={() => void handleCsv()}
+          >
+            {csvBusy ? (
+              <Loader2 className='size-3.5 animate-spin text-muted-foreground' strokeWidth={1.6} />
+            ) : (
+              <FileSpreadsheet className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
+            )}
+            <span>{feedbackError ?? t('sql_vq_download_csv')}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className='min-h-7 py-1 text-xs'
+            disabled={!hasRows || !readPng}
+            onSelect={() => void handlePng()}
+          >
+            <ImageDown className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
+            <span>{t('sql_vq_export_png')}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className='min-h-7 py-1 text-xs'
+            disabled={!hasRows || !readPng}
+            onSelect={() => void handleCopyPng()}
+          >
+            {copied ? (
+              <Check className='size-3.5 text-primary' strokeWidth={1.75} />
+            ) : (
+              <Copy className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
+            )}
+            <span>{copied ? t('copied_to_clipboard') : t('copy_picture')}</span>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          {!hideLocale && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger data-testid='locale-switcher' className='min-h-7 py-1 text-xs'>
+                <Globe className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
+                <span>{t('sql_vq_language')}</span>
+                <span className='ml-auto pl-3 text-[11px] text-muted-foreground'>{LOCALE_LABELS[locale]}</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuPortal>
+                <DropdownMenuSubContent className={motion.surface}>
+                  <DropdownMenuRadioGroup value={locale} aria-label={t('sql_vq_language')}>
+                    {SUPPORTED_LOCALES.map((loc) => (
+                      <DropdownMenuRadioItem
+                        key={loc}
+                        value={loc}
+                        className='min-h-7 py-1 text-xs'
+                        indicator={<DropdownMenuRadioItemIndicator className='text-primary' />}
+                        onSelect={() => setLocale(loc)}
+                      >
+                        {LOCALE_LABELS[loc]}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
+              </DropdownMenuPortal>
+            </DropdownMenuSub>
+          )}
+          {!hideTheme && (
+            <DropdownMenuItem
+              data-testid='theme-toggle'
+              className='min-h-7 py-1 text-xs'
+              onSelect={() => setThemeMode(nextThemeMode)}
+            >
+              {themeMode === 'dark' ? (
+                <Sun className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
+              ) : (
+                <Moon className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
+              )}
+              <span>{themeLabel}</span>
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem className='min-h-7 py-1 text-xs' onSelect={onToggleFullscreen}>
+            {fullscreenActive ? (
+              <Minimize2 className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
+            ) : (
+              <Maximize2 className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
+            )}
+            <span>{fullscreenLabel}</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      {canImportCsv && csvOpen && (
+        <Suspense fallback={null}>
+          <CsvImportDialog open={csvOpen} onOpenChange={setCsvOpen} onImport={onImportDataset} />
+        </Suspense>
+      )}
+    </>
   )
 })
 
@@ -169,16 +314,14 @@ const ConnectedAppearanceFrame = memo(function ConnectedAppearanceFrame({
   children: ReactNode
 }) {
   const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null)
-  const { locale, themeMode, themePreset, radius } = useChartEditorStore(
+  const { locale, themeMode } = useChartEditorStore(
     useShallow((s) => ({
       locale: s.locale,
       themeMode: s.themeMode,
-      themePreset: s.themePreset,
-      radius: s.radius,
     })),
   )
   const setLocale = useChartEditorStore((s) => s.setLocale)
-  const styleVars = useMemo(() => buildShadcnStyleVars(radius, themeToken), [radius, themeToken])
+  const styleVars = useMemo(() => buildShadcnStyleVars(themeToken), [themeToken])
 
   return (
     <I18nProvider locale={locale} onLocaleChange={setLocale}>
@@ -191,7 +334,6 @@ const ConnectedAppearanceFrame = memo(function ConnectedAppearanceFrame({
             className,
           )}
           data-theme={themeMode}
-          data-shadcn-theme={themePreset}
           style={styleVars}
         >
           <PortalContainerProvider value={portalEl}>{children}</PortalContainerProvider>
@@ -199,34 +341,6 @@ const ConnectedAppearanceFrame = memo(function ConnectedAppearanceFrame({
         </div>
       </TooltipProvider>
     </I18nProvider>
-  )
-})
-
-const CsvImportControl = memo(function CsvImportControl({ onImport }: { onImport: (dataset: LoadedDataset) => void }) {
-  const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <SimpleTooltip content={t('sql_vq_import_csv')} side='bottom'>
-        <Button
-          type='button'
-          variant='ghost'
-          size='icon-sm'
-          className='size-7 text-muted-foreground hover:text-foreground'
-          aria-label={t('sql_vq_import_csv')}
-          onPointerEnter={prefetchCsvImportDialog}
-          onFocus={prefetchCsvImportDialog}
-          onClick={() => setOpen(true)}
-        >
-          <Upload className='size-3.5 stroke-[1.5]' />
-        </Button>
-      </SimpleTooltip>
-      {open && (
-        <Suspense fallback={null}>
-          <CsvImportDialog open={open} onOpenChange={setOpen} onImport={onImport} />
-        </Suspense>
-      )}
-    </>
   )
 })
 
@@ -239,20 +353,14 @@ export interface ChartEditorProps {
   border?: boolean
   /** Hide the toolbar language selector. */
   hideLocale?: boolean
-  /** Hide the toolbar theme customizer. */
+  /** Hide the toolbar light/dark theme toggle. */
   hideTheme?: boolean
-  /** Show shadcn preset/radius picker even when light/dark mode is controlled externally. */
-  showThemePresets?: boolean
   /** Controlled or initial UI & chart locale (8 languages supported). */
   locale?: ChartEditorLocale
   /** Render full interactive editor ('edit') or pure chart view ('view'). */
   mode?: ChartEditorMode
   /** Controlled or initial light/dark appearance mode. */
   theme?: ThemeMode
-  /** Initial shadcn color preset ('mauve' | 'neutral' | 'blue' | 'emerald' | 'violet' | 'rose' | 'orange' | 'amber'). */
-  themePreset?: ShadcnThemePreset
-  /** Initial shadcn border radius in rem (0 | 0.3 | 0.5 | 0.625 | 0.75). */
-  radius?: ShadcnRadius
   /** Registered VSeed theme name override (e.g. from DashboardRenderer). */
   chartTheme?: string
   /** Optional host design tokens mapped onto shadcn CSS variables. */
@@ -319,7 +427,12 @@ function useFullscreen(targetRef: React.RefObject<HTMLDivElement | null>, enable
 function DatasetStatusFallback({ border, error, onRetry }: { border: boolean; error?: Error; onRetry: () => void }) {
   const { t } = useTranslation()
   return (
-    <div className={cn('h-full w-full bg-background text-foreground', border && 'rounded-lg border border-border')}>
+    <div
+      className={cn(
+        'h-full w-full bg-shell text-foreground',
+        border && 'rounded-xl border border-black/[0.08] dark:border-white/[0.08]',
+      )}
+    >
       {error ? (
         <ErrorBlock
           title={t('sql_vq_query_error')}
@@ -334,38 +447,12 @@ function DatasetStatusFallback({ border, error, onRetry }: { border: boolean; er
   )
 }
 
-const FullscreenButton = memo(function FullscreenButton({
-  active,
-  onToggle,
-}: {
-  active: boolean
-  onToggle: () => void
-}) {
-  const { t } = useTranslation()
-  const label = t(active ? 'sql_results_exit_fullscreen' : 'sql_results_enter_fullscreen')
-  return (
-    <SimpleTooltip content={label} side='bottom'>
-      <Button
-        type='button'
-        variant='ghost'
-        size='icon-sm'
-        className='size-7 text-muted-foreground hover:text-foreground'
-        aria-label={label}
-        onClick={onToggle}
-      >
-        {active ? <Minimize2 className='size-3.5 stroke-[1.5]' /> : <Maximize2 className='size-3.5 stroke-[1.5]' />}
-      </Button>
-    </SimpleTooltip>
-  )
-})
-
 const ChartEditorInner = memo(function ChartEditorInner({
   builder,
   mode,
   border,
   hideLocale,
   hideTheme,
-  showThemePresets,
   fields,
   dataset,
   datasetError,
@@ -379,7 +466,6 @@ const ChartEditorInner = memo(function ChartEditorInner({
   border: boolean
   hideLocale: boolean
   hideTheme: boolean
-  showThemePresets: boolean
   fields: SourceField[]
   dataset?: LoadedDataset
   datasetError?: Error
@@ -431,24 +517,20 @@ const ChartEditorInner = memo(function ChartEditorInner({
     void fullscreen.toggle()
   }, [fullscreen.toggle])
 
-  const showThemeControl = !hideTheme || showThemePresets
-
   const preview = useMemo(() => <ConnectedQueryPreview />, [])
 
   const toolbarActions = useMemo(
     () => (
-      <>
-        {!builder && <CsvImportControl onImport={onImportDataset} />}
-        <ConnectedQueryActions />
-        {(!hideLocale || showThemeControl) && (
-          <Separator orientation='vertical' className='mx-1 data-[orientation=vertical]:h-4' />
-        )}
-        {!hideLocale && <ConnectedLocaleSwitcher />}
-        {showThemeControl && <ConnectedThemeCustomizer showModeToggle={!hideTheme} />}
-        <FullscreenButton active={fullscreen.active} onToggle={handleToggleFullscreen} />
-      </>
+      <ConnectedToolbarMenu
+        canImportCsv={!builder}
+        onImportDataset={onImportDataset}
+        hideLocale={hideLocale}
+        hideTheme={hideTheme}
+        fullscreenActive={fullscreen.active}
+        onToggleFullscreen={handleToggleFullscreen}
+      />
     ),
-    [builder, onImportDataset, hideLocale, showThemeControl, hideTheme, fullscreen.active, handleToggleFullscreen],
+    [builder, onImportDataset, hideLocale, hideTheme, fullscreen.active, handleToggleFullscreen],
   )
 
   const runner = (
@@ -465,7 +547,7 @@ const ChartEditorInner = memo(function ChartEditorInner({
     return (
       <div
         className={cn(
-          'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-background text-foreground',
+          'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-card text-card-foreground',
           border && 'rounded-lg border border-border',
         )}
         data-testid='vbi-chart-editor-view'
@@ -481,8 +563,8 @@ const ChartEditorInner = memo(function ChartEditorInner({
       tabIndex={-1}
       data-testid='vbi-chart-editor'
       className={cn(
-        'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-background text-foreground outline-none',
-        border && !fullscreen.active && 'rounded-lg border border-border',
+        'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-shell text-foreground outline-none',
+        border && !fullscreen.active && 'rounded-xl border border-black/[0.08] dark:border-white/[0.08]',
         fullscreen.fallback && 'fixed inset-0 z-50 rounded-none border-0',
       )}
       onKeyDown={handleKeyDown}
@@ -500,12 +582,9 @@ export function ChartEditor({
   border = true,
   hideLocale = false,
   hideTheme = false,
-  showThemePresets = false,
   locale: localeProp = DEFAULT_LOCALE,
   mode = 'edit',
   theme: themeProp = 'light',
-  themePreset: initialPreset = 'mauve',
-  radius: initialRadius = 0.625,
   chartTheme,
   themeToken,
   initialDataset,
@@ -635,9 +714,6 @@ export function ChartEditor({
         {
           locale: normalizedLocale,
           themeMode: themeProp,
-          themePreset: initialPreset,
-          radius: initialRadius,
-          syncChart: true,
           chartTheme,
         },
       )
@@ -651,13 +727,11 @@ export function ChartEditor({
     store?.getState().syncAppearance({
       locale: normalizedLocale,
       themeMode: themeProp,
-      themePreset: initialPreset,
-      radius: initialRadius,
       chartTheme,
     })
-  }, [store, normalizedLocale, themeProp, initialPreset, initialRadius, chartTheme])
+  }, [store, normalizedLocale, themeProp, chartTheme])
 
-  const fallbackStyleVars = useMemo(() => buildShadcnStyleVars(initialRadius, themeToken), [initialRadius, themeToken])
+  const fallbackStyleVars = useMemo(() => buildShadcnStyleVars(themeToken), [themeToken])
 
   if (!session || !store) {
     return (
@@ -671,7 +745,6 @@ export function ChartEditor({
               className,
             )}
             data-theme={themeProp}
-            data-shadcn-theme={initialPreset}
             style={fallbackStyleVars}
           >
             <DatasetStatusFallback border={border} error={datasetError} onRetry={handleRetryDataset} />
@@ -690,7 +763,6 @@ export function ChartEditor({
           border={border}
           hideLocale={hideLocale}
           hideTheme={hideTheme}
-          showThemePresets={showThemePresets}
           fields={fields}
           dataset={localDataset}
           datasetError={datasetError}

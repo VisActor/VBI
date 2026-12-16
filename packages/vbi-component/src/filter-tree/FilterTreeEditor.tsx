@@ -2,6 +2,7 @@ import { Braces, GripVertical, Plus } from 'lucide-react'
 import { memo, useCallback, useMemo, useRef, useState, type DragEvent } from 'react'
 
 import { Button } from '../components/ui/button'
+import { SimpleTooltip } from '../components/ui/simple-tooltip'
 import { FieldPicker } from '../visual-query/FieldList'
 import type { FilterRole } from '../visual-query/model'
 import { useTranslation } from '../i18n'
@@ -199,6 +200,7 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
           <FieldPicker
             fields={fields}
             autoFocus
+            tooltip={t('sql_vq_add_filter')}
             onChoose={(field) => onAddCondition(group.id, field)}
             trigger={
               <Button
@@ -225,17 +227,19 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
           </Button>
         )}
         {canNest && (
-          <Button
-            type='button'
-            variant='ghost'
-            size='xs'
-            disabled={fields.length === 0}
-            onClick={() => onAddSubGroup(group.id, group.op)}
-            className='h-6 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground'
-          >
-            <Braces className='size-3' />
-            <span>{t('sql_vq_add_subgroup')}</span>
-          </Button>
+          <SimpleTooltip content={t('sql_vq_add_group')} side='top' disabled={fields.length === 0}>
+            <Button
+              type='button'
+              variant='ghost'
+              size='xs'
+              disabled={fields.length === 0}
+              onClick={() => onAddSubGroup(group.id, group.op)}
+              className='h-6 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground'
+            >
+              <Braces className='size-3' />
+              <span>{t('sql_vq_add_subgroup')}</span>
+            </Button>
+          </SimpleTooltip>
         )}
         {!isRoot && (
           <div className='ml-auto flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/branch:opacity-100'>

@@ -30,6 +30,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-shell: var(--shell);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -41,54 +42,56 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Default Magibook shadcn Mauve (light) */
+/* Crisp Morning Frost Light Theme */
 .vbi-ce {
+  --shell: oklch(0.986 0.0015 260);
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0.008 326);
+  --foreground: oklch(0.175 0.006 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.008 326);
+  --card-foreground: oklch(0.175 0.006 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0.008 326);
-  --primary: oklch(0.212 0.019 322.12);
+  --popover-foreground: oklch(0.175 0.006 260);
+  --primary: oklch(0.205 0.006 260);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.003 325.6);
-  --secondary-foreground: oklch(0.212 0.019 322.12);
-  --muted: oklch(0.96 0.003 325.6);
-  --muted-foreground: oklch(0.542 0.034 322.5);
-  --accent: oklch(0.96 0.003 325.6);
-  --accent-foreground: oklch(0.212 0.019 322.12);
+  --secondary: oklch(0.974 0.002 260);
+  --secondary-foreground: oklch(0.205 0.006 260);
+  --muted: oklch(0.98 0.0015 260);
+  --muted-foreground: oklch(0.51 0.008 260);
+  --accent: oklch(0.972 0.002 260);
+  --accent-foreground: oklch(0.205 0.006 260);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.005 325.62);
-  --input: oklch(0.922 0.005 325.62);
-  --ring: oklch(0.711 0.019 323.02);
-  --chart-1: oklch(0.865 0.012 325.68);
-  --chart-2: oklch(0.542 0.034 322.5);
-  --chart-3: oklch(0.435 0.029 321.78);
-  --chart-4: oklch(0.364 0.029 323.89);
-  --chart-5: oklch(0.263 0.024 320.12);
+  --border: oklch(0.928 0.003 260);
+  --input: oklch(0.922 0.003 260);
+  --ring: oklch(0.68 0.008 260);
+  --chart-1: oklch(0.865 0.012 260);
+  --chart-2: oklch(0.542 0.016 260);
+  --chart-3: oklch(0.435 0.014 260);
+  --chart-4: oklch(0.364 0.012 260);
+  --chart-5: oklch(0.263 0.01 260);
   --radius: 0.625rem;
   color-scheme: light;
 }
 
-/* Default Magibook shadcn Neutral (dark) */
+/* Crisp Neutral Dark Theme */
 .vbi-ce.vbi-ce-dark {
+  --shell: oklch(0.135 0 0);
   --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --foreground: oklch(0.975 0 0);
+  --card: oklch(0.198 0 0);
+  --card-foreground: oklch(0.975 0 0);
+  --popover: oklch(0.21 0 0);
+  --popover-foreground: oklch(0.975 0 0);
   --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.198 0 0);
+  --secondary: oklch(0.255 0 0);
+  --secondary-foreground: oklch(0.975 0 0);
+  --muted: oklch(0.255 0 0);
+  --muted-foreground: oklch(0.68 0 0);
+  --accent: oklch(0.255 0 0);
+  --accent-foreground: oklch(0.975 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -96,123 +99,6 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   color-scheme: dark;
-}
-
-/* Shadcn Theme Preset: Neutral (light only; dark mode already uses neutral dark tokens above) */
-.vbi-ce:not(.vbi-ce-dark)[data-shadcn-theme='neutral'] {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-}
-
-/* Shadcn Theme Preset: Blue */
-.vbi-ce[data-shadcn-theme='blue'] {
-  --primary: oklch(0.546 0.245 262.881);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.546 0.245 262.881);
-  --accent: oklch(0.955 0.02 255);
-  --accent-foreground: oklch(0.28 0.08 260);
-}
-.vbi-ce.vbi-ce-dark[data-shadcn-theme='blue'] {
-  --primary: oklch(0.623 0.214 259.815);
-  --primary-foreground: oklch(0.145 0.02 260);
-  --ring: oklch(0.623 0.214 259.815);
-  --accent: oklch(0.25 0.04 260);
-  --accent-foreground: oklch(0.96 0.01 260);
-}
-
-/* Shadcn Theme Preset: Emerald */
-.vbi-ce[data-shadcn-theme='emerald'] {
-  --primary: oklch(0.596 0.145 163.225);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.596 0.145 163.225);
-  --accent: oklch(0.955 0.025 163);
-  --accent-foreground: oklch(0.27 0.065 163);
-}
-.vbi-ce.vbi-ce-dark[data-shadcn-theme='emerald'] {
-  --primary: oklch(0.696 0.17 162.48);
-  --primary-foreground: oklch(0.145 0.02 163);
-  --ring: oklch(0.696 0.17 162.48);
-  --accent: oklch(0.24 0.045 163);
-  --accent-foreground: oklch(0.96 0.01 163);
-}
-
-/* Shadcn Theme Preset: Violet */
-.vbi-ce[data-shadcn-theme='violet'] {
-  --primary: oklch(0.541 0.281 293.009);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.541 0.281 293.009);
-  --accent: oklch(0.955 0.025 293);
-  --accent-foreground: oklch(0.28 0.09 293);
-}
-.vbi-ce.vbi-ce-dark[data-shadcn-theme='violet'] {
-  --primary: oklch(0.606 0.25 292.717);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.606 0.25 292.717);
-  --accent: oklch(0.25 0.055 293);
-  --accent-foreground: oklch(0.96 0.01 293);
-}
-
-/* Shadcn Theme Preset: Rose */
-.vbi-ce[data-shadcn-theme='rose'] {
-  --primary: oklch(0.586 0.253 17.585);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.586 0.253 17.585);
-  --accent: oklch(0.96 0.02 17);
-  --accent-foreground: oklch(0.29 0.09 17);
-}
-.vbi-ce.vbi-ce-dark[data-shadcn-theme='rose'] {
-  --primary: oklch(0.645 0.246 16.439);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.645 0.246 16.439);
-  --accent: oklch(0.25 0.05 17);
-  --accent-foreground: oklch(0.96 0.01 17);
-}
-
-/* Shadcn Theme Preset: Orange */
-.vbi-ce[data-shadcn-theme='orange'] {
-  --primary: oklch(0.646 0.222 41.116);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.646 0.222 41.116);
-  --accent: oklch(0.96 0.022 41);
-  --accent-foreground: oklch(0.3 0.08 41);
-}
-.vbi-ce.vbi-ce-dark[data-shadcn-theme='orange'] {
-  --primary: oklch(0.705 0.213 47.604);
-  --primary-foreground: oklch(0.145 0.02 41);
-  --ring: oklch(0.705 0.213 47.604);
-  --accent: oklch(0.25 0.045 41);
-  --accent-foreground: oklch(0.96 0.01 41);
-}
-
-/* Shadcn Theme Preset: Amber */
-.vbi-ce[data-shadcn-theme='amber'] {
-  --primary: oklch(0.666 0.179 58.318);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.666 0.179 58.318);
-  --accent: oklch(0.965 0.025 75);
-  --accent-foreground: oklch(0.3 0.075 58);
-}
-.vbi-ce.vbi-ce-dark[data-shadcn-theme='amber'] {
-  --primary: oklch(0.769 0.188 70.08);
-  --primary-foreground: oklch(0.145 0.02 58);
-  --ring: oklch(0.769 0.188 70.08);
-  --accent: oklch(0.25 0.045 58);
-  --accent-foreground: oklch(0.96 0.01 58);
 }
 
 /* Scoped base normalization inside .vbi-ce without leaking to host page */
@@ -294,10 +180,107 @@
     animation: vbi-tooltip-out 100ms ease-in both;
   }
 
+  .vbi-ce
+    :is(
+      [data-slot='popover-content'],
+      [data-slot='filter-group-popover'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='dropdown-menu-sub-content'],
+      [data-slot='select-content']
+    )[data-side='bottom'] {
+    --vbi-surface-y: -0.25rem;
+  }
+
+  .vbi-ce
+    :is(
+      [data-slot='popover-content'],
+      [data-slot='filter-group-popover'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='dropdown-menu-sub-content'],
+      [data-slot='select-content']
+    )[data-side='top'] {
+    --vbi-surface-y: 0.25rem;
+  }
+
+  .vbi-ce
+    :is(
+      [data-slot='popover-content'],
+      [data-slot='filter-group-popover'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='dropdown-menu-sub-content'],
+      [data-slot='select-content']
+    )[data-side='right'] {
+    --vbi-surface-x: -0.25rem;
+  }
+
+  .vbi-ce
+    :is(
+      [data-slot='popover-content'],
+      [data-slot='filter-group-popover'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='dropdown-menu-sub-content'],
+      [data-slot='select-content']
+    )[data-side='left'] {
+    --vbi-surface-x: 0.25rem;
+  }
+
+  .vbi-ce
+    :is(
+      [data-slot='popover-content'],
+      [data-slot='filter-group-popover'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='dropdown-menu-sub-content'],
+      [data-slot='select-content']
+    )[data-state='open'] {
+    animation: vbi-surface-in 150ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .vbi-ce
+    :is(
+      [data-slot='popover-content'],
+      [data-slot='filter-group-popover'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='dropdown-menu-sub-content'],
+      [data-slot='select-content']
+    )[data-state='closed'] {
+    pointer-events: none;
+    animation: vbi-surface-out 100ms ease-in both;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .vbi-ce [data-slot='tooltip-content'][data-state] {
+    .vbi-ce [data-slot='tooltip-content'][data-state],
+    .vbi-ce
+      :is(
+        [data-slot='popover-content'],
+        [data-slot='filter-group-popover'],
+        [data-slot='dropdown-menu-content'],
+        [data-slot='dropdown-menu-sub-content'],
+        [data-slot='select-content']
+      )[data-state] {
       animation: none;
     }
+  }
+}
+
+@keyframes vbi-surface-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--vbi-surface-x, 0), var(--vbi-surface-y, 0)) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes vbi-surface-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--vbi-surface-x, 0), var(--vbi-surface-y, 0)) scale(0.975);
   }
 }
 

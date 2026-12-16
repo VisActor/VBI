@@ -14,9 +14,17 @@
 
 .fields {
   display: flex;
-  width: clamp(13rem, 22cqw, 16rem);
+  width: clamp(12.5rem, 21cqw, 15.5rem);
   flex-shrink: 0;
   overflow: hidden;
+}
+
+.stage {
+  overflow: visible;
+}
+
+.queryCard {
+  max-height: 48%;
 }
 
 .sidebarScroll {
@@ -60,7 +68,15 @@
 }
 
 @container sql-visual-query (max-height: 440px) {
+  .stage {
+    overflow-y: auto;
+  }
+
+  .queryCard {
+    max-height: none;
+  }
+
   .preview {
-    min-height: 7rem;
+    min-height: 9rem;
   }
 }

@@ -10,13 +10,7 @@ import { DetailModeControl } from '../visual-query/DetailModeControl'
 import { fieldTone } from '../visual-query/FieldIcon'
 import { FieldList, FieldPicker } from '../visual-query/FieldList'
 import { type FieldType, FieldTypeFilter } from '../visual-query/FieldTypeFilter'
-import {
-  BindingShelf,
-  FilterOverlays,
-  FilterShelf,
-  updateChipRoom,
-  useFilterOverlays,
-} from '../visual-query/QueryShelves'
+import { BindingShelf, FilterOverlays, FilterShelf, useFilterOverlays } from '../visual-query/QueryShelves'
 import { WorkbenchLayout } from '../visual-query/VisualQueryEditor'
 import styles from '../visual-query/editor.module.css'
 import {
@@ -28,7 +22,7 @@ import {
   setFieldSelected,
   withoutBinding,
 } from '../visual-query/model'
-import chipStyles from '../visual-query/shelfChip.module.css'
+import { shelfChipClass } from '../visual-query/shelfChip'
 import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
 import { allowsDetailRows, type SourceField } from '../query/model'
@@ -106,7 +100,7 @@ const ConnectedFieldSidebar = memo(function ConnectedFieldSidebar({
   }, [activeFieldKey])
 
   return (
-    <aside className={cn(styles.fields, 'min-h-0 flex-col border-r border-border/70 bg-muted/15')}>
+    <aside className={cn(styles.fields, 'min-h-0 flex-col bg-transparent')}>
       {fieldHeader}
       <FieldList fields={visibleFields} onChoose={onChoose} activeFieldIds={activeFieldIds} draggable />
     </aside>
@@ -128,7 +122,7 @@ const ConnectedChannelHint = memo(function ConnectedChannelHint({ fields }: { fi
   const { role, channel, chartType } = hint
   const candidates = role === 'measures' ? fields.filter((f) => f.type === 'number') : fields
   return (
-    <div className='mx-3 mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-md bg-muted px-2.5 py-1.5 text-xs'>
+    <div className='mx-3 mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-md bg-shell/85 px-2.5 py-1.5 text-xs'>
       <span>
         {t('sql_vq_channel_needed', {
           chart: t(`sql_vq_chart_${chartType}`),
@@ -262,21 +256,18 @@ const ConnectedCalculations = memo(function ConnectedCalculations() {
   return (
     <div className='flex flex-wrap items-center gap-1 py-1'>
       {calculations.map((node) => (
-        <div
-          key={node.id}
-          className={`${chipStyles.chip} ${chipStyles.calculation} inline-flex max-w-full items-center gap-1 rounded-full pl-2 pr-0.5 text-xs ${fieldTone.measures.chip}`}
-        >
-          <span aria-hidden='true' className={`font-serif italic ${fieldTone.measures.ink}`}>
+        <div key={node.id} className={`${shelfChipClass.container} gap-1 pl-2 text-xs ${fieldTone.measures.chip}`}>
+          <span aria-hidden='true' className={`shrink-0 font-serif italic ${fieldTone.measures.ink}`}>
             ƒx
           </span>
-          <span className='truncate' title={node.alias}>
+          <span className='min-w-0 truncate' title={node.alias}>
             {node.alias}
           </span>
           <Button
             type='button'
             variant='ghost'
             size='icon-sm'
-            className={`${chipStyles.removeAction} size-5 rounded-full text-muted-foreground`}
+            className={shelfChipClass.removeButton}
             aria-label={t('sql_vq_remove', { name: node.alias })}
             onClick={() => edit((current) => withoutBinding(current, 'calculations', node.id))}
           >
@@ -296,13 +287,7 @@ const ConnectedShelves = memo(function ConnectedShelves({ fields }: { fields: So
   const overlays = useFilterOverlays({ fields, getConfig, onChange: edit, searchFilterValues })
 
   return (
-    <div
-      className='min-w-0'
-      onPointerOverCapture={updateChipRoom}
-      onPointerOutCapture={updateChipRoom}
-      onFocusCapture={updateChipRoom}
-      onBlurCapture={updateChipRoom}
-    >
+    <div className='min-w-0'>
       <ConnectedBindingShelf
         role='dimensions'
         fields={fields}
@@ -368,24 +353,21 @@ export const ConnectedWorkbench = memo(function ConnectedWorkbench({
               <FieldPicker
                 fields={visibleFields}
                 header={fieldHeader}
+                tooltip={fieldsLabel}
                 onChoose={choose}
                 trigger={
-                  <Button
-                    variant='ghost'
-                    size='icon-sm'
-                    className='size-7'
-                    aria-label={fieldsLabel}
-                    title={fieldsLabel}
-                  >
+                  <Button variant='ghost' size='icon-sm' className='size-7' aria-label={fieldsLabel}>
                     <Columns3 className='size-3.5' />
                   </Button>
                 }
               />
             </span>
-            <Separator orientation='vertical' className='mx-1 data-[orientation=vertical]:h-4' />
+            <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
             <ConnectedUndoRedo />
           </div>
+          <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
           <ConnectedDetailMode />
+          <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
           <ConnectedRowLimit />
         </>
       }
