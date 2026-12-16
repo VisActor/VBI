@@ -166,8 +166,9 @@ describe('chart.query', () => {
       theme: 'dark',
       measures: [{ alias: 'Updated', numFormat: { fractionDigits: 1 } }],
     })
-    expect(query).toHaveBeenCalledTimes(2)
-    expect(query.mock.calls.map(([request]) => request.connectorId)).toEqual([nextConnectorId, connectorId])
+    const primaryCalls = query.mock.calls.filter(([request]) => !request.queryDSL.from)
+    expect(primaryCalls).toHaveLength(2)
+    expect(primaryCalls.map(([request]) => request.connectorId)).toEqual([nextConnectorId, connectorId])
     expect(discoverSchema).toHaveBeenCalledTimes(2)
   })
 

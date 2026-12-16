@@ -21,9 +21,9 @@ export const querySummary = async (
     if (column.type !== 'number' && column.type !== 'string') return
     const item = { field: column.name, when: validValues(column, emptyString) }
     select.push({ ...item, alias: `valid_${index}`, aggr: { func: 'count' } })
+    select.push({ ...item, alias: `count_distinct_${index}`, aggr: { func: 'count_distinct' } })
     if (column.type === 'number') {
-      for (const func of ['min', 'max', 'count_distinct'] as const)
-        select.push({ ...item, alias: `${func}_${index}`, aggr: { func } })
+      for (const func of ['min', 'max'] as const) select.push({ ...item, alias: `${func}_${index}`, aggr: { func } })
     }
   })
   const row = singleRow(await context.query({ select }))
@@ -33,12 +33,15 @@ export const querySummary = async (
     const validCount = supported ? countResult(row[`valid_${index}`]) : 0
     if (validCount > rowCount) throw new Error('Statistics count exceeds row count')
     const summary: ColumnSummary = { column, validCount, missingCount: rowCount - validCount, distinctCount: 0 }
+    if (supported && validCount > 0) {
+      summary.distinctCount = countResult(row[`count_distinct_${index}`])
+      if (summary.distinctCount < 1 || summary.distinctCount > validCount)
+        throw new Error('Statistics count out of range')
+    }
     if (column.type === 'number' && validCount > 0) {
       summary.min = numericResult(row[`min_${index}`])
       summary.max = numericResult(row[`max_${index}`])
-      summary.distinctCount = countResult(row[`count_distinct_${index}`])
-      if (summary.min > summary.max || summary.distinctCount < 1 || summary.distinctCount > validCount)
-        throw new Error('Invalid numeric statistics')
+      if (summary.min > summary.max) throw new Error('Invalid numeric statistics')
     }
     return summary
   })

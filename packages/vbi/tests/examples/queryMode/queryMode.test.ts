@@ -172,6 +172,71 @@ describe('chart / QueryMode', () => {
             "id": "id-1",
           },
         ],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 815039.5959999998,
+                  "min": 815039.5959999998,
+                },
+                {
+                  "count": 1,
+                  "max": 1303124.508000002,
+                  "min": 1303124.508000002,
+                },
+                {
+                  "count": 1,
+                  "max": 2447301.017000004,
+                  "min": 2447301.017000004,
+                },
+                {
+                  "count": 1,
+                  "max": 2681567.469000001,
+                  "min": 2681567.469000001,
+                },
+                {
+                  "count": 1,
+                  "max": 4137415.0929999948,
+                  "min": 4137415.0929999948,
+                },
+                {
+                  "count": 1,
+                  "max": 4684506.442,
+                  "min": 4684506.442,
+                },
+              ],
+              "max": 4684506.442,
+              "min": 815039.5959999998,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 6,
+            },
+            "id-2": {
+              "distinctCount": 6,
+              "missingCount": 0,
+              "otherCount": 3,
+              "top": [
+                {
+                  "count": 1,
+                  "value": "东北",
+                },
+                {
+                  "count": 1,
+                  "value": "中南",
+                },
+                {
+                  "count": 1,
+                  "value": "华东",
+                },
+              ],
+              "type": "string",
+              "validCount": 6,
+            },
+          },
+          "rowCount": 6,
+        },
         "theme": "light",
       }
     `)
@@ -404,6 +469,133 @@ describe('chart / QueryMode', () => {
             },
           },
         ],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 31.92,
+                  "min": 31.92,
+                },
+                {
+                  "count": 1,
+                  "max": 125.44,
+                  "min": 125.44,
+                },
+                {
+                  "count": 1,
+                  "max": 129.696,
+                  "min": 129.696,
+                },
+                {
+                  "count": 1,
+                  "max": 154.28,
+                  "min": 154.28,
+                },
+                {
+                  "count": 1,
+                  "max": 321.216,
+                  "min": 321.216,
+                },
+                {
+                  "count": 1,
+                  "max": 479.92,
+                  "min": 479.92,
+                },
+                {
+                  "count": 1,
+                  "max": 588,
+                  "min": 588,
+                },
+                {
+                  "count": 1,
+                  "max": 1375.92,
+                  "min": 1375.92,
+                },
+                {
+                  "count": 1,
+                  "max": 8659.84,
+                  "min": 8659.84,
+                },
+                {
+                  "count": 1,
+                  "max": 11129.58,
+                  "min": 11129.58,
+                },
+              ],
+              "max": 11129.58,
+              "min": 31.92,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 10,
+            },
+            "id-2": {
+              "distinctCount": 5,
+              "missingCount": 0,
+              "otherCount": 2,
+              "top": [
+                {
+                  "count": 5,
+                  "value": "CN-2017-4497736",
+                },
+                {
+                  "count": 2,
+                  "value": "CN-2019-1973789",
+                },
+                {
+                  "count": 1,
+                  "value": "CN-2018-2975416",
+                },
+              ],
+              "type": "string",
+              "validCount": 10,
+            },
+            "id-3": {
+              "distinctCount": 6,
+              "missingCount": 0,
+              "otherCount": 3,
+              "top": [
+                {
+                  "count": 5,
+                  "value": "2017-10-27",
+                },
+                {
+                  "count": 1,
+                  "value": "2018-05-31",
+                },
+                {
+                  "count": 1,
+                  "value": "2019-04-27",
+                },
+              ],
+              "type": "string",
+              "validCount": 10,
+            },
+            "id-4": {
+              "distinctCount": 3,
+              "missingCount": 0,
+              "otherCount": 0,
+              "top": [
+                {
+                  "count": 7,
+                  "value": "华东",
+                },
+                {
+                  "count": 2,
+                  "value": "西南",
+                },
+                {
+                  "count": 1,
+                  "value": "中南",
+                },
+              ],
+              "type": "string",
+              "validCount": 10,
+            },
+          },
+          "rowCount": 10,
+        },
         "theme": "light",
       }
     `)

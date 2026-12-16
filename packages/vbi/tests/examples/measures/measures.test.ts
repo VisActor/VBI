@@ -120,6 +120,25 @@ describe('chart / Measures', () => {
             "id": "id-1",
           },
         ],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 16068954.12500003,
+                  "min": 16068954.12500003,
+                },
+              ],
+              "max": 16068954.12500003,
+              "min": 16068954.12500003,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 1,
+            },
+          },
+          "rowCount": 1,
+        },
         "theme": "light",
       }
     `)
@@ -226,6 +245,25 @@ describe('chart / Measures', () => {
             "id": "id-1",
           },
         ],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 16068954.12500003,
+                  "min": 16068954.12500003,
+                },
+              ],
+              "max": 16068954.12500003,
+              "min": 16068954.12500003,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 1,
+            },
+          },
+          "rowCount": 1,
+        },
         "theme": "light",
       }
     `)
@@ -459,6 +497,104 @@ describe('chart / Measures', () => {
             },
           },
         ],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "distinctCount": 3,
+              "missingCount": 0,
+              "otherCount": 0,
+              "top": [
+                {
+                  "count": 1,
+                  "value": "办公用品",
+                },
+                {
+                  "count": 1,
+                  "value": "家具",
+                },
+                {
+                  "count": 1,
+                  "value": "技术",
+                },
+              ],
+              "type": "string",
+              "validCount": 3,
+            },
+            "id-2": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 4865589.791999991,
+                  "min": 4865589.791999991,
+                },
+                {
+                  "count": 1,
+                  "max": 5469023.503999994,
+                  "min": 5469023.503999994,
+                },
+                {
+                  "count": 1,
+                  "max": 5734340.829,
+                  "min": 5734340.829,
+                },
+              ],
+              "max": 5734340.829,
+              "min": 4865589.791999991,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 3,
+            },
+            "id-3": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 638735.6290000005,
+                  "min": 638735.6290000005,
+                },
+                {
+                  "count": 1,
+                  "max": 751162.9440000018,
+                  "min": 751162.9440000018,
+                },
+                {
+                  "count": 1,
+                  "max": 757640.3519999951,
+                  "min": 757640.3519999951,
+                },
+              ],
+              "max": 757640.3519999951,
+              "min": 638735.6290000005,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 3,
+            },
+            "id-4": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 0.08510638297872211,
+                  "min": 0.08510638297872211,
+                },
+                {
+                  "count": 1,
+                  "max": 0.123570019723867,
+                  "min": 0.123570019723867,
+                },
+                {
+                  "count": 1,
+                  "max": 0.1448752228163989,
+                  "min": 0.1448752228163989,
+                },
+              ],
+              "max": 0.1448752228163989,
+              "min": 0.08510638297872211,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 3,
+            },
+          },
+          "rowCount": 3,
+        },
         "theme": "light",
       }
     `)
@@ -582,6 +718,25 @@ describe('chart / Measures', () => {
             "id": "id-2",
           },
         ],
+        "profile": {
+          "columns": {
+            "id-2": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 2147538.9250000017,
+                  "min": 2147538.9250000017,
+                },
+              ],
+              "max": 2147538.9250000017,
+              "min": 2147538.9250000017,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 1,
+            },
+          },
+          "rowCount": 1,
+        },
         "theme": "light",
       }
     `)
@@ -700,6 +855,25 @@ describe('chart / Measures', () => {
             "id": "id-1",
           },
         ],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 1613.5108068079155,
+                  "min": 1613.5108068079155,
+                },
+              ],
+              "max": 1613.5108068079155,
+              "min": 1613.5108068079155,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 1,
+            },
+          },
+          "rowCount": 1,
+        },
         "theme": "light",
       }
     `)

@@ -100,16 +100,17 @@ import config_96 from './sunburst/basic.json'
 import config_97 from './sunburst/combination.json'
 import config_98 from './sunburst/encoding.json'
 import config_99 from './table/basic.json'
-import config_100 from './table/example-2.json'
-import config_101 from './table/example-3.json'
-import config_102 from './table/example-4.json'
-import config_103 from './table/layout-and-empty-values.json'
-import config_104 from './treeMap/basic.json'
-import config_105 from './treeMap/combination.json'
-import config_106 from './treeMap/encoding.json'
-import config_107 from './waterfall/basic.json'
-import config_108 from './waterfall/pivot.json'
-import config_109 from './waterfall/stacked.json'
+import config_100 from './table/column-profile.json'
+import config_101 from './table/example-2.json'
+import config_102 from './table/example-3.json'
+import config_103 from './table/example-4.json'
+import config_104 from './table/layout-and-empty-values.json'
+import config_105 from './treeMap/basic.json'
+import config_106 from './treeMap/combination.json'
+import config_107 from './treeMap/encoding.json'
+import config_108 from './waterfall/basic.json'
+import config_109 from './waterfall/pivot.json'
+import config_110 from './waterfall/stacked.json'
 
 const cases = [
   { name: 'area/basic', vseed: config_0 },
@@ -212,16 +213,17 @@ const cases = [
   { name: 'sunburst/combination', vseed: config_97 },
   { name: 'sunburst/encoding', vseed: config_98 },
   { name: 'table/basic', vseed: config_99 },
-  { name: 'table/example-2', vseed: config_100 },
-  { name: 'table/example-3', vseed: config_101 },
-  { name: 'table/example-4', vseed: config_102 },
-  { name: 'table/layout-and-empty-values', vseed: config_103 },
-  { name: 'treeMap/basic', vseed: config_104 },
-  { name: 'treeMap/combination', vseed: config_105 },
-  { name: 'treeMap/encoding', vseed: config_106 },
-  { name: 'waterfall/basic', vseed: config_107 },
-  { name: 'waterfall/pivot', vseed: config_108 },
-  { name: 'waterfall/stacked', vseed: config_109 }
+  { name: 'table/column-profile', vseed: config_100 },
+  { name: 'table/example-2', vseed: config_101 },
+  { name: 'table/example-3', vseed: config_102 },
+  { name: 'table/example-4', vseed: config_103 },
+  { name: 'table/layout-and-empty-values', vseed: config_104 },
+  { name: 'treeMap/basic', vseed: config_105 },
+  { name: 'treeMap/combination', vseed: config_106 },
+  { name: 'treeMap/encoding', vseed: config_107 },
+  { name: 'waterfall/basic', vseed: config_108 },
+  { name: 'waterfall/pivot', vseed: config_109 },
+  { name: 'waterfall/stacked', vseed: config_110 }
 ]
 
 describe('chartType', () => {

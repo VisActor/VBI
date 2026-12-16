@@ -55,6 +55,12 @@ export const zTableConfig = z.object({
       maxColor: z.string().optional(),
     })
     .nullish(),
+
+  // column profile row
+  profileBarColor: z.string().nullish(),
+  profileMissingColor: z.string().nullish(),
+  profileMutedColor: z.string().nullish(),
+  profileBackgroundColor: z.string().nullish(),
 })
 
 export type TableConfig = z.infer<typeof zTableConfig>

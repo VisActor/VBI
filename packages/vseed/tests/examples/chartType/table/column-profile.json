@@ -1,0 +1,98 @@
+{
+  "name": "Column Profile Table",
+  "description": "Table with a frozen column profile first row showing category frequencies and native VChart numeric distribution histograms.",
+  "vseed": {
+    "chartType": "table",
+    "dataset": [
+      { "country": "Afghanistan", "status": "Developing", "year": 2015, "lifeExpectancy": 65.0, "adultMortality": 263 },
+      { "country": "Albania", "status": "Developing", "year": 2015, "lifeExpectancy": 77.8, "adultMortality": 74 },
+      { "country": "Australia", "status": "Developed", "year": 2015, "lifeExpectancy": 82.8, "adultMortality": 59 },
+      { "country": "Japan", "status": "Developed", "year": 2015, "lifeExpectancy": 83.7, "adultMortality": 55 },
+      { "country": "Sweden", "status": "Developed", "year": 2014, "lifeExpectancy": 82.3, "adultMortality": 54 }
+    ],
+    "dimensions": [
+      { "id": "country", "alias": "Country", "width": 200 },
+      { "id": "status", "alias": "Status", "width": 190 }
+    ],
+    "measures": [
+      { "id": "year", "alias": "Year", "width": 150 },
+      { "id": "lifeExpectancy", "alias": "Life Expectancy", "width": 170 },
+      { "id": "adultMortality", "alias": "Adult Mortality", "width": 170 }
+    ],
+    "totals": "avg",
+    "profile": {
+      "rowCount": 2938,
+      "columns": {
+        "country": {
+          "type": "string",
+          "validCount": 2938,
+          "missingCount": 0,
+          "distinctCount": 193,
+          "top": [
+            { "value": "Afghanistan", "count": 16 },
+            { "value": "Albania", "count": 16 },
+            { "value": "Algeria", "count": 16 }
+          ],
+          "otherCount": 2890
+        },
+        "status": {
+          "type": "string",
+          "validCount": 2938,
+          "missingCount": 0,
+          "distinctCount": 2,
+          "top": [
+            { "value": "Developing", "count": 2426 },
+            { "value": "Developed", "count": 512 }
+          ],
+          "otherCount": 0
+        },
+        "year": {
+          "type": "number",
+          "validCount": 2938,
+          "missingCount": 0,
+          "min": 2000,
+          "max": 2015,
+          "bins": [
+            { "min": 2000, "max": 2000, "count": 183 },
+            { "min": 2003, "max": 2003, "count": 183 },
+            { "min": 2006, "max": 2006, "count": 183 },
+            { "min": 2009, "max": 2009, "count": 183 },
+            { "min": 2012, "max": 2012, "count": 183 },
+            { "min": 2013, "max": 2013, "count": 193 },
+            { "min": 2015, "max": 2015, "count": 183 }
+          ]
+        },
+        "lifeExpectancy": {
+          "type": "number",
+          "validCount": 2928,
+          "missingCount": 10,
+          "min": 36.3,
+          "max": 89,
+          "bins": [
+            { "min": 36.3, "max": 45.1, "count": 48 },
+            { "min": 45.1, "max": 53.9, "count": 215 },
+            { "min": 53.9, "max": 62.7, "count": 460 },
+            { "min": 62.7, "max": 71.5, "count": 690 },
+            { "min": 71.5, "max": 80.3, "count": 1245 },
+            { "min": 80.3, "max": 89, "count": 270 }
+          ]
+        },
+        "adultMortality": {
+          "type": "number",
+          "validCount": 2928,
+          "missingCount": 10,
+          "min": 1,
+          "max": 723,
+          "bins": [
+            { "min": 1, "max": 121.3, "count": 1180 },
+            { "min": 121.3, "max": 241.7, "count": 1120 },
+            { "min": 241.7, "max": 362, "count": 410 },
+            { "min": 362, "max": 482.3, "count": 145 },
+            { "min": 482.3, "max": 602.7, "count": 53 },
+            { "min": 602.7, "max": 723, "count": 20 }
+          ]
+        }
+      }
+    }
+  }
+}

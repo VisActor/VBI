@@ -51,6 +51,7 @@ export interface ColumnProfile {
   min?: number
   max?: number
   bins?: ProfileBin[]
+  distinctCount?: number
   top?: { value: string; count: number }[]
   otherCount?: number
 }

@@ -1339,6 +1339,62 @@ prepare() 阶段写入，运行时只读
 
 
 
+## profile
+
+**Type:** `TableProfile | undefined`
+
+:::note{title=描述}
+表格列概况统计首行数据与展示配置；由外部提供预计算统计结果，VSeed 负责冻结首行、数值直方图与分类频次呈现
+
+:::
+
+
+### rowCount
+
+**Type:** `number`
+
+:::note{title=描述}
+统计范围内的总记录数
+
+:::
+
+### columns
+
+**Type:** `Record`
+
+:::note{title=描述}
+按列 ID（对应 dimension.id / measure.id）映射的列概况数据
+
+:::
+
+### topK
+
+**Type:** `number | undefined`
+
+:::note{title=描述}
+分类列展示的高频项上限（不含“其他”与“缺失值”行）
+
+:::
+
+### height
+
+**Type:** `number | undefined`
+
+:::note{title=描述}
+统计首行行高，单位为 px
+
+:::
+
+### showMissing
+
+**Type:** `boolean | undefined`
+
+:::note{title=描述}
+是否展示缺失值分布或缺失行
+
+:::
+
+
 ## widthMode
 
 **Type:** `"standard" | "adaptive" | "autoWidth" | undefined`

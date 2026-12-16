@@ -145,8 +145,10 @@ describe('detail query compilation and execution', () => {
     const expected = [20, 10, 10].map((value) => ({ [region]: 'East', [sum]: value, [avg]: value }))
     expect((await dataset.query(detail as VQueryDSL<Record<string, string | number>>)).dataset).toEqual(expected)
     expect((await chart.query()).dataset).toEqual(expected)
-    expect((await chart.buildVSeed()).dataset).toEqual(expected)
-    expect(query).toHaveBeenCalledTimes(3)
+    const tableSeed = await chart.buildVSeed()
+    expect(tableSeed.dataset).toEqual(expected)
+    expect((tableSeed as { profile?: { rowCount: number } }).profile?.rowCount).toBe(3)
+    expect(query.mock.calls.filter(([request]) => !request.queryDSL.from)).toHaveLength(3)
     chart.queryMode.setMode('aggregate')
     expect(chart.buildVQuery()).toEqual(aggregate)
   })
@@ -194,9 +196,12 @@ describe('detail query compilation and execution', () => {
     const detail = await pending
     expect(detail.dataset).toHaveLength(6)
     expect(aggregate.dataset).toHaveLength(2)
-    expect(query).toHaveBeenCalledTimes(2)
-    expect(query.mock.calls[0][0].queryDSL).toHaveProperty('groupBy')
-    expect(query.mock.calls[1][0].queryDSL).not.toHaveProperty('groupBy')
+    expect((detail as { profile?: { rowCount: number } }).profile?.rowCount).toBe(6)
+    expect((aggregate as { profile?: { rowCount: number } }).profile?.rowCount).toBe(2)
+    const primaryCalls = query.mock.calls.filter(([request]) => !request.queryDSL.from)
+    expect(primaryCalls).toHaveLength(2)
+    expect(primaryCalls[0][0].queryDSL).toHaveProperty('groupBy')
+    expect(primaryCalls[1][0].queryDSL).not.toHaveProperty('groupBy')
   })
 
   for (const type of ['bar', 'scatter', 'pivotTable']) {

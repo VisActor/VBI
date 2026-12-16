@@ -11,6 +11,7 @@ import {
   tableThemeStyle,
   selectionStyle,
   tableBodyCell,
+  tableColumnProfile,
 } from '../pipes'
 
 export const tableSpecPipeline: SpecPipeline = [
@@ -25,4 +26,5 @@ export const tableSpecPipeline: SpecPipeline = [
   tableThemeStyle,
   selectionStyle,
   tableBodyCell,
+  tableColumnProfile,
 ]

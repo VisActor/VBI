@@ -149,6 +149,10 @@ const getTablePatch = (tokens: TokenThemeDefinition) => {
       minColor: tokens.linearColorScheme[0],
       maxColor: tokens.linearColorScheme[1],
     },
+    profileBarColor: accentColor,
+    profileMissingColor: tokens.negativeColor || '#c64a3f',
+    profileMutedColor: tokens.textSecondary,
+    profileBackgroundColor: tokens.tableHeaderBackgroundColor || tokens.surfaceColor || undefined,
   }
 }
 

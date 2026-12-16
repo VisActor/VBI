@@ -14,11 +14,13 @@ import { execFileSync } from 'node:child_process'
 const suite = fileURLToPath(new URL('../__tests__/visual', import.meta.url))
 test('清单包含已登记用例，非法参数和结果漏项/重复项拒绝', async () => {
   const cases = await loadCases(suite)
-  assert.equal(cases.length, 7)
+  assert.equal(cases.length, 9)
   assert.equal(selectCases(cases, { case: 'table-select' })[0].id, 'table-select')
   assert.equal(selectCases(cases, { case: 'waterfall' })[0].id, 'waterfall')
   assert.equal(selectCases(cases, { case: 'gauge' })[0].id, 'gauge')
   assert.equal(selectCases(cases, { case: 'gauge-segment' })[0].id, 'gauge-segment')
+  assert.equal(selectCases(cases, { case: 'pivot-chart-header-wrap' })[0].id, 'pivot-chart-header-wrap')
+  assert.equal(selectCases(cases, { case: 'table-profile' })[0].id, 'table-profile')
   for (const args of [
     ['--offline'],
     ['--baseline', 'abc'],

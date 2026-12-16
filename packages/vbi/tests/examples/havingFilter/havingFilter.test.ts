@@ -1959,6 +1959,66 @@ describe('chart / HavingFilter', () => {
             "id": "49f3b33d-4ede-436c-8be9-a51619236916",
           },
         ],
+        "profile": {
+          "columns": {
+            "49f3b33d-4ede-436c-8be9-a51619236916": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 441,
+                  "min": 441,
+                },
+                {
+                  "count": 1,
+                  "max": 643,
+                  "min": 643,
+                },
+              ],
+              "max": 643,
+              "min": 441,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 2,
+            },
+            "a5ba6c4a-31dc-4b2c-a38f-9f23c2bbe850": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 598623.2070000004,
+                  "min": 598623.2070000004,
+                },
+                {
+                  "count": 1,
+                  "max": 870384.3609999999,
+                  "min": 870384.3609999999,
+                },
+              ],
+              "max": 870384.3609999999,
+              "min": 598623.2070000004,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 2,
+            },
+            "c3583433-a2cc-4234-85ff-75ae2472b674": {
+              "distinctCount": 2,
+              "missingCount": 0,
+              "otherCount": 0,
+              "top": [
+                {
+                  "count": 1,
+                  "value": "中南",
+                },
+                {
+                  "count": 1,
+                  "value": "华东",
+                },
+              ],
+              "type": "string",
+              "validCount": 2,
+            },
+          },
+          "rowCount": 2,
+        },
         "theme": "light",
       }
     `)

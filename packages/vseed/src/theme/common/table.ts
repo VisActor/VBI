@@ -37,6 +37,11 @@ export const getLightTableConfig = () => ({
   backgroundColor: 'transparent',
 
   barAxisColor: '#9EAFC6',
+
+  profileBarColor: '#8D72F6',
+  profileMissingColor: '#c64a3f',
+  profileMutedColor: '#64748b',
+  profileBackgroundColor: '#f8f9fb',
 })
 
 export const getDarkTableConfig = () => ({
@@ -55,6 +60,11 @@ export const getDarkTableConfig = () => ({
   selectedBorderColor: '#3073f2',
   selectedBackgroundColor: '#4284ff33',
   barAxisColor: '#9EAFC6',
+
+  profileBarColor: '#5766EC',
+  profileMissingColor: '#f87171',
+  profileMutedColor: '#9ca3af',
+  profileBackgroundColor: '#2c2f34',
 })
 
 const pickPivotChartGridConfig = (tableConfig: any) => {

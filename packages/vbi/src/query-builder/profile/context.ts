@@ -9,6 +9,27 @@ export interface ProfileContext {
   query: (queryDSL: Omit<VQueryDSL, 'from'>) => Promise<VBIQueryResult['dataset']>
 }
 
+export interface QueryExecutionContext {
+  schema: DatasetColumn[]
+  query: (queryDSL: VQueryDSL) => Promise<VBIQueryResult>
+}
+
+export const createProfileContextFromQuery = async (
+  queryDSL: unknown,
+  context: QueryExecutionContext,
+  signal?: AbortSignal,
+): Promise<ProfileContext> => {
+  signal?.throwIfAborted()
+  const snapshot = structuredClone(queryDSL)
+  const vquery: typeof VQueryModule = await import('@visactor/vquery')
+  vquery.validateQuery(snapshot)
+  vquery.validateQuery(snapshot, context.schema)
+  return {
+    columns: vquery.getQuerySchema(snapshot, context.schema),
+    query: async (profileQueryDSL) => (await context.query({ ...profileQueryDSL, from: snapshot })).dataset,
+  }
+}
+
 /** @description 固定查询快照与连接，所有统计通过同一个 Connector 执行 Query DSL。 */
 export const createProfileContext = async (
   queryDSL: unknown,
@@ -25,7 +46,7 @@ export const createProfileContext = async (
   vquery.validateQuery(snapshot, schema as DatasetColumn[])
   return {
     columns: vquery.getQuerySchema(snapshot, schema as DatasetColumn[]),
-    query: async (queryDSL) => (await context.query({ ...queryDSL, from: snapshot })).dataset,
+    query: async (profileQueryDSL) => (await context.query({ ...profileQueryDSL, from: snapshot })).dataset,
   }
 }
 

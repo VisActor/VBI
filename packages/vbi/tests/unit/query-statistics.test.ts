@@ -62,6 +62,7 @@ it('profiles numeric ranges and bounded category frequencies through SQL, with n
         type: 'string',
         validCount: 4,
         missingCount: 2,
+        distinctCount: 3,
         top: [
           { value: 'a', count: 2 },
           { value: 'b', count: 1 },
@@ -194,7 +195,16 @@ it('validates options and rejects malformed aggregate data without falling back 
   }
   let call = 0
   builder.adapters.buildVQuery = () => ({ select: ['s'] })
-  connector.query = async () => ({ dataset: ++call === 1 ? [{ rows: 1, valid_0: 1 }] : [{ value: 2, count: 1 }] })
+  for (const row of [
+    { rows: 1, valid_0: 1, count_distinct_0: 0 },
+    { rows: 1, valid_0: 1, count_distinct_0: 2 },
+  ]) {
+    connector.query = async () => ({ dataset: [row] })
+    await expect(builder.queryProfile()).rejects.toThrow('Statistics count out of range')
+  }
+  connector.query = async () => ({
+    dataset: ++call === 1 ? [{ rows: 1, valid_0: 1, count_distinct_0: 1 }] : [{ value: 2, count: 1 }],
+  })
   await expect(builder.queryProfile()).rejects.toThrow('Invalid category')
 })
 
@@ -251,7 +261,7 @@ it('checks cancellation before delivering assembled profile and bins results', a
 it('rejects inconsistent multi-query statistics rather than returning negative categories or incomplete bins', async () => {
   const { builder, connector } = await setup([{ n: 1, s: 'a' }])
   for (const [field, options, summary, detail] of [
-    ['s', {}, { rows: 1, valid_0: 1 }, [{ value: 'a', count: 2 }]],
+    ['s', {}, { rows: 1, valid_0: 1, count_distinct_0: 1 }, [{ value: 'a', count: 2 }]],
     ['n', {}, { rows: 2, valid_0: 2, min_0: 1, max_0: 2, count_distinct_0: 2 }, [{ value: 1, count: 1 }]],
     [
       'n',

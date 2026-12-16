@@ -57,10 +57,35 @@ async function initializedSurface(
   }
 }
 
+function hasVChartColumn(columns: unknown): boolean {
+  if (!Array.isArray(columns)) {
+    return false
+  }
+  return columns.some((column) => {
+    if (!column || typeof column !== 'object') {
+      return false
+    }
+    const candidate = column as { chartModule?: unknown; columns?: unknown }
+    return candidate.chartModule === 'vchart' || hasVChartColumn(candidate.columns)
+  })
+}
+
+async function ensureVChartModule(spec: RenderSpec) {
+  if (!hasVChartColumn((spec as ListTableConstructorOptions).columns)) {
+    return
+  }
+  const { default: VChart } = await import('@visactor/vchart')
+  register.chartModule('vchart', VChart)
+}
+
 export async function createTable(container: HTMLElement, kind: Exclude<RendererKind, 'chart'>, spec: RenderSpec) {
   if (kind === 'list') {
+    await ensureVChartModule(spec)
     const table = new ListTable(container, spec as ListTableConstructorOptions)
-    return initializedSurface(table, (next) => table.updateOption(next as ListTableConstructorOptions))
+    return initializedSurface(table, async (next) => {
+      await ensureVChartModule(next)
+      return table.updateOption(next as ListTableConstructorOptions)
+    })
   }
   if (kind === 'pivotTable') {
     const table = new PivotTable(container, spec as PivotTableConstructorOptions)

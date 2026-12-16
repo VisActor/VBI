@@ -1,5 +1,5 @@
 import { type Locale } from '../../i18n'
-import type { BodyCellStyle, DimensionTree, MeasureTree, Page, TotalType } from '../../properties'
+import type { BodyCellStyle, DimensionTree, MeasureTree, Page, TableProfile, TotalType } from '../../properties'
 import { type BackgroundColor, type Dataset, type Theme } from '../../properties'
 /**
  * @description 表格，适用于详细数据展示场景，行列分明，便于查看具体数值
@@ -137,6 +137,11 @@ export interface Table {
    * @example 'sum'
    */
   totals?: TotalType
+
+  /**
+   * @description 表格列概况统计首行数据与展示配置；由外部提供预计算统计结果，VSeed 负责冻结首行、数值直方图与分类频次呈现
+   */
+  profile?: TableProfile
 
   /**
    * @description 表格宽度的计算方式

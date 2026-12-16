@@ -224,6 +224,7 @@ describe('query / QueryProfile', () => {
         {
           "columns": {
             "productType": {
+              "distinctCount": 3,
               "missingCount": 0,
               "otherCount": 2028,
               "top": [
@@ -370,6 +371,7 @@ describe('query / QueryProfile', () => {
           "profile": {
             "columns": {
               "productType": {
+                "distinctCount": 3,
                 "missingCount": 0,
                 "otherCount": 5,
                 "top": [

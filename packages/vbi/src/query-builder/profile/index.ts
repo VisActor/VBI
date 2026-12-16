@@ -22,7 +22,13 @@ export const queryProfile = async (context: ProfileContext, options: ProfileOpti
       columns[column.name] = { type: 'number', validCount, missingCount, min, max, bins }
     } else {
       const category = await queryCategory(context, summary, topK, options.emptyString)
-      columns[column.name] = { type: 'string', validCount, missingCount, ...category }
+      columns[column.name] = {
+        type: 'string',
+        validCount,
+        missingCount,
+        distinctCount: summary.distinctCount,
+        ...category,
+      }
     }
   }
   return { rowCount, columns }

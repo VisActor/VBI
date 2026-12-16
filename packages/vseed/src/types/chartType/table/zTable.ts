@@ -9,6 +9,7 @@ import {
   zTheme,
   zTotalType,
   zTableLayout,
+  zTableProfile,
 } from '../../properties'
 import { zPage } from '../../properties/page'
 export const zTable = z.object({
@@ -36,6 +37,7 @@ export const zTable = z.object({
   bodyCellStyle: z.array(zBodyCellStyle).or(zBodyCellStyle).nullish(),
 
   totals: zTotalType.nullish(),
+  profile: zTableProfile.nullish(),
   emptyCellText: z.string().nullish(),
 
   theme: zTheme.nullish(),

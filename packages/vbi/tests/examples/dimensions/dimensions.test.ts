@@ -173,6 +173,61 @@ describe('chart / Dimensions', () => {
             "id": "id-1",
           },
         ],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 2931056.4149999986,
+                  "min": 2931056.4149999986,
+                },
+                {
+                  "count": 1,
+                  "max": 3431919.4629999986,
+                  "min": 3431919.4629999986,
+                },
+                {
+                  "count": 1,
+                  "max": 4243539.8599999985,
+                  "min": 4243539.8599999985,
+                },
+                {
+                  "count": 1,
+                  "max": 5462438.386999988,
+                  "min": 5462438.386999988,
+                },
+              ],
+              "max": 5462438.386999988,
+              "min": 2931056.4149999986,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 4,
+            },
+            "id-2": {
+              "distinctCount": 4,
+              "missingCount": 0,
+              "otherCount": 1,
+              "top": [
+                {
+                  "count": 1,
+                  "value": "2016",
+                },
+                {
+                  "count": 1,
+                  "value": "2017",
+                },
+                {
+                  "count": 1,
+                  "value": "2018",
+                },
+              ],
+              "type": "string",
+              "validCount": 4,
+            },
+          },
+          "rowCount": 4,
+        },
         "theme": "light",
       }
     `)
@@ -291,6 +346,32 @@ describe('chart / Dimensions', () => {
         ],
         "locale": "zh-CN",
         "measures": [],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "distinctCount": 3,
+              "missingCount": 0,
+              "otherCount": 0,
+              "top": [
+                {
+                  "count": 1,
+                  "value": "办公用品",
+                },
+                {
+                  "count": 1,
+                  "value": "家具",
+                },
+                {
+                  "count": 1,
+                  "value": "技术",
+                },
+              ],
+              "type": "string",
+              "validCount": 3,
+            },
+          },
+          "rowCount": 3,
+        },
         "theme": "light",
       }
     `)
@@ -500,6 +581,45 @@ describe('chart / Dimensions', () => {
         ],
         "locale": "zh-CN",
         "measures": [],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "distinctCount": 1,
+              "missingCount": 0,
+              "otherCount": 0,
+              "top": [
+                {
+                  "count": 20,
+                  "value": "办公用品",
+                },
+              ],
+              "type": "string",
+              "validCount": 20,
+            },
+            "id-2": {
+              "distinctCount": 20,
+              "missingCount": 0,
+              "otherCount": 17,
+              "top": [
+                {
+                  "count": 1,
+                  "value": "上海",
+                },
+                {
+                  "count": 1,
+                  "value": "云南",
+                },
+                {
+                  "count": 1,
+                  "value": "内蒙古",
+                },
+              ],
+              "type": "string",
+              "validCount": 20,
+            },
+          },
+          "rowCount": 20,
+        },
         "theme": "light",
       }
     `)
@@ -771,6 +891,158 @@ describe('chart / Dimensions', () => {
             "id": "id-1",
           },
         ],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 65768.612,
+                  "min": 65768.612,
+                },
+                {
+                  "count": 1,
+                  "max": 71784.10400000002,
+                  "min": 71784.10400000002,
+                },
+                {
+                  "count": 1,
+                  "max": 73930.72400000002,
+                  "min": 73930.72400000002,
+                },
+                {
+                  "count": 1,
+                  "max": 99761.45199999999,
+                  "min": 99761.45199999999,
+                },
+                {
+                  "count": 1,
+                  "max": 100961.07699999999,
+                  "min": 100961.07699999999,
+                },
+                {
+                  "count": 1,
+                  "max": 122472.36400000005,
+                  "min": 122472.36400000005,
+                },
+                {
+                  "count": 1,
+                  "max": 146340.09599999993,
+                  "min": 146340.09599999993,
+                },
+                {
+                  "count": 1,
+                  "max": 155194.30500000002,
+                  "min": 155194.30500000002,
+                },
+                {
+                  "count": 1,
+                  "max": 163742.19400000005,
+                  "min": 163742.19400000005,
+                },
+                {
+                  "count": 1,
+                  "max": 176753.35299999997,
+                  "min": 176753.35299999997,
+                },
+                {
+                  "count": 1,
+                  "max": 181868.45600000003,
+                  "min": 181868.45600000003,
+                },
+                {
+                  "count": 1,
+                  "max": 186838.274,
+                  "min": 186838.274,
+                },
+                {
+                  "count": 1,
+                  "max": 200039.616,
+                  "min": 200039.616,
+                },
+                {
+                  "count": 1,
+                  "max": 205112.1240000001,
+                  "min": 205112.1240000001,
+                },
+                {
+                  "count": 1,
+                  "max": 209217.869,
+                  "min": 209217.869,
+                },
+                {
+                  "count": 1,
+                  "max": 226991.00199999992,
+                  "min": 226991.00199999992,
+                },
+                {
+                  "count": 1,
+                  "max": 231538.68499999982,
+                  "min": 231538.68499999982,
+                },
+                {
+                  "count": 1,
+                  "max": 235864.55199999994,
+                  "min": 235864.55199999994,
+                },
+                {
+                  "count": 1,
+                  "max": 255989.503,
+                  "min": 255989.503,
+                },
+                {
+                  "count": 1,
+                  "max": 272311.2490000001,
+                  "min": 272311.2490000001,
+                },
+              ],
+              "max": 272311.2490000001,
+              "min": 65768.612,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 20,
+            },
+            "id-2": {
+              "distinctCount": 2,
+              "missingCount": 0,
+              "otherCount": 0,
+              "top": [
+                {
+                  "count": 16,
+                  "value": "东北",
+                },
+                {
+                  "count": 4,
+                  "value": "中南",
+                },
+              ],
+              "type": "string",
+              "validCount": 20,
+            },
+            "id-3": {
+              "distinctCount": 16,
+              "missingCount": 0,
+              "otherCount": 14,
+              "top": [
+                {
+                  "count": 2,
+                  "value": "2016-Q1",
+                },
+                {
+                  "count": 2,
+                  "value": "2016-Q2",
+                },
+                {
+                  "count": 2,
+                  "value": "2016-Q3",
+                },
+              ],
+              "type": "string",
+              "validCount": 20,
+            },
+          },
+          "rowCount": 20,
+        },
         "theme": "light",
       }
     `)
@@ -945,6 +1217,32 @@ describe('chart / Dimensions', () => {
         ],
         "locale": "zh-CN",
         "measures": [],
+        "profile": {
+          "columns": {
+            "id-2": {
+              "distinctCount": 20,
+              "missingCount": 0,
+              "otherCount": 17,
+              "top": [
+                {
+                  "count": 1,
+                  "value": "上海",
+                },
+                {
+                  "count": 1,
+                  "value": "云南",
+                },
+                {
+                  "count": 1,
+                  "value": "内蒙古",
+                },
+              ],
+              "type": "string",
+              "validCount": 20,
+            },
+          },
+          "rowCount": 20,
+        },
         "theme": "light",
       }
     `)
@@ -1176,6 +1474,141 @@ describe('chart / Dimensions', () => {
             "id": "id-1",
           },
         ],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "bins": [
+                {
+                  "count": 1,
+                  "max": 96052.85200000001,
+                  "min": 96052.85200000001,
+                },
+                {
+                  "count": 1,
+                  "max": 104936.37,
+                  "min": 104936.37,
+                },
+                {
+                  "count": 1,
+                  "max": 117715.50000000006,
+                  "min": 117715.50000000006,
+                },
+                {
+                  "count": 1,
+                  "max": 128719.24800000008,
+                  "min": 128719.24800000008,
+                },
+                {
+                  "count": 1,
+                  "max": 140050.918,
+                  "min": 140050.918,
+                },
+                {
+                  "count": 1,
+                  "max": 167173.72700000007,
+                  "min": 167173.72700000007,
+                },
+                {
+                  "count": 1,
+                  "max": 173124.53900000002,
+                  "min": 173124.53900000002,
+                },
+                {
+                  "count": 1,
+                  "max": 178725.02200000006,
+                  "min": 178725.02200000006,
+                },
+                {
+                  "count": 1,
+                  "max": 194867.50500000003,
+                  "min": 194867.50500000003,
+                },
+                {
+                  "count": 1,
+                  "max": 231597.61799999993,
+                  "min": 231597.61799999993,
+                },
+                {
+                  "count": 1,
+                  "max": 232199.1070000001,
+                  "min": 232199.1070000001,
+                },
+                {
+                  "count": 1,
+                  "max": 283747.2890000001,
+                  "min": 283747.2890000001,
+                },
+                {
+                  "count": 1,
+                  "max": 316692.012,
+                  "min": 316692.012,
+                },
+                {
+                  "count": 1,
+                  "max": 320606.16699999996,
+                  "min": 320606.16699999996,
+                },
+                {
+                  "count": 1,
+                  "max": 339729.69799999986,
+                  "min": 339729.69799999986,
+                },
+                {
+                  "count": 1,
+                  "max": 342142.15000000014,
+                  "min": 342142.15000000014,
+                },
+                {
+                  "count": 1,
+                  "max": 343329.7279999998,
+                  "min": 343329.7279999998,
+                },
+                {
+                  "count": 1,
+                  "max": 356128.50699999987,
+                  "min": 356128.50699999987,
+                },
+                {
+                  "count": 1,
+                  "max": 425111.89699999994,
+                  "min": 425111.89699999994,
+                },
+                {
+                  "count": 1,
+                  "max": 428335.74700000015,
+                  "min": 428335.74700000015,
+                },
+              ],
+              "max": 428335.74700000015,
+              "min": 96052.85200000001,
+              "missingCount": 0,
+              "type": "number",
+              "validCount": 20,
+            },
+            "id-2": {
+              "distinctCount": 20,
+              "missingCount": 0,
+              "otherCount": 17,
+              "top": [
+                {
+                  "count": 1,
+                  "value": "2016-01",
+                },
+                {
+                  "count": 1,
+                  "value": "2016-02",
+                },
+                {
+                  "count": 1,
+                  "value": "2016-03",
+                },
+              ],
+              "type": "string",
+              "validCount": 20,
+            },
+          },
+          "rowCount": 20,
+        },
         "theme": "light",
       }
     `)
@@ -1296,6 +1729,32 @@ describe('chart / Dimensions', () => {
         ],
         "locale": "zh-CN",
         "measures": [],
+        "profile": {
+          "columns": {
+            "id-1": {
+              "distinctCount": 3,
+              "missingCount": 0,
+              "otherCount": 0,
+              "top": [
+                {
+                  "count": 1,
+                  "value": "办公用品",
+                },
+                {
+                  "count": 1,
+                  "value": "家具",
+                },
+                {
+                  "count": 1,
+                  "value": "技术",
+                },
+              ],
+              "type": "string",
+              "validCount": 3,
+            },
+          },
+          "rowCount": 3,
+        },
         "theme": "light",
       }
     `)

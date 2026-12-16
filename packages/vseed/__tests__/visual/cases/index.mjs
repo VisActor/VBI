@@ -35,6 +35,16 @@ export const cases = [
     purpose: 'VSeed DSL 生成分段仪表盘多段构成、离散图例、指针与中心指标并实际绘制',
     file: './gauge-segment.mjs',
   },
+  {
+    id: 'pivot-chart-header-wrap',
+    purpose: '透视图行表头列宽缩窄后按多行换行展示而非省略',
+    file: './pivot-chart-header-wrap.mjs',
+  },
+  {
+    id: 'table-profile',
+    purpose: '表格统计首行展示分类 Top-K、原生 VChart 数值分布直方图并与底部汇总行共存',
+    file: './table-profile.mjs',
+  },
 ]
 /** Node 与浏览器读取相同冻结模块。 */
 export function loadCase(item) {
