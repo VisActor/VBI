@@ -1,0 +1,26 @@
+[
+  {
+    "type": "dir",
+    "name": "light-dashboard",
+    "label": "轻量 Dashboard",
+    "collapsed": true
+  },
+  {
+    "type": "dir",
+    "name": "map-dashboard",
+    "label": "地图 Dashboard",
+    "collapsed": true
+  },
+  {
+    "type": "dir",
+    "name": "map3d-dashboard",
+    "label": "三维地图 Dashboard",
+    "collapsed": true
+  },
+  {
+    "type": "dir",
+    "name": "chart-editor",
+    "label": "图表编辑器",
+    "collapsed": true
+  }
+]

@@ -8,7 +8,7 @@ hero:
   actions:
     - theme: brand
       text: 查看示例
-      link: /examples/light-dashboard/
+      link: /examples/chart-editor
     - theme: alt
       text: Github
       link: https://github.com/visactor/vbi
