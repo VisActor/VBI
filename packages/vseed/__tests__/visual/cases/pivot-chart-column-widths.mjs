@@ -1,6 +1,6 @@
 import { assertionError } from '../assertions.mjs'
 
-/** 透视柱图通过 columnWidths 分别设置行表头字段列宽与按列路径展开的分面列宽。 */
+/** 透视柱图通过 columnWidths 规则分别设置行表头字段宽与按列维度取值展开的分面列宽。 */
 export function createSpec() {
   return {
     chartType: 'column',
@@ -24,14 +24,12 @@ export function createSpec() {
       { id: 'region', encoding: 'column' },
     ],
     measures: [{ id: 'sales', encoding: 'yAxis' }],
-    columnWidths: {
-      byField: { customer_type: 120 },
-      byPath: [
-        { path: [{ dimensionId: 'region', value: '华东' }], width: 320 },
-        { path: [{ dimensionId: 'region', value: '华北' }], width: 220 },
-        { path: [{ dimensionId: 'region', value: '华南' }], width: 260 },
-      ],
-    },
+    columnWidths: [
+      { field: 'customer_type', width: 120 },
+      { columns: { region: '华东' }, width: 320 },
+      { columns: { region: '华北' }, width: 220 },
+      { columns: { region: '华南' }, width: 260 },
+    ],
   }
 }
 

@@ -1,45 +1,43 @@
 /**
- * @description 透视展开列的单段语义路径（存原始字段 ID 与原始值，不依赖列下标与展示别名）
+ * @description 表格、透视表与透视图通用的语义化列宽规则
  */
-export type ColumnWidthPathItem =
+export type ColumnWidth =
   | {
-      /** 维度字段 ID */
-      dimensionId: string
-      /** 维度原始值 */
-      value: string | number
+      /**
+       * @description 目标字段 ID（普通表列、透视行表头维度、透视指标）
+       */
+      field: string
+      /**
+       * @description 可选：限定到透视列维度取值条件（键值对，顺序无关，如 { region: '华东' }）；不填时作用于该字段全部列
+       */
+      columns?: Record<string, string | number>
+      /**
+       * @description 列宽，单位 px
+       */
+      width: number
     }
   | {
-      /** 指标字段 ID */
-      measureId: string
+      /**
+       * @description 透视列维度取值条件（键值对，顺序无关，如 { region: '华东' }），作用于该列路径下的全部展开列
+       */
+      columns: Record<string, string | number>
+      /**
+       * @description 列宽，单位 px
+       */
+      width: number
+    }
+  | {
+      /**
+       * @description 透视表或透视图虚拟「指标名称」行表头列
+       */
+      role: 'indicatorHeader'
+      /**
+       * @description 列宽，单位 px
+       */
+      width: number
     }
 
 /**
- * @description 透视表或透视图中按列路径指定的单列宽度覆盖（按路径维度集合无序匹配，换序不失效，增删列维度自动回退）
+ * @description 表格、透视表与透视图通用的语义化列宽规则列表（高特异性规则优先，同优先级后者覆盖前者）
  */
-export type ColumnWidthByPath = {
-  /** 列路径 */
-  path: ColumnWidthPathItem[]
-  /** 列宽，单位 px */
-  width: number
-}
-
-/**
- * @description 表格、透视表与透视图通用的语义化列宽配置
- */
-export type ColumnWidths = {
-  /**
-   * @description 按字段唯一 ID 配置列宽（单位 px）：
-   * - 普通表：作用于任意维度或指标列
-   * - 透视表：作用于行维度列、列维度列及指标默认列宽
-   * - 透视图：作用于行维度列
-   */
-  byField?: Record<string, number>
-  /**
-   * @description 透视表或透视图中虚拟「指标名称」行表头列宽（单位 px）
-   */
-  indicatorHeaderWidth?: number
-  /**
-   * @description 透视表或透视图中按列维度展开后的单列宽度覆盖
-   */
-  byPath?: ColumnWidthByPath[]
-}
+export type ColumnWidths = ColumnWidth[]

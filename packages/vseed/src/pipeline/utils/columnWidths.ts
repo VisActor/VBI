@@ -4,7 +4,7 @@ import type {
   PivotTableConstructorOptions,
 } from '@visactor/vtable'
 import { FoldXMeasureId, FoldYMeasureId } from 'src/dataReshape/constant'
-import type { ColumnWidthByPath, ColumnWidths, Measures } from 'src/types'
+import type { ColumnWidth, ColumnWidths, Measures } from 'src/types'
 
 export type VTableDimensionPathItem = { dimensionKey: string; value: string | number } | { indicatorKey: string }
 
@@ -16,14 +16,22 @@ export type VTableColumnWidthConfigItem = {
 type PivotSpecLike = PivotTableConstructorOptions | PivotChartConstructorOptions
 
 export type ApplyPivotColumnWidthsOptions = {
-  /** Apply `byField` to `spec.columns` definitions (PivotTable). */
+  /** Apply field-level widths to `spec.columns` definitions (PivotTable). */
   applyToColumns?: boolean
-  /** Apply `byField` to `spec.indicators` definitions (PivotTable). */
+  /** Apply field-level widths to `spec.indicators` definitions (PivotTable). */
   applyToIndicators?: boolean
-  /** Reshaped measure groups for mapping `measureId` to reshaped `indicatorKey` (PivotChart). */
+  /** Reshaped measure groups for mapping `field` to reshaped `indicatorKey` (PivotChart). */
   reshapeMeasures?: Measures[]
   /** X-axis measure IDs used as values under `FoldXMeasureId` (multi-measure scatter PivotChart). */
   foldXMeasureIds?: string[]
+}
+
+type NormalizedColumnWidths = {
+  byField: Record<string, number>
+  hasFieldWidths: boolean
+  indicatorHeaderWidth?: number
+  specificColumnRules: Array<{ field: string; columns: Record<string, string | number>; width: number }>
+  groupColumnRules: Array<{ columns: Record<string, string | number>; width: number }>
 }
 
 const getDimensionKey = (item: string | { dimensionKey: string }) =>
@@ -32,15 +40,53 @@ const getDimensionKey = (item: string | { dimensionKey: string }) =>
 const getIndicatorKey = (item: string | { indicatorKey: string }) =>
   typeof item === 'string' ? item : item.indicatorKey
 
+function normalizeColumnWidths(rules?: ColumnWidths): NormalizedColumnWidths | undefined {
+  if (!rules?.length) {
+    return undefined
+  }
+
+  const byField: Record<string, number> = {}
+  let hasFieldWidths = false
+  let indicatorHeaderWidth: number | undefined
+  const specificColumnRules: NormalizedColumnWidths['specificColumnRules'] = []
+  const groupColumnRules: NormalizedColumnWidths['groupColumnRules'] = []
+
+  for (const rule of rules) {
+    if ('role' in rule) {
+      indicatorHeaderWidth = rule.width
+    } else if ('field' in rule) {
+      if (rule.columns !== undefined) {
+        specificColumnRules.push({ field: rule.field, columns: rule.columns, width: rule.width })
+      } else {
+        byField[rule.field] = rule.width
+        hasFieldWidths = true
+      }
+    } else {
+      groupColumnRules.push({ columns: rule.columns, width: rule.width })
+    }
+  }
+
+  return {
+    byField,
+    hasFieldWidths,
+    indicatorHeaderWidth,
+    specificColumnRules,
+    groupColumnRules,
+  }
+}
+
+const toDimensionItems = (columns: Record<string, string | number>): VTableDimensionPathItem[] =>
+  Object.entries(columns).map(([dimensionKey, value]) => ({ dimensionKey, value }))
+
 /**
- * Recursively apply `byField` widths to leaf columns of a ListTable spec without mutating input nodes.
+ * Recursively apply field-level rules to leaf columns of a ListTable spec without mutating input nodes.
  */
 export function applyListTableColumnWidths(
   spec: Partial<ListTableConstructorOptions>,
   columnWidths?: ColumnWidths,
 ): Partial<ListTableConstructorOptions> {
-  const byField = columnWidths?.byField
-  if (!byField || !Array.isArray(spec.columns)) {
+  const normalized = normalizeColumnWidths(columnWidths)
+  if (!normalized?.hasFieldWidths || !Array.isArray(spec.columns)) {
     return spec
   }
 
@@ -52,7 +98,7 @@ export function applyListTableColumnWidths(
           columns: mapColumns(col.columns),
         }
       }
-      const fieldWidth = typeof col.field === 'string' ? byField[col.field] : undefined
+      const fieldWidth = typeof col.field === 'string' ? normalized.byField[col.field] : undefined
       return fieldWidth == null ? col : { ...col, width: fieldWidth }
     })
 
@@ -73,7 +119,7 @@ export function buildIndicatorHeaderColWidth(
 }
 
 export function buildPivotColumnWidthConfig(
-  byPath: ColumnWidthByPath[] | undefined,
+  rules: ColumnWidth[] | undefined,
   options: {
     indicatorsAsCol: boolean
     indicatorKeys: string[]
@@ -82,84 +128,68 @@ export function buildPivotColumnWidthConfig(
     foldXMeasureIds?: string[]
   },
 ): VTableColumnWidthConfigItem[] | undefined {
-  if (!byPath?.length) {
+  const normalized = normalizeColumnWidths(rules)
+  if (!normalized || (!normalized.specificColumnRules.length && !normalized.groupColumnRules.length)) {
     return undefined
   }
 
   const { indicatorsAsCol, indicatorKeys, reshapeMeasures, hasFoldXMeasureCol = false, foldXMeasureIds = [] } = options
   const config: VTableColumnWidthConfigItem[] = []
 
-  for (const item of byPath) {
-    const dimensionItems: VTableDimensionPathItem[] = []
-    const measureIds: string[] = []
+  // VTable applies the first matching entry per column (_widthResizedColMap).
+  // Emit higher-specificity rules ({ field, columns }) before group rules ({ columns }),
+  // and traverse each bucket in reverse so later user rules override earlier ones.
+  for (let i = normalized.specificColumnRules.length - 1; i >= 0; i--) {
+    const rule = normalized.specificColumnRules[i]
+    const dimensionItems = toDimensionItems(rule.columns)
 
-    for (const segment of item.path) {
-      if ('dimensionId' in segment) {
-        dimensionItems.push({ dimensionKey: segment.dimensionId, value: segment.value })
-      } else {
-        measureIds.push(segment.measureId)
+    if (indicatorsAsCol) {
+      const matchedIndex = indicatorKeys.findIndex(
+        (indicatorKey, idx) =>
+          indicatorKey === rule.field || Boolean(reshapeMeasures?.[idx]?.some((m) => m.id === rule.field)),
+      )
+      if (matchedIndex >= 0) {
+        config.push({
+          dimensions: [...dimensionItems, { indicatorKey: indicatorKeys[matchedIndex] }],
+          width: rule.width,
+        })
       }
-    }
-
-    if (measureIds.length > 1) {
       continue
     }
 
-    if (indicatorsAsCol) {
-      if (measureIds.length === 1) {
-        const targetMeasureId = measureIds[0]
-        const matchedIndex = indicatorKeys.findIndex(
-          (indicatorKey, idx) =>
-            indicatorKey === targetMeasureId || Boolean(reshapeMeasures?.[idx]?.some((m) => m.id === targetMeasureId)),
-        )
-        if (matchedIndex < 0) {
-          continue
-        }
-        config.push({
-          dimensions: [...dimensionItems, { indicatorKey: indicatorKeys[matchedIndex] }],
-          width: item.width,
-        })
-        continue
-      }
+    if (hasFoldXMeasureCol && (foldXMeasureIds.length === 0 || foldXMeasureIds.includes(rule.field))) {
+      config.push({
+        dimensions: [...dimensionItems, { dimensionKey: FoldXMeasureId, value: rule.field }],
+        width: rule.width,
+      })
+    }
+  }
 
+  for (let i = normalized.groupColumnRules.length - 1; i >= 0; i--) {
+    const rule = normalized.groupColumnRules[i]
+    const dimensionItems = toDimensionItems(rule.columns)
+
+    if (indicatorsAsCol) {
       for (const indicatorKey of indicatorKeys) {
         config.push({
           dimensions: [...dimensionItems, { indicatorKey }],
-          width: item.width,
+          width: rule.width,
         })
       }
       continue
     }
 
-    if (hasFoldXMeasureCol) {
-      if (measureIds.length === 1) {
-        const targetMeasureId = measureIds[0]
-        if (foldXMeasureIds.length > 0 && !foldXMeasureIds.includes(targetMeasureId)) {
-          continue
-        }
+    if (hasFoldXMeasureCol && foldXMeasureIds.length > 0) {
+      for (const measureId of foldXMeasureIds) {
         config.push({
-          dimensions: [...dimensionItems, { dimensionKey: FoldXMeasureId, value: targetMeasureId }],
-          width: item.width,
+          dimensions: [...dimensionItems, { dimensionKey: FoldXMeasureId, value: measureId }],
+          width: rule.width,
         })
-        continue
       }
-
-      if (foldXMeasureIds.length > 0) {
-        for (const measureId of foldXMeasureIds) {
-          config.push({
-            dimensions: [...dimensionItems, { dimensionKey: FoldXMeasureId, value: measureId }],
-            width: item.width,
-          })
-        }
-        continue
-      }
-    }
-
-    if (measureIds.length > 0) {
       continue
     }
 
-    config.push({ dimensions: dimensionItems, width: item.width })
+    config.push({ dimensions: dimensionItems, width: rule.width })
   }
 
   return config.length > 0 ? config : undefined
@@ -167,33 +197,33 @@ export function buildPivotColumnWidthConfig(
 
 /**
  * Unified column-width application for both PivotTable and PivotChart specs:
- * - Row headers (`byField` + `FoldYMeasureId` -> `indicatorHeaderWidth`)
- * - Optional column dimensions & indicators (`byField`)
+ * - Row headers (`{ field }` + `FoldYMeasureId` -> `{ role: 'indicatorHeader' }`)
+ * - Optional column dimensions & indicators (`{ field }`)
  * - Virtual indicator-name row header (`defaultHeaderColWidth` when `hideIndicatorName === false`)
- * - Expanded column path overrides (`byPath` -> `columnWidthConfig`)
+ * - Expanded column rules (`{ field, columns }` / `{ columns }` -> `columnWidthConfig`)
  */
 export function applyPivotColumnWidths<T extends Partial<PivotSpecLike>>(
   spec: T,
   columnWidths?: ColumnWidths,
   options: ApplyPivotColumnWidthsOptions = {},
 ): T {
-  if (!columnWidths) {
+  const normalized = normalizeColumnWidths(columnWidths)
+  if (!normalized) {
     return spec
   }
 
   const { applyToColumns = false, applyToIndicators = false, reshapeMeasures, foldXMeasureIds } = options
-  const byField = columnWidths.byField
-  const indicatorHeaderWidth = columnWidths.indicatorHeaderWidth
+  const { byField, hasFieldWidths, indicatorHeaderWidth } = normalized
   const result = { ...spec } as Record<string, any>
 
   const rows = Array.isArray(result.rows) ? result.rows : []
   const columns = Array.isArray(result.columns) ? result.columns : []
   const indicators = Array.isArray(result.indicators) ? result.indicators : []
 
-  if (rows.length > 0 && (byField || indicatorHeaderWidth != null)) {
+  if (rows.length > 0 && (hasFieldWidths || indicatorHeaderWidth != null)) {
     result.rows = rows.map((row: any) => {
       const key = getDimensionKey(row)
-      const width = key === FoldYMeasureId ? indicatorHeaderWidth : byField?.[key]
+      const width = key === FoldYMeasureId ? indicatorHeaderWidth : byField[key]
       if (width == null) {
         return row
       }
@@ -201,7 +231,7 @@ export function applyPivotColumnWidths<T extends Partial<PivotSpecLike>>(
     })
   }
 
-  if (applyToColumns && columns.length > 0 && byField) {
+  if (applyToColumns && columns.length > 0 && hasFieldWidths) {
     result.columns = columns.map((col: any) => {
       const key = getDimensionKey(col)
       const width = byField[key]
@@ -212,7 +242,7 @@ export function applyPivotColumnWidths<T extends Partial<PivotSpecLike>>(
     })
   }
 
-  if (applyToIndicators && indicators.length > 0 && byField) {
+  if (applyToIndicators && indicators.length > 0 && hasFieldWidths) {
     result.indicators = indicators.map((indicator: any) => {
       const key = getIndicatorKey(indicator)
       const width = byField[key]
@@ -236,7 +266,7 @@ export function applyPivotColumnWidths<T extends Partial<PivotSpecLike>>(
     }
   }
 
-  const columnWidthConfig = buildPivotColumnWidthConfig(columnWidths.byPath, {
+  const columnWidthConfig = buildPivotColumnWidthConfig(columnWidths, {
     indicatorsAsCol,
     indicatorKeys: indicators.map(getIndicatorKey),
     reshapeMeasures,

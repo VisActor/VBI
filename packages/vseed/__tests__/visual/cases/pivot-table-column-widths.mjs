@@ -1,6 +1,6 @@
 import { assertionError } from '../assertions.mjs'
 
-/** 透视表通过 columnWidths 设置行表头字段宽、指标默认宽及单列路径覆盖宽。 */
+/** 透视表通过 columnWidths 规则设置行表头字段宽、指标默认宽、列分组宽及单列特异性覆盖宽。 */
 export function createSpec() {
   return {
     chartType: 'pivotTable',
@@ -16,17 +16,16 @@ export function createSpec() {
     ],
     measures: [{ id: 'sales' }, { id: 'profit' }],
     indicatorsAsCol: true,
-    columnWidths: {
-      byField: {
-        province: 140,
-        sales: 150,
-      },
-      byPath: [{ path: [{ dimensionId: 'region', value: '华东' }, { measureId: 'sales' }], width: 210 }],
-    },
+    columnWidths: [
+      { field: 'province', width: 140 },
+      { field: 'sales', width: 150 },
+      { columns: { region: '华东' }, width: 170 },
+      { field: 'sales', columns: { region: '华东' }, width: 210 },
+    ],
   }
 }
 
-/** 校验真实渲染的 PivotTable 中 byField 与 byPath 优先级生效。 */
+/** 校验真实渲染的 PivotTable 中 { field, columns } > { columns } > { field } 优先级生效。 */
 export async function verify(page) {
   const result = await page.evaluate(() => {
     const table = window.__visualStage
@@ -42,7 +41,7 @@ export async function verify(page) {
     return cols
   })
 
-  const expected = { province: 140, '华东:sales': 210, '华北:sales': 150 }
+  const expected = { province: 140, '华东:sales': 210, '华东:profit': 170, '华北:sales': 150 }
   for (const [key, value] of Object.entries(expected)) {
     if (result[key] !== value) {
       throw assertionError(`透视表列宽 ${key} 不符：期望 ${value}，实际 ${String(result[key])}`)

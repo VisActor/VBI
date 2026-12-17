@@ -1287,88 +1287,44 @@ maxSize: 2
 
 
 
-表格、透视表与透视图通用的语义化列宽配置
+表格、透视表与透视图通用的语义化列宽规则列表（高特异性规则优先，同优先级后者覆盖前者）
 
 :::
 
 
-### byField
-
-**Type:** `Record<string, number> | undefined`
-
-:::note{title=描述}
-按字段唯一 ID 配置列宽（单位 px）：
-
-\- 普通表：作用于任意维度或指标列
-
-\- 透视表：作用于行维度列、列维度列及指标默认列宽
-
-\- 透视图：作用于行维度列
-
-:::
-
-### indicatorHeaderWidth
-
-**Type:** `number | undefined`
-
-:::note{title=描述}
-透视表或透视图中虚拟「指标名称」行表头列宽（单位 px）
-
-:::
-
-### byPath
-
-**Type:** `ColumnWidthByPath[] | undefined`
-
-:::note{title=描述}
-透视表或透视图中按列维度展开后的单列宽度覆盖
-
-:::
-
-
-#### path
-
-**Type:** `ColumnWidthPathItem[]`
-
-:::note{title=描述}
-列路径
-
-:::
-
-
-##### dimensionId
+### field
 
 **Type:** `string`
 
 :::note{title=描述}
-维度字段 ID
+目标字段 ID（普通表列、透视行表头维度、透视指标）
 
 :::
 
-##### value
+### columns
 
-**Type:** `string | number`
+**Type:** `Record`
 
 :::note{title=描述}
-维度原始值
+透视列维度取值条件（键值对，顺序无关，如 { region: '华东' }），作用于该列路径下的全部展开列
 
 :::
 
-##### measureId
-
-**Type:** `string`
-
-:::note{title=描述}
-指标字段 ID
-
-:::
-
-#### width
+### width
 
 **Type:** `number`
 
 :::note{title=描述}
 列宽，单位 px
+
+:::
+
+### role
+
+**Type:** `"indicatorHeader"`
+
+:::note{title=描述}
+透视表或透视图虚拟「指标名称」行表头列
 
 :::
 

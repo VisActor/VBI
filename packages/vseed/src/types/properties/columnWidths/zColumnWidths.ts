@@ -1,22 +1,21 @@
 import { z } from 'zod'
 
-export const zColumnWidthPathItem = z.union([
-  z.object({
-    dimensionId: z.string().min(1),
-    value: z.union([z.string(), z.number()]),
+const zColumnDimensionValues = z.record(z.string().min(1), z.union([z.string(), z.number()]))
+
+export const zColumnWidth = z.union([
+  z.strictObject({
+    field: z.string().min(1),
+    columns: zColumnDimensionValues.optional(),
+    width: z.number().positive(),
   }),
-  z.object({
-    measureId: z.string().min(1),
+  z.strictObject({
+    columns: zColumnDimensionValues,
+    width: z.number().positive(),
+  }),
+  z.strictObject({
+    role: z.literal('indicatorHeader'),
+    width: z.number().positive(),
   }),
 ])
 
-export const zColumnWidthByPath = z.object({
-  path: z.array(zColumnWidthPathItem),
-  width: z.number().positive(),
-})
-
-export const zColumnWidths = z.object({
-  byField: z.record(z.string().min(1), z.number().positive()).optional(),
-  indicatorHeaderWidth: z.number().positive().optional(),
-  byPath: z.array(zColumnWidthByPath).optional(),
-})
+export const zColumnWidths = z.array(zColumnWidth)
