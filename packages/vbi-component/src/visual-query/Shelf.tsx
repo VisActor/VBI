@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core'
 import { Plus } from 'lucide-react'
-import { memo, useRef, type ReactNode } from 'react'
+import { forwardRef, memo, useRef, type ComponentProps, type ReactNode } from 'react'
 
 import { Button } from '../components/ui/button'
 import { SimpleTooltip } from '../components/ui/simple-tooltip'
@@ -9,6 +9,25 @@ import { cn } from '../lib/utils'
 import type { SourceField } from '../query/model'
 import { FieldPicker } from './FieldList'
 import type { Shelf as ShelfRole, SourceDrag } from './model'
+
+export const ShelfIconButton = forwardRef<HTMLButtonElement, ComponentProps<typeof Button>>(function ShelfIconButton(
+  { className, ...props },
+  ref,
+) {
+  return (
+    <Button
+      ref={ref}
+      type='button'
+      size='icon-sm'
+      variant='ghost'
+      className={cn(
+        'size-6 rounded-full text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+        className,
+      )}
+      {...props}
+    />
+  )
+})
 
 export const Shelf = memo(function Shelf({
   role,
@@ -46,19 +65,15 @@ export const Shelf = memo(function Shelf({
     },
   })
   const trigger = (
-    <Button
+    <ShelfIconButton
       ref={addButton}
       data-shelf-add
-      size='icon-sm'
-      variant='ghost'
-      type='button'
-      className='size-6 rounded-full text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-[0_1px_1px_rgba(15,23,42,0.04)]'
       aria-label={t('sql_vq_add_to', { shelf: label })}
       aria-haspopup='dialog'
       onClick={onPick ? (event) => onPick(event.currentTarget) : undefined}
     >
       <Plus className='size-3.5 shrink-0' />
-    </Button>
+    </ShelfIconButton>
   )
   return (
     <section
@@ -75,7 +90,7 @@ export const Shelf = memo(function Shelf({
           'flex min-h-[30px] min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md px-1 py-0.5 transition-colors',
           isOver
             ? 'bg-primary/10 ring-1 ring-primary/25'
-            : 'bg-muted/55 hover:bg-muted/80 dark:bg-muted/35 dark:hover:bg-muted/45',
+            : 'bg-muted/65 hover:bg-muted dark:bg-muted/40 dark:hover:bg-muted/65',
         )}
       >
         {children}

@@ -1,4 +1,4 @@
-import { Columns3, MoreHorizontal, PanelLeftOpen, Redo2, Undo2 } from 'lucide-react'
+import { MoreHorizontal, PanelLeftOpen, Redo2, Undo2 } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { ChartRowLimit } from '../chart-editor/ChartRowLimit'
@@ -15,11 +15,9 @@ import { ChannelHint } from './ChannelHint'
 import { ChartPicker } from './ChartPicker'
 import { IconAction } from './Controls'
 import { DetailModeControl } from './DetailModeControl'
-import { FieldList, FieldPicker } from './FieldList'
-import { type FieldType, FieldTypeFilter } from './FieldTypeFilter'
+import { FieldList, NarrowFieldPicker, parseActiveFieldIds, useFieldSidebarState } from './FieldList'
 import { QueryShelves } from './QueryShelves'
 import styles from './editor.module.css'
-import motion from './menuMotion.module.css'
 import { FieldDragContext } from './fieldDrag'
 import { setFieldSelected } from './model'
 
@@ -33,6 +31,8 @@ export interface VisualQueryEditorProps extends ChartEditing {
 const MIN_SIDEBAR_WIDTH = 168
 const MAX_SIDEBAR_WIDTH = 420
 const KEYBOARD_RESIZE_STEP = 16
+const WORKBENCH_CARD_CLASS =
+  'flex flex-col overflow-hidden rounded-lg border border-black/[0.06] bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04),0_2px_6px_-2px_rgba(15,23,42,0.03)] dark:border-white/[0.08] dark:shadow-[0_1px_3px_rgba(0,0,0,0.32)]'
 
 export const WorkbenchLayout = memo(function WorkbenchLayout({
   toolbar,
@@ -179,19 +179,13 @@ export const WorkbenchLayout = memo(function WorkbenchLayout({
                   'w-[3px] rounded-full transition-[background-color,height] duration-150',
                   resizing
                     ? 'h-full bg-primary/55'
-                    : 'h-12 bg-transparent group-hover/resize:bg-foreground/20 group-focus-visible/resize:bg-primary/50',
+                    : 'h-12 bg-transparent group-hover/resize:bg-foreground/30 group-focus-visible/resize:bg-primary/50',
                 )}
               />
             </div>
           )}
           <div className={cn(styles.stage, 'vbi-ce-scroll flex min-h-0 min-w-0 flex-1 flex-col gap-2')}>
-            <div
-              data-workbench-card='query'
-              className={cn(
-                styles.queryCard,
-                'flex shrink-0 flex-col overflow-hidden rounded-lg border border-black/[0.06] bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04),0_2px_6px_-2px_rgba(15,23,42,0.03)] dark:border-white/[0.08] dark:shadow-[0_1px_3px_rgba(0,0,0,0.32)]',
-              )}
-            >
+            <div data-workbench-card='query' className={cn(styles.queryCard, 'shrink-0', WORKBENCH_CARD_CLASS)}>
               <div
                 className={cn(
                   'flex shrink-0 flex-wrap items-center gap-x-1.5 gap-y-1 px-2.5 py-1.5 transition-colors duration-200',
@@ -230,7 +224,8 @@ export const WorkbenchLayout = memo(function WorkbenchLayout({
               data-workbench-card='preview'
               className={cn(
                 styles.preview,
-                'relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-black/[0.06] bg-card text-card-foreground px-3 pt-3 pb-2 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_2px_6px_-2px_rgba(15,23,42,0.03)] dark:border-white/[0.08] dark:shadow-[0_1px_3px_rgba(0,0,0,0.32)]',
+                'relative min-h-0 w-full min-w-0 flex-1 px-3 pt-3 pb-2',
+                WORKBENCH_CARD_CLASS,
               )}
             >
               {children}
@@ -256,41 +251,12 @@ export const VisualQueryEditor = memo(function VisualQueryEditor({
   searchFilterValues,
 }: VisualQueryEditorProps) {
   const { t } = useTranslation()
-  const [fieldType, setFieldType] = useState<FieldType>('all')
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
-  const handleCollapseSidebar = useCallback(() => setSidebarCollapsed(true), [])
-  const visibleFields = useMemo(
-    () => (fieldType === 'all' ? fields : fields.filter((field) => field.type === fieldType)),
-    [fieldType, fields],
-  )
+  const { visibleFields, fieldHeader, sidebarHeader, sidebarCollapsed, setSidebarCollapsed } =
+    useFieldSidebarState(fields)
   // Key activeFieldIds by field-id signature so aggregation/alias/sort/filter edits keep Set identity stable
   const activeFieldKey = `${config.dimensions.map((d) => d.field).join('\0')}\x01${config.measures.map((m) => m.field).join('\0')}`
-  const activeFieldIds = useMemo(() => {
-    const ids = new Set<string>()
-    for (const part of activeFieldKey.split('\x01')) {
-      if (!part) continue
-      for (const id of part.split('\0')) {
-        if (id) ids.add(id)
-      }
-    }
-    return ids
-  }, [activeFieldKey])
-  const fieldHeader = useMemo(
-    () => <FieldTypeFilter value={fieldType} onChange={setFieldType} totalCount={visibleFields.length} />,
-    [fieldType, visibleFields.length],
-  )
-  const sidebarHeader = useMemo(
-    () => (
-      <FieldTypeFilter
-        value={fieldType}
-        onChange={setFieldType}
-        totalCount={visibleFields.length}
-        onCollapse={handleCollapseSidebar}
-      />
-    ),
-    [fieldType, handleCollapseSidebar, visibleFields.length],
-  )
+  const activeFieldIds = useMemo(() => parseActiveFieldIds(activeFieldKey), [activeFieldKey])
   const choose = useCallback(
     (field: SourceField) => {
       const role = sourceFieldRole(field)
@@ -302,26 +268,13 @@ export const VisualQueryEditor = memo(function VisualQueryEditor({
     (limit: number | undefined) => onChange((current) => ({ ...current, limit })),
     [onChange],
   )
-  const fieldsLabel = t('sql_vq_fields')
   return (
     <WorkbenchLayout
       toolbar={
         <>
           <ChartPicker value={config.chartType} onChange={changeChartType} />
           <div className='flex items-center gap-0.5'>
-            <span className={styles.narrow}>
-              <FieldPicker
-                fields={visibleFields}
-                header={fieldHeader}
-                tooltip={fieldsLabel}
-                onChoose={choose}
-                trigger={
-                  <Button variant='ghost' size='icon-sm' className='size-7' aria-label={fieldsLabel}>
-                    <Columns3 className='size-3.5' />
-                  </Button>
-                }
-              />
-            </span>
+            <NarrowFieldPicker fields={visibleFields} header={fieldHeader} onChoose={choose} />
             <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
             <IconAction label={t('sql_vq_undo')} disabled={!canUndo} onClick={undo}>
               <Undo2 className='size-3.5' />
@@ -352,7 +305,7 @@ export const VisualQueryEditor = memo(function VisualQueryEditor({
                 </Button>
               </DropdownMenuTrigger>
             </SimpleTooltip>
-            <DropdownMenuContent align='end' collisionPadding={8} className={`${motion.surface} min-w-48`}>
+            <DropdownMenuContent align='end' collisionPadding={8} className='min-w-48'>
               <DetailModeControl variant='menu' config={config} onChange={onChange} />
             </DropdownMenuContent>
           </DropdownMenu>

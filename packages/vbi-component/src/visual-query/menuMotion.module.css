@@ -1,7 +1,3 @@
-.surface {
-  will-change: transform, opacity;
-}
-
 .flyout[data-state] {
   animation: none !important;
 }

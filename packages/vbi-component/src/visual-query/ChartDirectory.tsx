@@ -104,7 +104,7 @@ export default function ChartDirectory({
       <div className='grid min-h-0 grid-cols-[minmax(6rem,0.85fr)_minmax(0,1.65fr)] [--directory-height:min(22rem,max(min(13rem,50vh),calc(var(--radix-popover-content-available-height)-2.5rem)))]'>
         <nav
           aria-label={t('sql_vq_chart_type')}
-          className='vbi-ce-scroll min-h-0 max-h-(--directory-height) overflow-y-auto border-r bg-muted/25 p-1'
+          className='vbi-ce-scroll min-h-0 max-h-(--directory-height) overflow-y-auto border-r bg-muted/40 p-1'
         >
           {families.map((key) => {
             const FamilyIcon = familyIcons[key]
@@ -117,7 +117,7 @@ export default function ChartDirectory({
                 size='xs'
                 aria-current={current ? 'location' : undefined}
                 aria-controls={prefix + key}
-                className='h-8 w-full justify-start gap-1.5 px-2 text-xs font-normal text-muted-foreground aria-[current=location]:bg-accent aria-[current=location]:text-accent-foreground'
+                className='h-8 w-full justify-start gap-1.5 px-2 text-xs font-normal text-muted-foreground aria-[current=location]:bg-accent aria-[current=location]:font-medium aria-[current=location]:text-accent-foreground'
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.stopPropagation()

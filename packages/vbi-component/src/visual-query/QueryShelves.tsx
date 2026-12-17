@@ -1,5 +1,5 @@
 import { Braces, SlidersHorizontal, X } from 'lucide-react'
-import { lazy, memo, Suspense, useCallback, useMemo, useRef, useState, type RefObject } from 'react'
+import { memo, useCallback, useMemo, useRef, useState, type RefObject } from 'react'
 
 import type { EditChart } from '../chart-editor/chartEditing'
 import { Button } from '../components/ui/button'
@@ -7,6 +7,7 @@ import { SimpleTooltip } from '../components/ui/simple-tooltip'
 import {
   FilterGroupChip,
   FilterGroupPopover,
+  FilterTreeDialog,
   appendClauseToGroup,
   createEmptyGroup,
   formatFilterGroupSummary,
@@ -20,8 +21,8 @@ import type { SearchFilterValues } from '../query/protocol'
 import { BindingMenu } from './BindingMenu'
 import { FieldIcon, fieldTone } from './FieldIcon'
 import { FilterLogicMenu } from './FilterLogicMenu'
-import type { FilterMenuTarget } from './FilterMenu'
-import { Shelf } from './Shelf'
+import { FilterMenu, type FilterMenuTarget } from './FilterMenu'
+import { Shelf, ShelfIconButton } from './Shelf'
 import { DraggableField } from './fieldDrag'
 import { filterLabel } from './filter-labels'
 import {
@@ -44,17 +45,6 @@ import {
   withoutBinding,
 } from './model'
 import { shelfChipClass } from './shelfChip'
-
-const loadFilterMenu = () => import('./FilterMenu').then((mod) => ({ default: mod.FilterMenu }))
-const FilterMenu = lazy(loadFilterMenu)
-
-const loadFilterTreeDialog = () =>
-  import('../filter-tree/FilterTreeDialog').then((mod) => ({ default: mod.FilterTreeDialog }))
-const FilterTreeDialog = lazy(loadFilterTreeDialog)
-
-export function prefetchFilterTreeDialog() {
-  void loadFilterTreeDialog().catch(() => {})
-}
 
 const ShelfBindingItem = memo(function ShelfBindingItem({
   role,
@@ -191,7 +181,7 @@ const ShelfFilterConditionItem = memo(function ShelfFilterConditionItem({
     <DraggableField
       source={source}
       label={name}
-      className={`${shelfChipClass.container} bg-card ring-1 ring-black/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:ring-black/[0.15] dark:bg-secondary/90 dark:ring-white/[0.1] dark:shadow-none dark:hover:bg-secondary`}
+      className={`${shelfChipClass.container} bg-card ring-1 ring-black/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:bg-accent/70 hover:ring-black/[0.18] dark:bg-secondary/90 dark:ring-white/[0.1] dark:shadow-none dark:hover:bg-accent dark:hover:ring-white/[0.18]`}
     >
       <Button
         type='button'
@@ -388,10 +378,8 @@ export const FilterShelf = memo(function FilterShelf({
             data-shelf-edit-tree={role}
             aria-label={t('sql_vq_edit_filter_tree', { shelf: shelfLabel })}
             aria-haspopup='dialog'
-            onPointerEnter={prefetchFilterTreeDialog}
-            onFocus={prefetchFilterTreeDialog}
             onClick={handleEditTreeClick}
-            className='group/shelf-edit -ml-1.5 h-6 max-w-[calc(100%+0.375rem)] justify-start gap-1 rounded-md border-0 px-1.5 has-[>svg]:px-1.5 text-xs font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground dark:hover:bg-muted/60'
+            className='group/shelf-edit -ml-1.5 h-6 max-w-[calc(100%+0.375rem)] justify-start gap-1 rounded-md border-0 px-1.5 has-[>svg]:px-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground'
           >
             <span className='truncate'>{shelfLabel}</span>
             <SlidersHorizontal className='size-3 shrink-0 opacity-70 transition-opacity group-hover/shelf-edit:opacity-100' />
@@ -403,19 +391,15 @@ export const FilterShelf = memo(function FilterShelf({
       onPick={handlePick}
       actions={
         <SimpleTooltip content={t('sql_vq_add_group')} side='top' disabled={fields.length === 0}>
-          <Button
-            type='button'
-            size='icon-sm'
-            variant='ghost'
+          <ShelfIconButton
             data-shelf-add-group
             disabled={fields.length === 0}
             aria-label={`${shelfLabel} · ${t('sql_vq_add_group')}`}
             aria-haspopup='dialog'
             onClick={handleAddGroupClick}
-            className='size-6 rounded-full text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-[0_1px_1px_rgba(15,23,42,0.04)]'
           >
             <Braces className='size-3 shrink-0' />
-          </Button>
+          </ShelfIconButton>
         </SimpleTooltip>
       }
       onDrop={handleDrop}
@@ -491,7 +475,11 @@ export function useFilterOverlays({
   const fieldsById = useMemo(() => new Map(fields.map((field) => [field.id, field])), [fields])
 
   const openFilterMenu = useCallback((target: FilterMenuTarget) => {
-    setMenu({ ...target, id: ++nextMenuId.current })
+    setMenu((current) =>
+      current && !current.closing && current.anchor === target.anchor
+        ? { ...current, closing: true }
+        : { ...target, id: ++nextMenuId.current },
+    )
   }, [])
   const closeFilterMenu = useCallback(
     () => setMenu((current) => (current ? { ...current, closing: true } : current)),
@@ -523,7 +511,11 @@ export function useFilterOverlays({
   const handleAddGroup = useCallback(
     (role: FilterRole, currentOp: FilterTreeGroup['op'], anchor: HTMLButtonElement) => {
       setOpenGroupId(undefined)
-      setNewGroupPopover({ role, anchor, group: createEmptyGroup(currentOp === 'and' ? 'or' : 'and') })
+      setNewGroupPopover((current) =>
+        current && current.anchor === anchor
+          ? undefined
+          : { role, anchor, group: createEmptyGroup(currentOp === 'and' ? 'or' : 'and') },
+      )
     },
     [],
   )
@@ -657,7 +649,6 @@ export const FilterOverlays = memo(function FilterOverlays({
   searchFilterValues?: SearchFilterValues
   state: ReturnType<typeof useFilterOverlays>
 }) {
-  const { t } = useTranslation()
   const {
     menu,
     setMenu,
@@ -676,40 +667,32 @@ export const FilterOverlays = memo(function FilterOverlays({
   return (
     <>
       {menu && (
-        <Suspense
-          fallback={
-            <span role='status' className='px-3 text-xs text-muted-foreground'>
-              {t('sql_vq_preparing')}
-            </span>
+        <FilterMenu
+          key={menu.id}
+          menu={menu}
+          anchor={menu.kind === 'condition' && !menu.edit.item ? draftAnchor : undefined}
+          open={!menu.closing}
+          onClosed={finishFilterMenu}
+          fields={fields}
+          searchFilterValues={searchMenuValues}
+          onPick={(edit) =>
+            setMenu({
+              kind: 'condition',
+              id: menu.id,
+              anchor: menu.anchor,
+              edit,
+            })
           }
-        >
-          <FilterMenu
-            key={menu.id}
-            menu={menu}
-            anchor={menu.kind === 'condition' && !menu.edit.item ? draftAnchor : undefined}
-            open={!menu.closing}
-            onClosed={finishFilterMenu}
-            fields={fields}
-            searchFilterValues={searchMenuValues}
-            onPick={(edit) =>
-              setMenu({
-                kind: 'condition',
-                id: menu.id,
-                anchor: menu.anchor,
-                edit,
-              })
-            }
-            onClose={closeFilterMenu}
-            onSave={(edit, node) => {
-              onChange((current) => saveFilter(current, edit, node))
-              closeFilterMenu()
-            }}
-            onSaveMeasure={(measure, where) => {
-              onChange((current) => updateBinding(current, 'measures', measure.id, { where }))
-              closeFilterMenu()
-            }}
-          />
-        </Suspense>
+          onClose={closeFilterMenu}
+          onSave={(edit, node) => {
+            onChange((current) => saveFilter(current, edit, node))
+            closeFilterMenu()
+          }}
+          onSaveMeasure={(measure, where) => {
+            onChange((current) => updateBinding(current, 'measures', measure.id, { where }))
+            closeFilterMenu()
+          }}
+        />
       )}
       {newGroupPopover && (
         <FilterGroupPopover
@@ -726,24 +709,22 @@ export const FilterOverlays = memo(function FilterOverlays({
         />
       )}
       {treeDialog && (
-        <Suspense fallback={null}>
-          <FilterTreeDialog
-            open={treeDialog.open}
-            onOpenChange={(nextOpen) => {
-              setTreeDialog((current) => (current ? { ...current, open: nextOpen } : current))
-            }}
-            value={treeDialog.initialValue ?? getConfig()[treeDialog.role]}
-            onApply={(nextGroup) =>
-              onChange((current) => ({
-                ...current,
-                [treeDialog.role]: nextGroup,
-              }))
-            }
-            fields={fields}
-            role={treeDialog.role}
-            searchFilterValues={searchFilterValues}
-          />
-        </Suspense>
+        <FilterTreeDialog
+          open={treeDialog.open}
+          onOpenChange={(nextOpen) => {
+            setTreeDialog((current) => (current ? { ...current, open: nextOpen } : current))
+          }}
+          value={treeDialog.initialValue ?? getConfig()[treeDialog.role]}
+          onApply={(nextGroup) =>
+            onChange((current) => ({
+              ...current,
+              [treeDialog.role]: nextGroup,
+            }))
+          }
+          fields={fields}
+          role={treeDialog.role}
+          searchFilterValues={searchFilterValues}
+        />
       )}
     </>
   )

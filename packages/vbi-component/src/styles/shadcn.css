@@ -44,7 +44,7 @@
 
 /* Crisp Morning Frost Light Theme */
 .vbi-ce {
-  --shell: oklch(0.986 0.0015 260);
+  --shell: oklch(0.982 0.0018 260);
   --background: oklch(1 0 0);
   --foreground: oklch(0.175 0.006 260);
   --card: oklch(1 0 0);
@@ -53,15 +53,15 @@
   --popover-foreground: oklch(0.175 0.006 260);
   --primary: oklch(0.205 0.006 260);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.974 0.002 260);
+  --secondary: oklch(0.962 0.0025 260);
   --secondary-foreground: oklch(0.205 0.006 260);
-  --muted: oklch(0.98 0.0015 260);
+  --muted: oklch(0.968 0.0025 260);
   --muted-foreground: oklch(0.51 0.008 260);
-  --accent: oklch(0.972 0.002 260);
-  --accent-foreground: oklch(0.205 0.006 260);
+  --accent: oklch(0.952 0.0035 260);
+  --accent-foreground: oklch(0.175 0.006 260);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.928 0.003 260);
-  --input: oklch(0.922 0.003 260);
+  --border: oklch(0.924 0.003 260);
+  --input: oklch(0.918 0.003 260);
   --ring: oklch(0.68 0.008 260);
   --chart-1: oklch(0.865 0.012 260);
   --chart-2: oklch(0.542 0.016 260);
@@ -83,11 +83,11 @@
   --popover-foreground: oklch(0.975 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.198 0 0);
-  --secondary: oklch(0.255 0 0);
+  --secondary: oklch(0.258 0 0);
   --secondary-foreground: oklch(0.975 0 0);
-  --muted: oklch(0.255 0 0);
+  --muted: oklch(0.242 0 0);
   --muted-foreground: oklch(0.68 0 0);
-  --accent: oklch(0.255 0 0);
+  --accent: oklch(0.278 0 0);
   --accent-foreground: oklch(0.975 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 9%);
@@ -232,6 +232,7 @@
       [data-slot='dropdown-menu-sub-content'],
       [data-slot='select-content']
     )[data-state='open'] {
+    will-change: transform, opacity;
     animation: vbi-surface-in 150ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
@@ -279,6 +280,50 @@
       )[data-state] {
       animation: none;
     }
+  }
+}
+
+@layer utilities {
+  .vbi-ce
+    :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']):not([data-input-mode='keyboard'])
+    :is(
+      [data-slot='dropdown-menu-item'],
+      [data-slot='dropdown-menu-radio-item'],
+      [data-slot='dropdown-menu-sub-trigger']
+    ):not([data-disabled]):hover,
+  .vbi-ce
+    :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']):not(
+      [data-input-mode='keyboard']
+    ):not(
+      :has(
+        :is(
+            [data-slot='dropdown-menu-item'],
+            [data-slot='dropdown-menu-radio-item'],
+            [data-slot='dropdown-menu-sub-trigger']
+          ):not([data-disabled]):hover
+      )
+    )
+    [data-slot='dropdown-menu-sub-trigger'][data-state='open'],
+  .vbi-ce
+    :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'])[data-input-mode='keyboard']
+    :is(
+      [data-slot='dropdown-menu-item'],
+      [data-slot='dropdown-menu-radio-item'],
+      [data-slot='dropdown-menu-sub-trigger']
+    ):not([data-disabled]):is(:focus, [data-highlighted]),
+  .vbi-ce
+    :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'])[data-input-mode='keyboard']:not(
+      :has(
+        :is(
+          [data-slot='dropdown-menu-item'],
+          [data-slot='dropdown-menu-radio-item'],
+          [data-slot='dropdown-menu-sub-trigger']
+        ):focus
+      )
+    )
+    [data-slot='dropdown-menu-sub-trigger'][data-state='open'] {
+    background-color: var(--vbi-menu-item-bg, var(--accent));
+    color: var(--vbi-menu-item-fg, var(--accent-foreground));
   }
 }
 

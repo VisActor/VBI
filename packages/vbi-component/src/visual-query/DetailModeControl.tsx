@@ -29,7 +29,7 @@ export const DetailModeControl = memo(function DetailModeControl({
       data-testid={isMenu ? 'detail-mode-menu-item' : undefined}
       className={cn(
         isMenu
-          ? 'flex min-h-7 w-full items-center justify-between gap-2 rounded-sm px-2 py-1 text-xs select-none hover:bg-accent/60'
+          ? 'flex min-h-7 w-full items-center justify-between gap-2 rounded-sm px-2 py-1 text-xs select-none transition-colors hover:bg-accent hover:text-accent-foreground'
           : 'inline-flex h-7 shrink-0 items-center whitespace-nowrap',
       )}
     >

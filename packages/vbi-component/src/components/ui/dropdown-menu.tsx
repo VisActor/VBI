@@ -1,15 +1,137 @@
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu'
 import { CheckIcon, ChevronRightIcon, CircleIcon } from 'lucide-react'
-import type * as React from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  type ComponentProps,
+  type PointerEvent,
+  type Ref,
+} from 'react'
 
 import { cn } from '../../lib/utils'
 import { usePortalContainer } from './portal-context'
 
-function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot='dropdown-menu' {...props} />
+type MenuInputMode = 'pointer' | 'keyboard'
+
+interface DropdownMenuInputContextValue {
+  registerContent: (node: HTMLElement | null) => () => void
+  setInputMode: (mode: MenuInputMode) => void
+  onPointerMove: (event: PointerEvent) => void
 }
 
-function DropdownMenuPortal({ container, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
+const DropdownMenuInputContext = createContext<DropdownMenuInputContextValue | null>(null)
+
+function isNavigationKey(key: string) {
+  return key !== 'Shift' && key !== 'Control' && key !== 'Alt' && key !== 'Meta'
+}
+
+function setRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === 'function') {
+    ref(value)
+  } else if (ref) {
+    ref.current = value
+  }
+}
+
+function useMenuContentBindings(
+  forwardedRef: Ref<HTMLDivElement> | undefined,
+  props: Pick<
+    ComponentProps<typeof DropdownMenuPrimitive.Content>,
+    'onKeyDownCapture' | 'onPointerMoveCapture' | 'onPointerDownCapture'
+  >,
+) {
+  const input = useContext(DropdownMenuInputContext)
+  const cleanupRef = useRef<(() => void) | undefined>(undefined)
+
+  const ref = useCallback(
+    (node: HTMLDivElement | null) => {
+      cleanupRef.current?.()
+      cleanupRef.current = node && input ? input.registerContent(node) : undefined
+      setRef(forwardedRef, node)
+    },
+    [forwardedRef, input],
+  )
+
+  return {
+    ref,
+    onKeyDownCapture: (event: Parameters<NonNullable<typeof props.onKeyDownCapture>>[0]) => {
+      props.onKeyDownCapture?.(event)
+      if (isNavigationKey(event.key)) {
+        input?.setInputMode('keyboard')
+      }
+    },
+    onPointerMoveCapture: (event: Parameters<NonNullable<typeof props.onPointerMoveCapture>>[0]) => {
+      props.onPointerMoveCapture?.(event)
+      input?.onPointerMove(event)
+    },
+    onPointerDownCapture: (event: Parameters<NonNullable<typeof props.onPointerDownCapture>>[0]) => {
+      props.onPointerDownCapture?.(event)
+      input?.setInputMode('pointer')
+    },
+  }
+}
+
+function DropdownMenu({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  const inputModeRef = useRef<MenuInputMode>('pointer')
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null)
+  const contentNodesRef = useRef<Set<HTMLElement>>(new Set())
+
+  const setInputMode = useCallback((mode: MenuInputMode) => {
+    if (inputModeRef.current === mode) {
+      return
+    }
+    inputModeRef.current = mode
+    for (const node of contentNodesRef.current) {
+      node.dataset.inputMode = mode
+    }
+  }, [])
+
+  const registerContent = useCallback((node: HTMLElement | null) => {
+    if (!node) {
+      return () => {}
+    }
+    node.dataset.inputMode = inputModeRef.current
+    contentNodesRef.current.add(node)
+    return () => {
+      contentNodesRef.current.delete(node)
+    }
+  }, [])
+
+  const onPointerMove = useCallback(
+    (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') {
+        return
+      }
+      const prev = lastPointerRef.current
+      if (prev && prev.x === event.clientX && prev.y === event.clientY) {
+        return
+      }
+      lastPointerRef.current = { x: event.clientX, y: event.clientY }
+      setInputMode('pointer')
+    },
+    [setInputMode],
+  )
+
+  const contextValue = useMemo(
+    () => ({
+      registerContent,
+      setInputMode,
+      onPointerMove,
+    }),
+    [onPointerMove, registerContent, setInputMode],
+  )
+
+  return (
+    <DropdownMenuInputContext.Provider value={contextValue}>
+      <DropdownMenuPrimitive.Root data-slot='dropdown-menu' {...props} />
+    </DropdownMenuInputContext.Provider>
+  )
+}
+
+function DropdownMenuPortal({ container, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
   const portalContainer = usePortalContainer()
   return (
     <DropdownMenuPrimitive.Portal
@@ -20,16 +142,45 @@ function DropdownMenuPortal({ container, ...props }: React.ComponentProps<typeof
   )
 }
 
-function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
-  return <DropdownMenuPrimitive.Trigger data-slot='dropdown-menu-trigger' {...props} />
+function DropdownMenuTrigger({
+  onKeyDown,
+  onPointerDown,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  const input = useContext(DropdownMenuInputContext)
+  return (
+    <DropdownMenuPrimitive.Trigger
+      data-slot='dropdown-menu-trigger'
+      onKeyDown={(event) => {
+        if (isNavigationKey(event.key)) {
+          input?.setInputMode('keyboard')
+        }
+        onKeyDown?.(event)
+      }}
+      onPointerDown={(event) => {
+        input?.setInputMode('pointer')
+        onPointerDown?.(event)
+      }}
+      {...props}
+    />
+  )
 }
 
 function DropdownMenuContent({
   className,
   sideOffset = 4,
+  ref: forwardedRef,
+  onKeyDownCapture,
+  onPointerMoveCapture,
+  onPointerDownCapture,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+}: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   const portalContainer = usePortalContainer()
+  const bindings = useMenuContentBindings(forwardedRef, {
+    onKeyDownCapture,
+    onPointerMoveCapture,
+    onPointerDownCapture,
+  })
   return (
     <DropdownMenuPrimitive.Portal container={portalContainer ?? undefined}>
       <DropdownMenuPrimitive.Content
@@ -41,6 +192,7 @@ function DropdownMenuContent({
           className,
         )}
         {...props}
+        {...bindings}
       />
     </DropdownMenuPrimitive.Portal>
   )
@@ -51,7 +203,7 @@ function DropdownMenuItem({
   inset,
   variant = 'default',
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
+}: ComponentProps<typeof DropdownMenuPrimitive.Item> & {
   inset?: boolean
   variant?: 'default' | 'destructive'
 }) {
@@ -61,7 +213,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset=true]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 focus:bg-accent focus:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20",
+        "group/dropdown-menu-item relative flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset=true]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:text-destructive data-[variant=destructive]:[--vbi-menu-item-bg:color-mix(in_oklab,var(--destructive)_10%,transparent)] dark:data-[variant=destructive]:[--vbi-menu-item-bg:color-mix(in_oklab,var(--destructive)_20%,transparent)] data-[variant=destructive]:[--vbi-menu-item-fg:var(--destructive)]",
         className,
       )}
       {...props}
@@ -69,7 +221,7 @@ function DropdownMenuItem({
   )
 }
 
-function DropdownMenuRadioGroup({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
+function DropdownMenuRadioGroup({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
   return <DropdownMenuPrimitive.RadioGroup data-slot='dropdown-menu-radio-group' {...props} />
 }
 
@@ -78,14 +230,14 @@ function DropdownMenuRadioItem({
   children,
   indicator,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
+}: ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
   indicator?: React.ReactNode
 }) {
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot='dropdown-menu-radio-item'
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 focus:bg-accent focus:text-accent-foreground",
+        "relative flex cursor-pointer items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         indicator !== undefined && 'justify-between pl-2',
         className,
       )}
@@ -112,7 +264,7 @@ function DropdownMenuRadioItemIndicator({ className }: { className?: string }) {
   )
 }
 
-function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
+function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
   return (
     <DropdownMenuPrimitive.Separator
       data-slot='dropdown-menu-separator'
@@ -122,7 +274,7 @@ function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typ
   )
 }
 
-function DropdownMenuSub({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
+function DropdownMenuSub({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
   return <DropdownMenuPrimitive.Sub data-slot='dropdown-menu-sub' {...props} />
 }
 
@@ -131,7 +283,7 @@ function DropdownMenuSubTrigger({
   inset,
   children,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
+}: ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
   inset?: boolean
 }) {
   return (
@@ -139,7 +291,7 @@ function DropdownMenuSubTrigger({
       data-slot='dropdown-menu-sub-trigger'
       data-inset={inset}
       className={cn(
-        "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[inset=true]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
+        "flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[inset=true]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -152,8 +304,17 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   className,
+  ref: forwardedRef,
+  onKeyDownCapture,
+  onPointerMoveCapture,
+  onPointerDownCapture,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+}: ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  const bindings = useMenuContentBindings(forwardedRef, {
+    onKeyDownCapture,
+    onPointerMoveCapture,
+    onPointerDownCapture,
+  })
   return (
     <DropdownMenuPrimitive.SubContent
       data-slot='dropdown-menu-sub-content'
@@ -162,6 +323,7 @@ function DropdownMenuSubContent({
         className,
       )}
       {...props}
+      {...bindings}
     />
   )
 }

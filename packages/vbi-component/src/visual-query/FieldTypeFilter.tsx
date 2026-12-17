@@ -15,7 +15,6 @@ import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
 import type { SourceField } from '../query/model'
 import { FieldTypeIcon } from './FieldIcon'
-import motion from './menuMotion.module.css'
 
 export type FieldType = SourceField['type'] | 'all'
 
@@ -66,7 +65,7 @@ export const FieldTypeFilter = memo(function FieldTypeFilter({
                   'size-6 rounded-md',
                   filtered
                     ? 'bg-primary/12 text-primary hover:bg-primary/18 hover:text-primary'
-                    : 'text-muted-foreground hover:bg-card/70 hover:text-foreground',
+                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                 )}
                 aria-label={filterLabel}
               >
@@ -74,7 +73,7 @@ export const FieldTypeFilter = memo(function FieldTypeFilter({
               </Button>
             </DropdownMenuTrigger>
           </SimpleTooltip>
-          <DropdownMenuContent align='end' className={motion.surface}>
+          <DropdownMenuContent align='end'>
             <DropdownMenuRadioGroup value={value} aria-label={t('sql_metadata_field_type')}>
               {types.map((type) => (
                 <DropdownMenuRadioItem
@@ -109,7 +108,7 @@ export const FieldTypeFilter = memo(function FieldTypeFilter({
               variant='ghost'
               size='icon-sm'
               data-sidebar-collapse
-              className='size-6 rounded-md text-muted-foreground hover:bg-card/70 hover:text-foreground'
+              className='size-6 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               aria-label={t('sql_vq_collapse_fields')}
               onClick={onCollapse}
             >

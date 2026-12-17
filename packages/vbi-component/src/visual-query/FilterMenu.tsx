@@ -8,7 +8,6 @@ import { FieldList } from './FieldList'
 import { FilterConditionMenu } from './FilterConditionMenu'
 import { MeasureFilterMenu } from './MeasureFilterMenu'
 import type { FilterEdit, FilterNode } from './filter-model'
-import motion from './menuMotion.module.css'
 import type { FilterRole, Measure } from './model'
 
 export type FilterMenuTarget = { anchor: HTMLElement } & (
@@ -65,8 +64,13 @@ export function FilterMenu({
         align='start'
         aria-label={label}
         collisionPadding={8}
-        className={`${motion.surface} vbi-ce-scroll w-[min(19rem,calc(100vw-1rem))] max-h-(--radix-popover-content-available-height) overflow-y-auto p-0 [&>[data-slot=command]]:max-h-[min(20rem,var(--radix-popover-content-available-height))]`}
-        onInteractOutside={() => {
+        className='vbi-ce-scroll w-[min(19rem,calc(100vw-1rem))] max-h-(--radix-popover-content-available-height) overflow-y-auto p-0 [&>[data-slot=command]]:max-h-[min(20rem,var(--radix-popover-content-available-height))]'
+        onInteractOutside={(event) => {
+          const target = (event.detail?.originalEvent?.target ?? event.target) as Node | null
+          if (target && (resolvedAnchor.contains(target) || menu.anchor.contains(target))) {
+            event.preventDefault()
+            return
+          }
           outside.current = true
         }}
         onCloseAutoFocus={(event) => {

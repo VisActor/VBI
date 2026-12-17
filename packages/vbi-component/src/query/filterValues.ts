@@ -1,11 +1,41 @@
 import { buildQueryDSL, createEmptyQuery, zVBIQueryDSL } from '@visactor/vbi'
-import type { Dataset, VQueryDSL } from '@visactor/vquery'
+import type { VQueryDSL } from '@visactor/vquery'
 
+import { createLruCache } from './lruCache'
 import type { SourceField } from './model'
-import type { FilterValue, FilterValueRequest } from './protocol'
+import type { FilterValue, FilterValueRequest, SearchFilterValues } from './protocol'
 
 const limit = 30
 const valueKey = 'filter_value'
+const MAX_FILTER_VALUE_CACHE = 64
+
+export interface FilterValueQuerySource {
+  datasetId: string
+  query: (queryDSL: VQueryDSL, options?: { signal?: AbortSignal }) => Promise<{ dataset: Record<string, unknown>[] }>
+}
+
+function awaitWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) {
+    return promise
+  }
+  if (signal.aborted) {
+    return Promise.reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (error: unknown) => {
+        signal.removeEventListener('abort', onAbort)
+        reject(error)
+      },
+    )
+  })
+}
 
 function buildDomain(connectorId: string, field: SourceField, { aggregate, scope }: FilterValueRequest): VQueryDSL {
   const dsl = createEmptyQuery(connectorId)
@@ -46,7 +76,7 @@ function buildDomain(connectorId: string, field: SourceField, { aggregate, scope
 }
 
 export async function lookupFilterValues(
-  dataset: Dataset,
+  dataset: FilterValueQuerySource,
   field: SourceField,
   request: FilterValueRequest,
   signal?: AbortSignal,
@@ -97,4 +127,52 @@ export async function lookupFilterValues(
   }
   signal?.throwIfAborted()
   return matches
+}
+
+export function createFilterValueSearcher(
+  fields: readonly SourceField[],
+  source: FilterValueQuerySource,
+): { search: SearchFilterValues; clear: () => void } {
+  const fieldsById = new Map(fields.map((item) => [item.id, item]))
+  const cache = createLruCache<FilterValue[]>(MAX_FILTER_VALUE_CACHE)
+  const inFlight = new Map<string, Promise<FilterValue[]>>()
+
+  const search: SearchFilterValues = async (request, requestSignal) => {
+    requestSignal?.throwIfAborted()
+    const field = fieldsById.get(request.fieldId)
+    if (!field) {
+      throw new Error('Unknown filter field: ' + request.fieldId)
+    }
+    const cacheKey = JSON.stringify([
+      request.fieldId,
+      request.search,
+      request.aggregate ?? null,
+      request.aggregate ? (request.scope ?? null) : null,
+    ])
+    const cached = cache.get(cacheKey)
+    if (cached) {
+      return cached
+    }
+    let shared = inFlight.get(cacheKey)
+    if (!shared) {
+      shared = lookupFilterValues(source, field, request)
+        .then((values) => {
+          cache.set(cacheKey, values)
+          return values
+        })
+        .finally(() => {
+          inFlight.delete(cacheKey)
+        })
+      inFlight.set(cacheKey, shared)
+    }
+    return awaitWithSignal(shared, requestSignal)
+  }
+
+  return {
+    search,
+    clear: () => {
+      cache.clear()
+      inFlight.clear()
+    },
+  }
 }

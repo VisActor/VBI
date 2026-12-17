@@ -10,7 +10,6 @@ import { BindingDetail, type BindingDetailKind } from './BindingDetail'
 import { BindingOptions } from './BindingOptions'
 import { FieldIcon, fieldTone } from './FieldIcon'
 import { useFieldDrag } from './fieldDrag'
-import motion from './menuMotion.module.css'
 import type { Binding, BindingPatch, Role } from './model'
 import { shelfChipClass } from './shelfChip'
 
@@ -92,7 +91,7 @@ export const BindingMenu = memo(function BindingMenu({
             <DropdownMenuContent
               align='start'
               collisionPadding={8}
-              className={`${motion.surface} w-[min(14.5rem,calc(100vw-1rem))] overflow-y-auto rounded-lg border-border/80`}
+              className='w-[min(14.5rem,calc(100vw-1rem))] overflow-y-auto rounded-lg border-border/80'
               onCloseAutoFocus={(event) => {
                 const next = pendingDetail.current
                 if (next) {
