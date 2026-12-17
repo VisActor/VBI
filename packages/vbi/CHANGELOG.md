@@ -1,5 +1,13 @@
 # @visactor/vbi
 
+## 0.10.0
+
+### Patch Changes
+
+- Updated dependencies [f875ede]
+- Updated dependencies [1b48cc7]
+  - @visactor/vseed@0.10.0
+
 ## 0.9.0
 
 ### Minor Changes
