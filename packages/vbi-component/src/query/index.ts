@@ -1,5 +1,6 @@
 export { parseCsvAsync } from './csvWorker'
 export {
+  createSupermarketDemoConfig,
   loadSupermarketDataset,
   normalizeCsvRows,
   parseCsv,

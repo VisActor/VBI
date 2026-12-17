@@ -1,10 +1,10 @@
 import { ChevronDown, GripVertical, X } from 'lucide-react'
-import { memo, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '../components/ui/select'
 import { FieldIcon } from '../visual-query/FieldIcon'
 import { FieldPicker } from '../visual-query/FieldList'
 import { FilterMultiSelect } from '../visual-query/FilterMultiSelect'
@@ -103,7 +103,7 @@ export const FilterConditionRow = memo(function FilterConditionRow({
   }
 
   const resolved = resolveFilterCondition(edit, draft)
-  const { kind, inputType, options, validAggregate } = resolved
+  const { kind, inputType, optionGroups, validAggregate } = resolved
   const ctrlHeight = compact ? 'h-7' : 'h-[30px]'
   const ctrlBase = cn(
     ctrlHeight,
@@ -264,10 +264,15 @@ export const FilterConditionRow = memo(function FilterConditionRow({
           <SelectValue />
         </SelectTrigger>
         <SelectContent align='start'>
-          {options.map((op) => (
-            <SelectItem key={op} value={op} className='py-1 text-xs'>
-              {t(filterOperatorLabelKey(op))}
-            </SelectItem>
+          {optionGroups.map((group, groupIndex) => (
+            <Fragment key={group.join('|') || groupIndex}>
+              {groupIndex > 0 && <SelectSeparator />}
+              {group.map((op) => (
+                <SelectItem key={op} value={op} className='py-1 text-xs'>
+                  {t(filterOperatorLabelKey(op, inputType))}
+                </SelectItem>
+              ))}
+            </Fragment>
           ))}
         </SelectContent>
       </Select>

@@ -59,7 +59,9 @@ export function DashboardChart({ builder }: { builder: VBIChartBuilder }) {
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `builder` | `VBIChartBuilder` | - | 外部 VBI 图表 Builder；不传时进入独立模式并加载内置示例数据集 |
-| `mode` | `'edit' \| 'view'` | `'edit'` | `'edit'` 展示完整分析工作台；`'view'` 仅展示图表画布 |
+| `mode` | `'edit' \| 'view'` | - | 受控模式：`'edit'` 展示完整编辑工作台；`'view'` 展示精简预览栏（图表类型、快捷维度/指标、只读筛选器、编辑入口与更多菜单） |
+| `defaultMode` | `'edit' \| 'view'` | `'edit'` | 非受控时的初始模式 |
+| `onModeChange` | `(mode: ChartEditorMode) => void` | - | 点击工具栏「编辑 / 预览」切换模式时的回调 |
 | `locale` | `ChartEditorLocale` | `'zh-CN'` | 界面与图表语言（支持 8 种语言） |
 | `theme` | `'light' \| 'dark'` | `'light'` | 浅色 / 深色外观模式 |
 | `chartTheme` | `string` | - | 外部已注册的 VSeed 主题名覆盖 |

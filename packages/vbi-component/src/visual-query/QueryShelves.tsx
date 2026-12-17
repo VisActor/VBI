@@ -379,6 +379,25 @@ export const FilterShelf = memo(function FilterShelf({
     <Shelf
       role={role}
       label={shelfLabel}
+      labelSlot={
+        <SimpleTooltip content={t('sql_vq_edit_filter_tree', { shelf: shelfLabel })} side='top'>
+          <Button
+            type='button'
+            size='xs'
+            variant='ghost'
+            data-shelf-edit-tree={role}
+            aria-label={t('sql_vq_edit_filter_tree', { shelf: shelfLabel })}
+            aria-haspopup='dialog'
+            onPointerEnter={prefetchFilterTreeDialog}
+            onFocus={prefetchFilterTreeDialog}
+            onClick={handleEditTreeClick}
+            className='group/shelf-edit -ml-1.5 h-6 max-w-[calc(100%+0.375rem)] justify-start gap-1 rounded-md border-0 px-1.5 has-[>svg]:px-1.5 text-xs font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground dark:hover:bg-muted/60'
+          >
+            <span className='truncate'>{shelfLabel}</span>
+            <SlidersHorizontal className='size-3 shrink-0 opacity-70 transition-opacity group-hover/shelf-edit:opacity-100' />
+          </Button>
+        </SimpleTooltip>
+      }
       addLabel={t('sql_vq_add_filter')}
       fields={fields}
       onPick={handlePick}
@@ -396,23 +415,6 @@ export const FilterShelf = memo(function FilterShelf({
             className='size-6 rounded-full text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-[0_1px_1px_rgba(15,23,42,0.04)]'
           >
             <Braces className='size-3 shrink-0' />
-          </Button>
-        </SimpleTooltip>
-      }
-      trailing={
-        <SimpleTooltip content={t('sql_vq_edit_filter_tree', { shelf: shelfLabel })} side='top'>
-          <Button
-            type='button'
-            size='icon-sm'
-            variant='ghost'
-            data-shelf-edit-tree={role}
-            aria-label={t('sql_vq_edit_filter_tree', { shelf: shelfLabel })}
-            onPointerEnter={prefetchFilterTreeDialog}
-            onFocus={prefetchFilterTreeDialog}
-            onClick={handleEditTreeClick}
-            className='size-6 text-muted-foreground hover:text-foreground'
-          >
-            <SlidersHorizontal className='size-3.5 shrink-0' />
           </Button>
         </SimpleTooltip>
       }
@@ -479,7 +481,7 @@ export function useFilterOverlays({
     anchor: HTMLButtonElement
     group: FilterTreeGroup
   }>()
-  const [treeDialog, setTreeDialog] = useState<{ role: FilterRole; initialValue?: FilterTreeGroup }>()
+  const [treeDialog, setTreeDialog] = useState<{ open: boolean; role: FilterRole; initialValue?: FilterTreeGroup }>()
   const nextMenuId = useRef(0)
   const newGroupPopoverRef = useRef(newGroupPopover)
   newGroupPopoverRef.current = newGroupPopover
@@ -528,7 +530,7 @@ export function useFilterOverlays({
   const handleEditTree = useCallback((role: FilterRole) => {
     setOpenGroupId(undefined)
     setNewGroupPopover(undefined)
-    setTreeDialog({ role })
+    setTreeDialog({ open: true, role })
   }, [])
   const handleNewGroupOpenChange = useCallback((nextOpen: boolean) => {
     if (!nextOpen) {
@@ -562,7 +564,7 @@ export function useFilterOverlays({
     const base = getConfigRef.current()[role]
     const merged = appendClauseToGroup(base, base.id, draftGroup as (typeof base)['conditions'][number])
     setNewGroupPopover(undefined)
-    setTreeDialog({ role, initialValue: merged })
+    setTreeDialog({ open: true, role, initialValue: merged })
   }, [])
   const handleOpenGroup = useCallback((id: string | undefined) => {
     if (id !== undefined) {
@@ -593,7 +595,7 @@ export function useFilterOverlays({
   const handleExpandGroup = useCallback((role: FilterRole, id: string, draftGroup: FilterTreeGroup) => {
     const base = getConfigRef.current()[role]
     const merged = replaceGroupInTree(base, id, draftGroup as typeof base)
-    setTreeDialog({ role, initialValue: merged })
+    setTreeDialog({ open: true, role, initialValue: merged })
   }, [])
 
   const whereDraftCondition = useMemo(
@@ -726,11 +728,9 @@ export const FilterOverlays = memo(function FilterOverlays({
       {treeDialog && (
         <Suspense fallback={null}>
           <FilterTreeDialog
-            open
+            open={treeDialog.open}
             onOpenChange={(nextOpen) => {
-              if (!nextOpen) {
-                setTreeDialog(undefined)
-              }
+              setTreeDialog((current) => (current ? { ...current, open: nextOpen } : current))
             }}
             value={treeDialog.initialValue ?? getConfig()[treeDialog.role]}
             onApply={(nextGroup) =>

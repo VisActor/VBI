@@ -43,10 +43,11 @@ export default function ChartDirectory({
     [prefix],
   )
 
+  const initialFamily = useRef(family)
   useEffect(() => {
-    const frame = requestAnimationFrame(() => alignFamily(family))
+    const frame = requestAnimationFrame(() => alignFamily(initialFamily.current))
     return () => cancelAnimationFrame(frame)
-  }, [alignFamily, family])
+  }, [alignFamily])
 
   function jump(key: ChartFamily) {
     flushSync(() => setSearch(''))

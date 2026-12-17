@@ -82,12 +82,14 @@ describe('ChartEditor UI component', () => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'waterfall')
     })
 
-    // Switch chart type to gaugeSegment
-    fireEvent.click(screen.getByRole('button', { name: '图表类型 · 瀑布图' }))
+    // Switch chart type to gaugeSegment directly without closing ChartPicker popover
+    expect(screen.getByRole('dialog', { name: '图表类型' })).toBeInTheDocument()
     fireEvent.click(await screen.findByRole('option', { name: '分段仪表盘' }))
     await waitFor(() => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'gaugeSegment')
     })
+    expect(screen.getByRole('dialog', { name: '图表类型' })).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('dialog', { name: '图表类型' }), { key: 'Escape' })
 
     // Undo back to waterfall
     fireEvent.click(screen.getByRole('button', { name: '撤销' }))
@@ -116,17 +118,49 @@ describe('ChartEditor UI component', () => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-theme', 'light')
     })
 
-    // Switch to table and toggle detail mode on/off
+    // Enter & exit browser-page fullscreen via menu and Escape (never calling desktop requestFullscreen)
+    const requestFullscreenSpy = rs.fn()
+    Object.defineProperty(root, 'requestFullscreen', { value: requestFullscreenSpy, configurable: true })
+    openMoreMenu()
+    fireEvent.click(await screen.findByTestId('fullscreen-toggle'))
+    expect(requestFullscreenSpy).not.toHaveBeenCalled()
+    expect(root).toHaveAttribute('data-fullscreen', 'true')
+    expect(root.className).toContain('fixed')
+    expect(root.className).toContain('inset-0')
+    expect(document.body.style.overflow).toBe('hidden')
+
+    openMoreMenu()
+    const exitFsItem = await screen.findByTestId('fullscreen-toggle')
+    expect(exitFsItem).toHaveTextContent('退出全屏')
+    fireEvent.click(exitFsItem)
+    expect(root).not.toHaveAttribute('data-fullscreen')
+    expect(document.body.style.overflow).toBe('')
+
+    openMoreMenu()
+    fireEvent.click(await screen.findByTestId('fullscreen-toggle'))
+    expect(root).toHaveAttribute('data-fullscreen', 'true')
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    })
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(root).not.toHaveAttribute('data-fullscreen')
+    expect(document.body.style.overflow).toBe('')
+
+    // Switch to table and toggle detail mode on/off from the right-side toolbar menu (not directly in main toolbar)
     fireEvent.click(screen.getByRole('button', { name: '图表类型 · 瀑布图' }))
     fireEvent.click(await screen.findByRole('option', { name: '表格' }))
     await waitFor(() => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'table')
     })
-    const detailSwitch = screen.getByRole('switch')
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+    openMoreMenu()
+    const detailSwitch = await screen.findByRole('switch')
+    expect(screen.getByTestId('detail-mode-menu-item')).toBeInTheDocument()
     fireEvent.click(detailSwitch)
     expect(detailSwitch).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(detailSwitch)
     expect(detailSwitch).toHaveAttribute('aria-checked', 'false')
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
 
     // Switch locale to Japanese via converged toolbar menu -> Language submenu
     openMoreMenu()
@@ -138,9 +172,43 @@ describe('ChartEditor UI component', () => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-locale', 'ja-JP')
     })
 
-    // Sidebar field type filter & search/clear
-    const sidebar = within(view.container.querySelector('aside')!)
+    // Sidebar field type filter is icon-only (no "全部类型" text), with a collapse icon on its right
+    const sidebarEl = view.container.querySelector('aside')!
+    const sidebar = within(sidebarEl)
     const typeFilterTrigger = sidebar.getByRole('button', { name: /全部类型|すべて/ })
+    expect(typeFilterTrigger).toHaveTextContent('')
+    const collapseBtn = sidebar.getByRole('button', { name: /收起字段面板|フィールドパネルを折りたたむ/ })
+    expect(collapseBtn).toHaveTextContent('')
+    expect(typeFilterTrigger.nextElementSibling).toBe(collapseBtn)
+
+    // Drag-resize and keyboard-resize the sidebar divider, then double-click to reset
+    const resizer = view.container.querySelector('[data-sidebar-resizer]') as HTMLElement
+    expect(resizer).toBeInTheDocument()
+    fireEvent(resizer, new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 220 }))
+    fireEvent(window, new MouseEvent('pointermove', { bubbles: true, clientX: 300 }))
+    expect(sidebarEl.style.width).toBe('300px')
+    fireEvent(window, new MouseEvent('pointerup', { bubbles: true }))
+    fireEvent.keyDown(resizer, { key: 'ArrowLeft' })
+    expect(sidebarEl.style.width).toBe('284px')
+    fireEvent.keyDown(resizer, { key: 'ArrowRight' })
+    expect(sidebarEl.style.width).toBe('300px')
+    fireEvent.keyDown(resizer, { key: 'Home' })
+    expect(sidebarEl.style.width).toBe('168px')
+    fireEvent.keyDown(resizer, { key: 'End' })
+    expect(sidebarEl.style.width).toBe('420px')
+    fireEvent.doubleClick(resizer)
+    expect(sidebarEl.style.width).toBe('')
+
+    // Collapse sidebar via collapse icon and expand back via toolbar expand icon
+    fireEvent.click(collapseBtn)
+    expect(sidebarEl).toHaveAttribute('data-sidebar-collapsed', 'true')
+    expect(view.container.querySelector('[data-sidebar-resizer]')).not.toBeInTheDocument()
+    const expandBtn = screen.getByRole('button', { name: /展开字段面板|フィールドパネルを展開/ })
+    fireEvent.click(expandBtn)
+    expect(sidebarEl).toHaveAttribute('data-sidebar-collapsed', 'false')
+    expect(view.container.querySelector('[data-sidebar-resizer]')).toBeInTheDocument()
+
+    // Sidebar field type filter & search/clear
     fireEvent.pointerDown(typeFilterTrigger, { button: 0, ctrlKey: false })
     fireEvent.keyDown(typeFilterTrigger, { key: 'Enter' })
     const numOption = await screen.findByRole('menuitemradio', { name: '数値' })
@@ -532,5 +600,105 @@ describe('ChartEditor UI component', () => {
     expect(screen.getByRole('button', { name: '下载图表数据（CSV）' })).not.toBeDisabled()
     expect(screen.getByRole('button', { name: '导出图片' })).not.toBeDisabled()
     expect(screen.getByRole('button', { name: '复制图片' })).not.toBeDisabled()
+  })
+
+  test('supports interactive preview (view) mode with chart/dim/measure switching, read-only filters, and smooth mode toggling', async () => {
+    const vbi = createVBI()
+    vbi.connectors.register('preview-mode-connector', async () => ({
+      discoverSchema: async () => [
+        { name: 'area', type: 'string' },
+        { name: 'product_type', type: 'string' },
+        { name: 'customer_type', type: 'string' },
+        { name: 'sales', type: 'number' },
+        { name: 'profit', type: 'number' },
+      ],
+      query: async () => ({
+        dataset: [
+          { area: '华东', product_type: '技术', sales: 1200, profit: 300 },
+          { area: '华北', product_type: '家具', sales: 900, profit: 180 },
+        ],
+      }),
+    }))
+    const builder = vbi.chart.create(vbi.chart.createEmpty('preview-mode-connector'))
+    builder.chartType.changeChartType('columnParallel')
+    builder.dimensions.add('area', (d) => d.setAlias('area').setEncoding('xAxis'))
+    builder.dimensions.add('product_type', (d) => d.setAlias('product_type').setEncoding('color'))
+    builder.measures.add('sales', (m) => m.setAlias('sales').setEncoding('yAxis'))
+    builder.whereFilter.add('customer_type', (f) => f.setOperator('in').setValue(['公司', '消费者']))
+
+    const onModeChange = rs.fn()
+    const view = render(
+      <ChartEditor builder={builder} defaultMode='view' onModeChange={onModeChange} locale='zh-CN' theme='light' />,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'columnParallel')
+    })
+
+    // View mode shows compact preview header: chart picker, quick dim/measure, read-only filter summary, Edit button & More menu
+    expect(screen.getByTestId('vbi-chart-editor-view')).toHaveAttribute('data-mode', 'view')
+    expect(view.container.querySelector('[data-slot="workbench-shelves-drawer"]')).toHaveAttribute(
+      'data-state',
+      'closed',
+    )
+    expect(view.container.querySelector('aside')).toHaveAttribute('data-sidebar-collapsed', 'true')
+    expect(screen.getByTestId('view-filter-summary')).toHaveTextContent('customer_type 属于 2 个值')
+
+    // Quick dimension & measure pickers support multi-select toggle while staying open
+    fireEvent.click(screen.getByTestId('view-dimension-picker'))
+    expect(await screen.findByRole('option', { name: 'area' })).toHaveAttribute('data-active', 'true')
+    expect(screen.getByRole('option', { name: 'product_type' })).toHaveAttribute('data-active', 'true')
+    const customerTypeOption = screen.getByRole('option', { name: 'customer_type' })
+    expect(customerTypeOption).not.toHaveAttribute('data-active')
+
+    fireEvent.click(customerTypeOption)
+    expect(builder.build().dimensions).toHaveLength(3)
+    expect(builder.build().dimensions[2]).toMatchObject({ field: 'customer_type' })
+    // Popover stays open and newly toggled option shows active state
+    expect(screen.getByRole('option', { name: 'customer_type' })).toHaveAttribute('data-active', 'true')
+
+    // Clicking again removes it
+    fireEvent.click(screen.getByRole('option', { name: 'customer_type' }))
+    expect(builder.build().dimensions).toHaveLength(2)
+    expect(screen.getByRole('option', { name: 'customer_type' })).not.toHaveAttribute('data-active')
+    fireEvent.keyDown(screen.getByRole('option', { name: 'area' }), { key: 'Escape' })
+    await waitFor(() => {
+      expect(screen.queryByRole('option', { name: 'area' })).not.toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByTestId('view-measure-picker'))
+    expect(await screen.findByRole('option', { name: 'sales' })).toHaveAttribute('data-active', 'true')
+    fireEvent.click(screen.getByRole('option', { name: 'profit' }))
+    expect(builder.build().measures).toHaveLength(2)
+    expect(builder.build().measures[1]).toMatchObject({ field: 'profit' })
+    expect(screen.getByRole('option', { name: 'profit' })).toHaveAttribute('data-active', 'true')
+
+    fireEvent.click(screen.getByRole('option', { name: 'profit' }))
+    expect(builder.build().measures).toHaveLength(1)
+    expect(screen.getByRole('option', { name: 'profit' })).not.toHaveAttribute('data-active')
+    fireEvent.keyDown(screen.getByRole('option', { name: 'sales' }), { key: 'Escape' })
+    await waitFor(() => {
+      expect(screen.queryByRole('option', { name: 'sales' })).not.toBeInTheDocument()
+    })
+
+    // View-mode overflow menu hides edit-only Detail Mode
+    fireEvent.keyDown(screen.getByTestId('toolbar-more-menu'), { key: 'Enter' })
+    await waitFor(() => {
+      expect(screen.getByRole('menu')).toBeInTheDocument()
+    })
+    expect(screen.queryByTestId('detail-mode-menu-item')).not.toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+
+    // Click Edit -> smoothly transitions into edit mode without unmounting canvas
+    fireEvent.click(screen.getByTestId('mode-toggle-edit'))
+    expect(onModeChange).toHaveBeenCalledWith('edit')
+    expect(screen.getByTestId('vbi-chart-editor')).toHaveAttribute('data-mode', 'edit')
+    expect(view.container.querySelector('[data-slot="workbench-shelves-drawer"]')).toHaveAttribute('data-state', 'open')
+    expect(view.container.querySelector('aside')).toHaveAttribute('data-sidebar-collapsed', 'false')
+
+    // Click Preview -> transitions smoothly back to view mode
+    fireEvent.click(screen.getByTestId('mode-toggle-view'))
+    expect(onModeChange).toHaveBeenCalledWith('view')
+    expect(screen.getByTestId('vbi-chart-editor-view')).toHaveAttribute('data-mode', 'view')
   })
 })

@@ -24,10 +24,7 @@ function DialogOverlay({ className, ...props }: ComponentProps<typeof DialogPrim
   return (
     <DialogPrimitive.Overlay
       data-slot='dialog-overlay'
-      className={cn(
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px]',
-        className,
-      )}
+      className={cn('fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px]', className)}
       {...props}
     />
   )
@@ -51,7 +48,7 @@ function DialogContent({
         data-slot='dialog-content'
         translate='no'
         className={cn(
-          'bg-background text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 m-auto grid h-fit w-full max-w-[calc(100%-2rem)] gap-4 rounded-lg border p-5 shadow-lg duration-150 sm:max-w-lg',
+          'bg-background text-foreground fixed inset-0 z-50 m-auto grid h-fit w-full max-w-[calc(100%-2rem)] gap-4 rounded-lg border p-5 shadow-lg sm:max-w-lg',
           className,
         )}
         {...props}

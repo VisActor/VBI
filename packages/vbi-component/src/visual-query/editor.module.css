@@ -17,6 +17,59 @@
   width: clamp(12.5rem, 21cqw, 15.5rem);
   flex-shrink: 0;
   overflow: hidden;
+  transition:
+    width 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms ease;
+}
+
+.fields[data-sidebar-resizing='true'] {
+  transition: none;
+}
+
+.fields[data-sidebar-collapsed='true'] {
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shelvesDrawer {
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms ease;
+}
+
+.toolbarControls {
+  animation: toolbarSwap 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toolbarSwap {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.resizeHandle {
+  display: flex;
+}
+
+.wideOnly {
+  display: inline-flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fields,
+  .shelvesDrawer {
+    transition: none;
+  }
+
+  .toolbarControls {
+    animation: none;
+  }
 }
 
 .stage {
@@ -54,7 +107,9 @@
 }
 
 @container sql-visual-query (max-width: 720px) {
-  .fields {
+  .fields,
+  .resizeHandle,
+  .wideOnly {
     display: none;
   }
 

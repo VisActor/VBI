@@ -1,18 +1,21 @@
-import { Columns3, Plus, Redo2, Undo2, X } from 'lucide-react'
+import { ChevronDown, Columns3, Filter, Plus, Redo2, Undo2, X } from 'lucide-react'
 import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 import { Button } from '../components/ui/button'
 import { Separator } from '../components/ui/separator'
+import { SimpleTooltip } from '../components/ui/simple-tooltip'
+import { FilterExpressionPreview, formatFilterGroupSummary, isFilterTreeGroup } from '../filter-tree'
 import { ChartPicker } from '../visual-query/ChartPicker'
 import { IconAction } from '../visual-query/Controls'
-import { DetailModeControl } from '../visual-query/DetailModeControl'
-import { fieldTone } from '../visual-query/FieldIcon'
+import { FieldIcon, fieldTone } from '../visual-query/FieldIcon'
 import { FieldList, FieldPicker } from '../visual-query/FieldList'
 import { type FieldType, FieldTypeFilter } from '../visual-query/FieldTypeFilter'
 import { BindingShelf, FilterOverlays, FilterShelf, useFilterOverlays } from '../visual-query/QueryShelves'
 import { WorkbenchLayout } from '../visual-query/VisualQueryEditor'
 import styles from '../visual-query/editor.module.css'
+import { filterLabel } from '../visual-query/filter-labels'
+import type { FilterNode } from '../visual-query/filter-model'
 import {
   type FilterRole,
   type Measure,
@@ -25,7 +28,7 @@ import {
 import { shelfChipClass } from '../visual-query/shelfChip'
 import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
-import { allowsDetailRows, type SourceField } from '../query/model'
+import type { SourceField } from '../query/model'
 import { sourceFieldRole } from '../query/sourceFields'
 import { ChartRowLimit } from './ChartRowLimit'
 import { useChartEditorStore, useChartEditorStoreApi } from './chartEditorStore'
@@ -51,18 +54,6 @@ const ConnectedUndoRedo = memo(function ConnectedUndoRedo() {
       </IconAction>
     </>
   )
-})
-
-const ConnectedDetailMode = memo(function ConnectedDetailMode() {
-  const store = useChartEditorStoreApi()
-  const edit = useChartEditorStore((s) => s.edit)
-  useChartEditorStore(
-    useShallow((s) => ({
-      queryMode: s.config.queryMode,
-      allowsDetail: allowsDetailRows(s.config),
-    })),
-  )
-  return <DetailModeControl config={store.getState().config} onChange={edit} />
 })
 
 const ConnectedRowLimit = memo(function ConnectedRowLimit() {
@@ -100,10 +91,10 @@ const ConnectedFieldSidebar = memo(function ConnectedFieldSidebar({
   }, [activeFieldKey])
 
   return (
-    <aside className={cn(styles.fields, 'min-h-0 flex-col bg-transparent')}>
+    <>
       {fieldHeader}
       <FieldList fields={visibleFields} onChoose={onChoose} activeFieldIds={activeFieldIds} draggable />
-    </aside>
+    </>
   )
 })
 
@@ -314,18 +305,231 @@ const ConnectedShelves = memo(function ConnectedShelves({ fields }: { fields: So
   )
 })
 
+const ConnectedViewQuickFields = memo(function ConnectedViewQuickFields({
+  fields,
+  fieldsById,
+}: {
+  fields: SourceField[]
+  fieldsById: Map<string, SourceField>
+}) {
+  const { t } = useTranslation()
+  const edit = useChartEditorStore((s) => s.edit)
+  const { dimensions, measures } = useChartEditorStore(
+    useShallow((s) => ({
+      dimensions: s.config.dimensions,
+      measures: s.config.measures,
+    })),
+  )
+
+  const dimensionFields = useMemo(() => {
+    const dims = fields.filter((field) => field.type !== 'number')
+    return dims.length > 0 ? dims : fields
+  }, [fields])
+  const measureFields = useMemo(() => {
+    const nums = fields.filter((field) => field.type === 'number')
+    return nums.length > 0 ? nums : fields
+  }, [fields])
+
+  const activeDimensionIds = useMemo(() => new Set(dimensions.map((item) => item.field)), [dimensions])
+  const activeMeasureIds = useMemo(() => new Set(measures.map((item) => item.field)), [measures])
+
+  const primaryDim = dimensions[0]
+  const primaryDimField = primaryDim ? fieldsById.get(primaryDim.field) : undefined
+  const primaryMeasure = measures[0]
+  const primaryMeasureField = primaryMeasure ? fieldsById.get(primaryMeasure.field) : undefined
+
+  const handleToggleDimension = useCallback(
+    (field: SourceField) => {
+      edit((current) => {
+        const existing = current.dimensions.find((item) => item.field === field.id)
+        return existing
+          ? setFieldSelected(current, field, 'dimensions', false, existing.id)
+          : setFieldSelected(current, field, 'dimensions', true)
+      })
+    },
+    [edit],
+  )
+
+  const handleToggleMeasure = useCallback(
+    (field: SourceField) => {
+      edit((current) => {
+        const existing = current.measures.find((item) => item.field === field.id)
+        return existing
+          ? setFieldSelected(current, field, 'measures', false, existing.id)
+          : setFieldSelected(current, field, 'measures', true)
+      })
+    },
+    [edit],
+  )
+
+  const dimLabel = primaryDim ? primaryDim.alias || primaryDimField?.name || primaryDim.field : t('sql_vq_dimensions')
+  const measureLabel = primaryMeasure
+    ? `${t(`sql_vq_agg_${primaryMeasure.aggregate.func}`)}(${primaryMeasure.alias || primaryMeasureField?.name || primaryMeasure.field})`
+    : t('sql_vq_measures')
+
+  return (
+    <div className='flex min-w-0 items-center gap-1'>
+      <FieldPicker
+        multiple
+        fields={dimensionFields}
+        activeFieldIds={activeDimensionIds}
+        tooltip={t('sql_vq_dimensions')}
+        onChoose={handleToggleDimension}
+        trigger={
+          <Button
+            type='button'
+            variant='ghost'
+            size='xs'
+            data-testid='view-dimension-picker'
+            aria-label={`${t('sql_vq_dimensions')} · ${dimLabel}`}
+            className={cn(
+              'h-7 max-w-40 gap-1 rounded-md px-2 text-xs font-normal',
+              primaryDim ? fieldTone.dimensions.chip : 'text-muted-foreground hover:bg-muted',
+            )}
+          >
+            {primaryDimField && <FieldIcon field={primaryDimField} role='dimensions' />}
+            <span className='min-w-0 truncate'>{dimLabel}</span>
+            {dimensions.length > 1 && (
+              <span className='shrink-0 rounded bg-black/[0.06] px-1 text-[10px] font-medium tabular-nums dark:bg-white/[0.1]'>
+                +{dimensions.length - 1}
+              </span>
+            )}
+            <ChevronDown className='size-3 shrink-0 opacity-60' />
+          </Button>
+        }
+      />
+      <FieldPicker
+        multiple
+        fields={measureFields}
+        activeFieldIds={activeMeasureIds}
+        tooltip={t('sql_vq_measures')}
+        onChoose={handleToggleMeasure}
+        trigger={
+          <Button
+            type='button'
+            variant='ghost'
+            size='xs'
+            data-testid='view-measure-picker'
+            aria-label={`${t('sql_vq_measures')} · ${measureLabel}`}
+            className={cn(
+              'h-7 max-w-44 gap-1 rounded-md px-2 text-xs font-normal',
+              primaryMeasure ? fieldTone.measures.chip : 'text-muted-foreground hover:bg-muted',
+            )}
+          >
+            {primaryMeasureField && <FieldIcon field={primaryMeasureField} role='measures' />}
+            <span className='min-w-0 truncate'>{measureLabel}</span>
+            {measures.length > 1 && (
+              <span className='shrink-0 rounded bg-black/[0.06] px-1 text-[10px] font-medium tabular-nums dark:bg-white/[0.1]'>
+                +{measures.length - 1}
+              </span>
+            )}
+            <ChevronDown className='size-3 shrink-0 opacity-60' />
+          </Button>
+        }
+      />
+    </div>
+  )
+})
+
+const ConnectedViewFilterSummary = memo(function ConnectedViewFilterSummary({
+  fieldsById,
+}: {
+  fieldsById: Map<string, SourceField>
+}) {
+  const { t } = useTranslation()
+  const { whereFilter, havingFilter } = useChartEditorStore(
+    useShallow((s) => ({
+      whereFilter: s.config.whereFilter,
+      havingFilter: s.config.havingFilter,
+    })),
+  )
+
+  const chips = useMemo(() => {
+    const items: { id: string; text: string }[] = []
+    for (const group of [whereFilter, havingFilter]) {
+      for (const node of group.conditions) {
+        if (isFilterTreeGroup(node)) {
+          items.push({ id: node.id, text: formatFilterGroupSummary(node, fieldsById, t) })
+        } else {
+          const field = fieldsById.get(node.field)
+          if (field) {
+            items.push({ id: node.id, text: filterLabel(node as FilterNode, field, t) })
+          }
+        }
+      }
+    }
+    return items
+  }, [fieldsById, havingFilter, t, whereFilter])
+
+  if (chips.length === 0) {
+    return null
+  }
+
+  const visibleChips = chips.slice(0, 2)
+  const hiddenCount = chips.length - visibleChips.length
+  const tooltipContent = (
+    <div className='space-y-2'>
+      {whereFilter.conditions.length > 0 && (
+        <div className='space-y-1'>
+          <div className='text-[10.5px] font-medium text-background/70'>{t('sql_vq_whereFilter')}</div>
+          <FilterExpressionPreview variant='tooltip' value={whereFilter} fieldsById={fieldsById} />
+        </div>
+      )}
+      {havingFilter.conditions.length > 0 && (
+        <div className='space-y-1'>
+          <div className='text-[10.5px] font-medium text-background/70'>{t('sql_vq_havingFilter')}</div>
+          <FilterExpressionPreview variant='tooltip' value={havingFilter} fieldsById={fieldsById} />
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <>
+      <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
+      <SimpleTooltip side='bottom' contentClassName='max-w-80 px-2.5 py-2 text-left' content={tooltipContent}>
+        <div
+          data-testid='view-filter-summary'
+          aria-label={t('sql_vq_whereFilter')}
+          className='flex min-w-0 items-center gap-1'
+        >
+          {visibleChips.map((chip) => (
+            <span
+              key={chip.id}
+              className='inline-flex h-6 max-w-44 items-center gap-1 rounded-full bg-muted/70 px-2 text-xs text-muted-foreground ring-1 ring-border/70'
+            >
+              <Filter aria-hidden='true' className='size-3 shrink-0 opacity-75' strokeWidth={1.6} />
+              <span className='truncate'>{chip.text}</span>
+            </span>
+          ))}
+          {hiddenCount > 0 && (
+            <span className='inline-flex h-6 shrink-0 items-center rounded-full bg-muted/70 px-2 text-[11px] font-medium tabular-nums text-muted-foreground ring-1 ring-border/70'>
+              +{hiddenCount}
+            </span>
+          )}
+        </div>
+      </SimpleTooltip>
+    </>
+  )
+})
+
 export const ConnectedWorkbench = memo(function ConnectedWorkbench({
   fields,
+  mode = 'edit',
   toolbarActions,
   children,
 }: {
   fields: SourceField[]
+  mode?: 'view' | 'edit'
   toolbarActions?: ReactNode
   children: ReactNode
 }) {
   const { t } = useTranslation()
   const edit = useChartEditorStore((s) => s.edit)
   const [fieldType, setFieldType] = useState<FieldType>('all')
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const handleCollapseSidebar = useCallback(() => setSidebarCollapsed(true), [])
+  const fieldsById = useMemo(() => new Map(fields.map((field) => [field.id, field])), [fields])
   const visibleFields = useMemo(
     () => (fieldType === 'all' ? fields : fields.filter((field) => field.type === fieldType)),
     [fieldType, fields],
@@ -333,6 +537,17 @@ export const ConnectedWorkbench = memo(function ConnectedWorkbench({
   const fieldHeader = useMemo(
     () => <FieldTypeFilter value={fieldType} onChange={setFieldType} totalCount={visibleFields.length} />,
     [fieldType, visibleFields.length],
+  )
+  const sidebarHeader = useMemo(
+    () => (
+      <FieldTypeFilter
+        value={fieldType}
+        onChange={setFieldType}
+        totalCount={visibleFields.length}
+        onCollapse={handleCollapseSidebar}
+      />
+    ),
+    [fieldType, handleCollapseSidebar, visibleFields.length],
   )
   const choose = useCallback(
     (field: SourceField) => {
@@ -342,37 +557,55 @@ export const ConnectedWorkbench = memo(function ConnectedWorkbench({
     [edit],
   )
   const fieldsLabel = t('sql_vq_fields')
+  const isView = mode === 'view'
 
   return (
     <WorkbenchLayout
+      viewMode={isView}
       toolbar={
         <>
           <ConnectedChartPicker />
-          <div className='flex items-center gap-0.5'>
-            <span className={styles.narrow}>
-              <FieldPicker
-                fields={visibleFields}
-                header={fieldHeader}
-                tooltip={fieldsLabel}
-                onChoose={choose}
-                trigger={
-                  <Button variant='ghost' size='icon-sm' className='size-7' aria-label={fieldsLabel}>
-                    <Columns3 className='size-3.5' />
-                  </Button>
-                }
-              />
-            </span>
-            <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
-            <ConnectedUndoRedo />
-          </div>
-          <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
-          <ConnectedDetailMode />
-          <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
-          <ConnectedRowLimit />
+          {isView ? (
+            <div
+              key='view-controls'
+              className={cn(styles.toolbarControls, 'flex min-w-0 flex-wrap items-center gap-1.5')}
+            >
+              <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
+              <ConnectedViewQuickFields fields={fields} fieldsById={fieldsById} />
+              <ConnectedViewFilterSummary fieldsById={fieldsById} />
+            </div>
+          ) : (
+            <div
+              key='edit-controls'
+              className={cn(styles.toolbarControls, 'flex min-w-0 flex-wrap items-center gap-1.5')}
+            >
+              <div className='flex items-center gap-0.5'>
+                <span className={styles.narrow}>
+                  <FieldPicker
+                    fields={visibleFields}
+                    header={fieldHeader}
+                    tooltip={fieldsLabel}
+                    onChoose={choose}
+                    trigger={
+                      <Button variant='ghost' size='icon-sm' className='size-7' aria-label={fieldsLabel}>
+                        <Columns3 className='size-3.5' />
+                      </Button>
+                    }
+                  />
+                </span>
+                <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
+                <ConnectedUndoRedo />
+              </div>
+              <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
+              <ConnectedRowLimit />
+            </div>
+          )}
         </>
       }
       toolbarActions={toolbarActions}
-      sidebar={<ConnectedFieldSidebar visibleFields={visibleFields} fieldHeader={fieldHeader} onChoose={choose} />}
+      sidebarCollapsed={sidebarCollapsed}
+      onSidebarCollapsedChange={setSidebarCollapsed}
+      sidebar={<ConnectedFieldSidebar visibleFields={visibleFields} fieldHeader={sidebarHeader} onChoose={choose} />}
       shelves={<ConnectedShelves fields={fields} />}
       hint={<ConnectedChannelHint fields={fields} />}
     >

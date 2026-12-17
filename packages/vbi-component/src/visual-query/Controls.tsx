@@ -1,9 +1,9 @@
-import { memo, useId, type ReactNode } from 'react'
+import { Fragment, memo, useId, type ReactNode } from 'react'
 
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Label } from '../components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '../components/ui/select'
 import { SimpleTooltip } from '../components/ui/simple-tooltip'
 import { useTranslation } from '../i18n'
 import motion from './menuMotion.module.css'
@@ -12,16 +12,19 @@ export function SelectControl<T extends string>({
   label,
   value,
   options,
+  groups,
   onChange,
   describe,
 }: {
   label: string
   value: T
   options: readonly T[]
+  groups?: readonly (readonly T[])[]
   onChange: (value: T) => void
   describe: (value: T) => string
 }) {
   const id = useId()
+  const renderedGroups = groups ?? [options]
   return (
     <div className='grid min-w-0 gap-1.5'>
       <Label htmlFor={id} className='text-xs font-normal text-muted-foreground'>
@@ -49,10 +52,15 @@ export function SelectControl<T extends string>({
           collisionPadding={8}
           className={`${motion.surface} max-h-(--radix-select-content-available-height)`}
         >
-          {options.map((option) => (
-            <SelectItem key={option} value={option} className='py-1 text-[13px]'>
-              {describe(option)}
-            </SelectItem>
+          {renderedGroups.map((group, groupIndex) => (
+            <Fragment key={group.join('|') || groupIndex}>
+              {groupIndex > 0 && <SelectSeparator />}
+              {group.map((option) => (
+                <SelectItem key={option} value={option} className='py-1 text-[13px]'>
+                  {describe(option)}
+                </SelectItem>
+              ))}
+            </Fragment>
           ))}
         </SelectContent>
       </Select>

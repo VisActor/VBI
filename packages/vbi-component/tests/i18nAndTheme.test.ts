@@ -30,6 +30,14 @@ describe('8-language i18n and light/dark theme engine', () => {
       expect(translate(locale, 'sql_vq_theme_dark')).not.toBe('sql_vq_theme_dark')
       expect(translate(locale, 'sql_vq_query_error')).not.toBe('sql_vq_query_error')
       expect(translate(locale, 'sql_vq_toggle_logic')).not.toBe('sql_vq_toggle_logic')
+      expect(translate(locale, 'sql_vq_collapse_fields')).not.toBe('sql_vq_collapse_fields')
+      expect(translate(locale, 'sql_vq_expand_fields')).not.toBe('sql_vq_expand_fields')
+      expect(translate(locale, 'sql_vq_resize_fields')).not.toBe('sql_vq_resize_fields')
+      expect(translate(locale, 'sql_vq_date_after')).not.toBe('sql_vq_date_after')
+      expect(translate(locale, 'sql_vq_date_before')).not.toBe('sql_vq_date_before')
+      expect(translate(locale, 'sql_vq_date_on_or_after')).not.toBe('sql_vq_date_on_or_after')
+      expect(translate(locale, 'sql_vq_date_on_or_before')).not.toBe('sql_vq_date_on_or_before')
+      expect(translate(locale, 'sql_vq_preview')).not.toBe('sql_vq_preview')
     }
 
     expect(translate('zh-CN', 'sql_vq_add_dimensions')).toBe('添加维度')

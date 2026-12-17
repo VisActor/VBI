@@ -1,5 +1,6 @@
 import type { DatasetColumn } from '@visactor/vquery'
 import { parseCsv, parseCsvAsync } from './csvWorker'
+import { chartRowLimit, DEFAULT_CHART_ROWS, initialConfig, type QueryConfig } from './model'
 import type { SourceField } from './sourceFields'
 import { inferFields } from './sourceFields'
 
@@ -106,6 +107,37 @@ export function loadSupermarketDataset(): Promise<LoadedDataset> {
       })
   }
   return demoDatasetPromise
+}
+
+export function createSupermarketDemoConfig(fields: SourceField[], limit = DEFAULT_CHART_ROWS): QueryConfig {
+  const byId = new Map(fields.map((field) => [field.id, field]))
+  const area = byId.get('area')
+  const productType = byId.get('product_type')
+  const customerType = byId.get('customer_type')
+  const sales = byId.get('sales')
+  if (!area || !productType || !customerType || !sales) {
+    return initialConfig(fields, [], limit)
+  }
+  return {
+    chartType: 'columnParallel',
+    queryMode: 'aggregate',
+    limit: chartRowLimit(limit),
+    dimensions: [
+      { id: 'd0', field: area.id, alias: area.name, encoding: 'xAxis' },
+      { id: 'd1', field: productType.id, alias: productType.name, encoding: 'color' },
+    ],
+    measures: [{ id: 'm0', field: sales.id, alias: sales.name, encoding: 'yAxis', aggregate: { func: 'sum' } }],
+    calculations: [],
+    whereFilter: {
+      id: 'where',
+      op: 'and',
+      conditions: [
+        { id: 'wf_demo_customer', field: customerType.id, op: 'in', value: ['公司', '消费者'] },
+        { id: 'wf_demo_sales', field: sales.id, op: '>', value: 500 },
+      ],
+    },
+    havingFilter: { id: 'having', op: 'and', conditions: [] },
+  }
 }
 
 export function resetSupermarketDatasetCache() {

@@ -1,4 +1,5 @@
-import { Fragment, memo } from 'react'
+import { ChevronRight, Code2 } from 'lucide-react'
+import { Fragment, memo, useState } from 'react'
 
 import { filterLabel } from '../visual-query/filter-labels'
 import type { FilterNode } from '../visual-query/filter-model'
@@ -6,13 +7,15 @@ import { useTranslation } from '../i18n'
 import { cn } from '../lib/utils'
 import type { SourceField } from '../query/model'
 import { logicTone } from './logicTone'
-import { type FilterTreeClause, type FilterTreeGroup, isFilterTreeGroup } from './tree-model'
+import { countLeafConditions, type FilterTreeClause, type FilterTreeGroup, isFilterTreeGroup } from './tree-model'
 
 export interface FilterExpressionPreviewProps {
   value: FilterTreeGroup
   fieldsById: Map<string, SourceField>
-  /** Render inside a bordered preview panel (default) or compact inverted tooltip. */
+  /** Render inside a collapsible shadcn card (default) or compact inverted tooltip. */
   variant?: 'panel' | 'tooltip'
+  /** Whether the collapsible panel starts expanded (defaults to false). */
+  defaultOpen?: boolean
   className?: string
 }
 
@@ -38,7 +41,7 @@ function ExpressionNode({
 }) {
   const { t } = useTranslation()
   const mutedText = inverted ? 'text-background/55' : 'text-muted-foreground'
-  const guideBorder = inverted ? 'border-background/25' : 'border-border/70'
+  const guideBorder = inverted ? 'border-background/25' : 'border-border/60'
 
   if (!isFilterTreeGroup(node)) {
     const field = fieldsById.get(node.field)
@@ -77,7 +80,7 @@ function ExpressionNode({
                 {prefix}
                 <span className={mutedText}>(</span>
               </div>
-              <div className={cn('ml-2 border-l pl-3', guideBorder)}>
+              <div className={cn('ml-1.5 border-l pl-3', guideBorder)}>
                 <ExpressionNode node={child} fieldsById={fieldsById} depth={depth + 1} inverted={inverted} />
               </div>
               <div className={mutedText}>)</div>
@@ -102,9 +105,11 @@ export const FilterExpressionPreview = memo(function FilterExpressionPreview({
   value,
   fieldsById,
   variant = 'panel',
+  defaultOpen = false,
   className,
 }: FilterExpressionPreviewProps) {
   const { t } = useTranslation()
+  const [open, setOpen] = useState(defaultOpen)
 
   if (variant === 'tooltip') {
     return (
@@ -120,14 +125,52 @@ export const FilterExpressionPreview = memo(function FilterExpressionPreview({
     )
   }
 
+  const leafCount = countLeafConditions(value)
+
   return (
     <div
       data-slot='filter-tree-expression'
-      className={cn('min-w-0 space-y-1.5 border-t border-border/70 pt-3', className)}
+      data-state={open ? 'open' : 'closed'}
+      className={cn('min-w-0 overflow-hidden rounded-lg border border-border/80 bg-muted/25', className)}
     >
-      <div className='text-[11px] font-medium text-muted-foreground'>{t('sql_vq_logic_preview')}</div>
-      <div className='vbi-ce-scroll max-h-44 min-w-0 overflow-x-hidden overflow-y-auto break-words rounded-md bg-muted/35 px-3 py-2 font-mono text-[11.5px]'>
-        <ExpressionNode node={value} fieldsById={fieldsById} depth={0} inverted={false} />
+      <button
+        type='button'
+        data-slot='filter-tree-expression-toggle'
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className='flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset'
+      >
+        <span className='flex min-w-0 items-center gap-1.5'>
+          <ChevronRight
+            aria-hidden='true'
+            className={cn(
+              'size-3.5 shrink-0 text-muted-foreground/80 transition-transform duration-150',
+              open && 'rotate-90',
+            )}
+          />
+          <Code2 aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground/80' strokeWidth={1.6} />
+          <span className='truncate'>{t('sql_vq_logic_preview')}</span>
+        </span>
+        {leafCount > 0 && (
+          <span className='inline-flex shrink-0 items-center rounded-md bg-background px-1.5 py-0.5 text-[11px] font-normal tabular-nums text-muted-foreground ring-1 ring-border/70'>
+            {t('sql_vq_condition_count', { count: leafCount })}
+          </span>
+        )}
+      </button>
+      <div
+        data-slot='filter-tree-expression-content'
+        data-state={open ? 'open' : 'closed'}
+        aria-hidden={!open || undefined}
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-150 ease-out',
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+        )}
+      >
+        <div className='min-h-0 overflow-hidden'>
+          <div className='vbi-ce-scroll max-h-44 min-w-0 overflow-x-hidden overflow-y-auto break-words border-t border-border/60 bg-background/65 px-3 py-2.5 font-mono text-[11.5px] dark:bg-background/30'>
+            <ExpressionNode node={value} fieldsById={fieldsById} depth={0} inverted={false} />
+          </div>
+        </div>
       </div>
     </div>
   )

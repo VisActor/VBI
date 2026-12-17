@@ -8,21 +8,16 @@ import {
 } from './filter-model'
 import { aggregates, type Measure } from './model'
 
-const comparisons = ['=', '!=', '>', '>=', '<', '<=']
-const nullChecks = ['is null', 'is not null']
-const dateOptions = [...dateOperators, ...comparisons, ...nullChecks]
-const standardOptions = [...comparisons, 'in', 'not in', 'between', 'not between', ...nullChecks]
-const textOptions = [
-  ...standardOptions,
-  'contains',
-  'not contains',
-  'icontains',
-  'not icontains',
-  'like',
-  'not like',
-  'ilike',
-  'not ilike',
+const comparisons = ['=', '!=', '>', '>=', '<', '<='] as const
+const nullChecks = ['is null', 'is not null'] as const
+
+const textOptionGroups: readonly (readonly string[])[] = [
+  ['=', '!=', 'in', 'not in'],
+  ['icontains', 'not icontains'],
+  nullChecks,
 ]
+const numberOptionGroups: readonly (readonly string[])[] = [comparisons, ['between', 'not between'], nullChecks]
+const dateOptionGroups: readonly (readonly string[])[] = [dateOperators, comparisons, nullChecks]
 
 export interface FilterConditionDraft {
   aggregate: Measure['aggregate']
@@ -143,9 +138,14 @@ export function resolveFilterCondition(edit: FilterEdit, draft: FilterConditionD
   const { aggregate } = draft
   const having = edit.role === 'havingFilter'
   const numeric = edit.field.type === 'number' || (having && aggregate.func !== 'min' && aggregate.func !== 'max')
-  const inputType = numeric ? 'number' : isDateFilter(edit) ? 'date' : 'text'
+  const inputType: 'number' | 'date' | 'text' = numeric ? 'number' : isDateFilter(edit) ? 'date' : 'text'
   const kind = operandKind(draft.operator)
-  const options = inputType === 'date' ? dateOptions : !having && !numeric ? textOptions : standardOptions
+  const baseGroups =
+    inputType === 'date' ? dateOptionGroups : !having && inputType === 'text' ? textOptionGroups : numberOptionGroups
+  const baseOptions = baseGroups.flat()
+  const optionGroups =
+    draft.operator && !baseOptions.includes(draft.operator) ? [...baseGroups, [draft.operator]] : baseGroups
+  const options = optionGroups.flat()
   const validAggregate =
     aggregate.func !== 'quantile' ||
     (typeof aggregate.quantile === 'number' && aggregate.quantile >= 0 && aggregate.quantile <= 1)
@@ -154,6 +154,7 @@ export function resolveFilterCondition(edit: FilterEdit, draft: FilterConditionD
     inputType,
     kind,
     options,
+    optionGroups,
     validAggregate,
     condition: operand && {
       field: edit.field.id,

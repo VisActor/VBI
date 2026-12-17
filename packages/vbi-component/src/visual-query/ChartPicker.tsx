@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { lazy, memo, Suspense, useCallback, useState } from 'react'
+import { lazy, memo, Suspense, useState } from 'react'
 
 import { Button } from '../components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover'
@@ -26,14 +26,6 @@ export const ChartPicker = memo(function ChartPicker({
   const [open, setOpen] = useState(false)
   const Icon = chartIcons[value] ?? chartIcons.table
 
-  const handleChoose = useCallback(
-    (chart: ChartType) => {
-      onChange(chart)
-      setOpen(false)
-    },
-    [onChange],
-  )
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -59,7 +51,7 @@ export const ChartPicker = memo(function ChartPicker({
         className={`${motion.surface} w-[min(29rem,calc(100vw-1rem))] overflow-hidden p-0`}
       >
         <Suspense fallback={<div className='p-4 text-xs text-muted-foreground'>{t('loading')}</div>}>
-          <ChartDirectory value={value} onChoose={handleChoose} />
+          <ChartDirectory value={value} onChoose={onChange} />
         </Suspense>
       </PopoverContent>
     </Popover>

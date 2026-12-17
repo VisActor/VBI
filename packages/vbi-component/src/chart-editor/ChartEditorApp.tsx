@@ -3,6 +3,7 @@ import type { DatasetColumn } from '@visactor/vquery'
 import {
   Check,
   Copy,
+  Eye,
   FileSpreadsheet,
   Globe,
   ImageDown,
@@ -11,6 +12,7 @@ import {
   Minimize2,
   Moon,
   MoreHorizontal,
+  Pencil,
   Sun,
   Upload,
 } from 'lucide-react'
@@ -57,14 +59,20 @@ import {
   useTranslation,
 } from '../i18n'
 import { cn } from '../lib/utils'
-import { type LoadedDataset, loadSupermarketDataset, normalizeCsvRows } from '../query/localDataset'
-import { initialConfig, type SourceField, type SourceRows } from '../query/model'
+import {
+  createSupermarketDemoConfig,
+  type LoadedDataset,
+  loadSupermarketDataset,
+  normalizeCsvRows,
+} from '../query/localDataset'
+import { allowsDetailRows, initialConfig, type SourceField, type SourceRows } from '../query/model'
 import { inferFields, schemaToSourceFields } from '../query/sourceFields'
 import '../styles/shadcn.css'
 import { buildShadcnStyleVars, type HostThemeToken, type ThemeMode } from '../theme/shadcnThemes'
 import { ConnectedWorkbench } from './ConnectedWorkbench'
 import { useQueryExportActions } from './QueryActions'
 import { QueryPreview } from './QueryPreview'
+import { DetailModeControl } from '../visual-query/DetailModeControl'
 import motion from '../visual-query/menuMotion.module.css'
 import {
   ChartEditorStoreProvider,
@@ -134,8 +142,21 @@ const ConnectedQueryPreview = memo(function ConnectedQueryPreview() {
   )
 })
 
+const ConnectedDetailModeMenuItem = memo(function ConnectedDetailModeMenuItem() {
+  const store = useChartEditorStoreApi()
+  const edit = useChartEditorStore((s) => s.edit)
+  useChartEditorStore(
+    useShallow((s) => ({
+      queryMode: s.config.queryMode,
+      allowsDetail: allowsDetailRows(s.config),
+    })),
+  )
+  return <DetailModeControl variant='menu' config={store.getState().config} onChange={edit} />
+})
+
 const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
   canImportCsv,
+  isView = false,
   onImportDataset,
   hideLocale,
   hideTheme,
@@ -143,6 +164,7 @@ const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
   onToggleFullscreen,
 }: {
   canImportCsv: boolean
+  isView?: boolean
   onImportDataset: (dataset: LoadedDataset) => void
   hideLocale: boolean
   hideTheme: boolean
@@ -195,8 +217,14 @@ const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
             </Button>
           </DropdownMenuTrigger>
         </SimpleTooltip>
-        <DropdownMenuContent align='end' collisionPadding={8} className={`${motion.surface} min-w-44`}>
-          {canImportCsv && (
+        <DropdownMenuContent align='end' collisionPadding={8} className={`${motion.surface} min-w-48`}>
+          {!isView && (
+            <>
+              <ConnectedDetailModeMenuItem />
+              <DropdownMenuSeparator />
+            </>
+          )}
+          {!isView && canImportCsv && (
             <DropdownMenuItem
               className='min-h-7 py-1 text-xs'
               onSelect={() => {
@@ -282,7 +310,11 @@ const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
               <span>{themeLabel}</span>
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem className='min-h-7 py-1 text-xs' onSelect={onToggleFullscreen}>
+          <DropdownMenuItem
+            data-testid='fullscreen-toggle'
+            className='min-h-7 py-1 text-xs'
+            onSelect={onToggleFullscreen}
+          >
             {fullscreenActive ? (
               <Minimize2 className='size-3.5 text-muted-foreground' strokeWidth={1.6} />
             ) : (
@@ -293,7 +325,7 @@ const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {canImportCsv && csvOpen && (
+      {!isView && canImportCsv && csvOpen && (
         <Suspense fallback={null}>
           <CsvImportDialog open={csvOpen} onOpenChange={setCsvOpen} onImport={onImportDataset} />
         </Suspense>
@@ -305,11 +337,13 @@ const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
 const ConnectedAppearanceFrame = memo(function ConnectedAppearanceFrame({
   rootRef,
   themeToken,
+  fullscreen,
   className,
   children,
 }: {
   rootRef: React.RefObject<HTMLDivElement | null>
   themeToken?: HostThemeToken
+  fullscreen?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -328,10 +362,12 @@ const ConnectedAppearanceFrame = memo(function ConnectedAppearanceFrame({
       <TooltipProvider delayDuration={300}>
         <div
           ref={rootRef}
+          data-fullscreen={fullscreen ? 'true' : undefined}
           className={cn(
             'vbi-ce relative h-full w-full min-h-0 min-w-0',
             themeMode === 'dark' && 'vbi-ce-dark dark',
             className,
+            fullscreen && 'fixed inset-0 z-[1000] h-dvh w-screen',
           )}
           data-theme={themeMode}
           style={styleVars}
@@ -357,8 +393,12 @@ export interface ChartEditorProps {
   hideTheme?: boolean
   /** Controlled or initial UI & chart locale (8 languages supported). */
   locale?: ChartEditorLocale
-  /** Render full interactive editor ('edit') or pure chart view ('view'). */
+  /** Controlled mode ('view' preview or 'edit' workbench). */
   mode?: ChartEditorMode
+  /** Initial mode when uncontrolled (defaults to 'edit'). */
+  defaultMode?: ChartEditorMode
+  /** Callback when switching between 'view' and 'edit' modes. */
+  onModeChange?: (mode: ChartEditorMode) => void
   /** Controlled or initial light/dark appearance mode. */
   theme?: ThemeMode
   /** Registered VSeed theme name override (e.g. from DashboardRenderer). */
@@ -378,48 +418,42 @@ function isEditableTarget(el: Element) {
   return Boolean(el.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))
 }
 
-function useFullscreen(targetRef: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
-  const [nativeActive, setNativeActive] = useState(false)
-  const [fallbackActive, setFallbackActive] = useState(false)
+function usePageFullscreen(targetRef: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
+  const [active, setActive] = useState(false)
 
   useEffect(() => {
-    if (!enabled) return
-    const sync = () => setNativeActive(document.fullscreenElement === targetRef.current)
-    sync()
-    document.addEventListener('fullscreenchange', sync)
-    return () => document.removeEventListener('fullscreenchange', sync)
-  }, [enabled, targetRef])
+    if (!enabled) {
+      setActive(false)
+    }
+  }, [enabled])
 
-  const toggle = useCallback(async () => {
+  useEffect(() => {
+    if (!active) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      const openOverlay = targetRef.current?.querySelector(
+        '[data-state="open"][role="dialog"], [data-state="open"][role="menu"], [data-state="open"][role="listbox"]',
+      )
+      if (openOverlay) return
+      event.preventDefault()
+      setActive(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [active, targetRef])
+
+  const toggle = useCallback(() => {
     if (!enabled) return
-    const target = targetRef.current
-    if (!target) return
-    if (fallbackActive) {
-      setFallbackActive(false)
-      return
-    }
-    try {
-      if (document.fullscreenElement === target) {
-        await document.exitFullscreen()
-        return
-      }
-      if (document.fullscreenElement) {
-        await document.exitFullscreen()
-      }
-      if (typeof target.requestFullscreen === 'function') {
-        await target.requestFullscreen()
-      } else {
-        setFallbackActive(true)
-      }
-    } catch {
-      setFallbackActive((value) => !value)
-    }
-  }, [enabled, targetRef, fallbackActive])
+    setActive((value) => !value)
+  }, [enabled])
 
   return {
-    active: nativeActive || fallbackActive,
-    fallback: fallbackActive,
-    exitFallback: () => setFallbackActive(false),
+    active,
     toggle,
   }
 }
@@ -459,7 +493,9 @@ const ChartEditorInner = memo(function ChartEditorInner({
   onRetryDataset,
   onImportDataset,
   session,
-  rootRef,
+  fullscreenActive,
+  onToggleFullscreen,
+  onModeChange,
 }: {
   builder?: VBIChartBuilder
   mode: ChartEditorMode
@@ -472,25 +508,18 @@ const ChartEditorInner = memo(function ChartEditorInner({
   onRetryDataset: () => void
   onImportDataset: (next: LoadedDataset) => void
   session: ChartSession
-  rootRef: React.RefObject<HTMLDivElement | null>
+  fullscreenActive: boolean
+  onToggleFullscreen: () => void
+  onModeChange: (mode: ChartEditorMode) => void
 }) {
-  const fullscreen = useFullscreen(rootRef, mode === 'edit')
-
-  const fullscreenFallbackRef = useRef(fullscreen.fallback)
-  fullscreenFallbackRef.current = fullscreen.fallback
-  const exitFallbackRef = useRef(fullscreen.exitFallback)
-  exitFallbackRef.current = fullscreen.exitFallback
+  const { t } = useTranslation()
+  const isView = mode === 'view'
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.defaultPrevented) return
+      if (isView || event.defaultPrevented) return
       const target = event.target instanceof Element ? event.target : null
       if (!target || !event.currentTarget.contains(target)) return
-      if (fullscreenFallbackRef.current && event.key === 'Escape') {
-        event.preventDefault()
-        exitFallbackRef.current()
-        return
-      }
       if (
         event.nativeEvent.isComposing ||
         event.altKey ||
@@ -510,27 +539,51 @@ const ChartEditorInner = memo(function ChartEditorInner({
         }
       }
     },
-    [session],
+    [isView, session],
   )
-
-  const handleToggleFullscreen = useCallback(() => {
-    void fullscreen.toggle()
-  }, [fullscreen.toggle])
 
   const preview = useMemo(() => <ConnectedQueryPreview />, [])
 
   const toolbarActions = useMemo(
     () => (
-      <ConnectedToolbarMenu
-        canImportCsv={!builder}
-        onImportDataset={onImportDataset}
-        hideLocale={hideLocale}
-        hideTheme={hideTheme}
-        fullscreenActive={fullscreen.active}
-        onToggleFullscreen={handleToggleFullscreen}
-      />
+      <div className='flex items-center gap-1'>
+        {isView ? (
+          <Button
+            type='button'
+            variant='outline'
+            size='xs'
+            data-testid='mode-toggle-edit'
+            onClick={() => onModeChange('edit')}
+            className='h-7 gap-1.5 px-2.5 text-xs font-medium'
+          >
+            <Pencil className='size-3 shrink-0' strokeWidth={1.7} />
+            <span>{t('edit')}</span>
+          </Button>
+        ) : (
+          <Button
+            type='button'
+            variant='ghost'
+            size='xs'
+            data-testid='mode-toggle-view'
+            onClick={() => onModeChange('view')}
+            className='h-7 gap-1.5 px-2 text-xs font-normal text-muted-foreground hover:text-foreground'
+          >
+            <Eye className='size-3.5 shrink-0' strokeWidth={1.6} />
+            <span>{t('sql_vq_preview')}</span>
+          </Button>
+        )}
+        <ConnectedToolbarMenu
+          canImportCsv={!builder}
+          isView={isView}
+          onImportDataset={onImportDataset}
+          hideLocale={hideLocale}
+          hideTheme={hideTheme}
+          fullscreenActive={fullscreenActive}
+          onToggleFullscreen={onToggleFullscreen}
+        />
+      </div>
     ),
-    [builder, onImportDataset, hideLocale, hideTheme, fullscreen.active, handleToggleFullscreen],
+    [builder, isView, onImportDataset, hideLocale, hideTheme, fullscreenActive, onToggleFullscreen, onModeChange, t],
   )
 
   const runner = (
@@ -543,34 +596,20 @@ const ChartEditorInner = memo(function ChartEditorInner({
     />
   )
 
-  if (mode === 'view') {
-    return (
-      <div
-        className={cn(
-          'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-card text-card-foreground',
-          border && 'rounded-lg border border-border',
-        )}
-        data-testid='vbi-chart-editor-view'
-      >
-        {runner}
-        <div className='min-h-0 flex-1 p-2'>{preview}</div>
-      </div>
-    )
-  }
-
   return (
     <div
       tabIndex={-1}
-      data-testid='vbi-chart-editor'
+      data-testid={isView ? 'vbi-chart-editor-view' : 'vbi-chart-editor'}
+      data-mode={mode}
+      data-fullscreen={fullscreenActive ? 'true' : undefined}
       className={cn(
         'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-shell text-foreground outline-none',
-        border && !fullscreen.active && 'rounded-xl border border-black/[0.08] dark:border-white/[0.08]',
-        fullscreen.fallback && 'fixed inset-0 z-50 rounded-none border-0',
+        border && !fullscreenActive && 'rounded-xl border border-black/[0.08] dark:border-white/[0.08]',
       )}
       onKeyDown={handleKeyDown}
     >
       {runner}
-      <ConnectedWorkbench fields={fields} toolbarActions={toolbarActions}>
+      <ConnectedWorkbench fields={fields} mode={mode} toolbarActions={toolbarActions}>
         {preview}
       </ConnectedWorkbench>
     </div>
@@ -583,7 +622,9 @@ export function ChartEditor({
   hideLocale = false,
   hideTheme = false,
   locale: localeProp = DEFAULT_LOCALE,
-  mode = 'edit',
+  mode: modeProp,
+  defaultMode = 'edit',
+  onModeChange,
   theme: themeProp = 'light',
   chartTheme,
   themeToken,
@@ -591,10 +632,26 @@ export function ChartEditor({
   className,
 }: ChartEditorProps) {
   const rootRef = useRef<HTMLDivElement>(null)
+  const [internalMode, setInternalMode] = useState<ChartEditorMode>(modeProp ?? defaultMode)
+  useEffect(() => {
+    if (modeProp !== undefined) {
+      setInternalMode(modeProp)
+    }
+  }, [modeProp])
+  const activeMode = modeProp !== undefined && onModeChange ? modeProp : internalMode
+  const handleModeChange = useCallback(
+    (next: ChartEditorMode) => {
+      setInternalMode(next)
+      onModeChange?.(next)
+    },
+    [onModeChange],
+  )
+  const fullscreen = usePageFullscreen(rootRef, true)
   const normalizedLocale = normalizeLocale(localeProp)
 
   // Load dataset in standalone mode (when no external builder is passed)
   const [datasetRetry, setDatasetRetry] = useState(0)
+  const [datasetSource, setDatasetSource] = useState<'demo' | 'custom'>(() => (initialDataset ? 'custom' : 'demo'))
   const [localDataset, setLocalDataset] = useState<LoadedDataset | undefined>(() => {
     if (!initialDataset) return undefined
     const schema =
@@ -620,6 +677,7 @@ export function ChartEditor({
     void loadSupermarketDataset()
       .then((loaded) => {
         if (active) {
+          setDatasetSource('demo')
           setLocalDataset(loaded)
         }
       })
@@ -665,8 +723,12 @@ export function ChartEditor({
     if (!localDataset) {
       return undefined
     }
-    return createChartSession(initialConfig(localDataset.fields, localDataset.rows))
-  }, [builder, localDataset])
+    return createChartSession(
+      datasetSource === 'demo'
+        ? createSupermarketDemoConfig(localDataset.fields)
+        : initialConfig(localDataset.fields, localDataset.rows),
+    )
+  }, [builder, datasetSource, localDataset])
 
   // StrictMode-safe ChartSession teardown: defers destroy to a microtask so synchronous
   // StrictMode effect replay never tears down an active session.
@@ -687,7 +749,10 @@ export function ChartEditor({
   }, [session])
 
   const handleRetryDataset = useCallback(() => setDatasetRetry((n) => n + 1), [])
-  const handleImportDataset = useCallback((next: LoadedDataset) => setLocalDataset(next), [])
+  const handleImportDataset = useCallback((next: LoadedDataset) => {
+    setDatasetSource('custom')
+    setLocalDataset(next)
+  }, [])
 
   // Instance-scoped Zustand store holding session projection, query state, and theme/locale appearance
   const store = useMemo(
@@ -756,10 +821,15 @@ export function ChartEditor({
 
   return (
     <ChartEditorStoreProvider store={store} session={session}>
-      <ConnectedAppearanceFrame rootRef={rootRef} themeToken={themeToken} className={className}>
+      <ConnectedAppearanceFrame
+        rootRef={rootRef}
+        themeToken={themeToken}
+        fullscreen={fullscreen.active}
+        className={className}
+      >
         <ChartEditorInner
           builder={builder}
-          mode={mode}
+          mode={activeMode}
           border={border}
           hideLocale={hideLocale}
           hideTheme={hideTheme}
@@ -769,7 +839,9 @@ export function ChartEditor({
           onRetryDataset={handleRetryDataset}
           onImportDataset={handleImportDataset}
           session={session}
-          rootRef={rootRef}
+          fullscreenActive={fullscreen.active}
+          onToggleFullscreen={fullscreen.toggle}
+          onModeChange={handleModeChange}
         />
       </ConnectedAppearanceFrame>
     </ChartEditorStoreProvider>
