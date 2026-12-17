@@ -1,5 +1,15 @@
 # @visactor/vseed
 
+## 0.10.0
+
+### Minor Changes
+
+- 1b48cc7: feat(vseed): support semantic `columnWidths` rules (`field`, `columns`, `role`, `width`) across table, pivotTable, and pivot charts
+
+### Patch Changes
+
+- f875ede: fix(vseed): enable `autoWrapText` by default for pivot charts so narrowed row and column headers wrap instead of truncating with ellipsis
+
 ## 0.9.0
 
 ### Minor Changes
