@@ -121,7 +121,8 @@ describe('table renderer vchart module registration and VBI profile integration'
       const rendered = await buildRenderSpec(seed, 'light', 'en-US')
       expect(rendered.kind).toBe('list')
       const spec = rendered.spec as any
-      expect(spec.frozenRowCount).toBe(2)
+      expect(typeof spec.customComputeRowHeight).toBe('function')
+      expect(spec.customComputeRowHeight({ row: 1, table: {} })).toBe(86)
       const salesCol = spec.columns.find((col: any) => col.title === 'Sales')
       expect(salesCol.chartModule).toBe('vchart')
       expect(salesCol.chartSpec.type).toBe('bar')

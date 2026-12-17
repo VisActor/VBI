@@ -119,7 +119,6 @@ describe('table profile schema and spec compilation', () => {
       theme: 'light',
     }).build() as ListTableConstructorOptions
 
-    expect(spec.frozenRowCount).toBe(2)
     expect(spec.customComputeRowHeight?.({ row: 1, table: {} as any })).toBe(86)
     expect(spec.customComputeRowHeight?.({ row: 2, table: {} as any })).toBeUndefined()
 
@@ -233,7 +232,6 @@ describe('table profile schema and spec compilation', () => {
       locale: 'en-US',
     }).build() as ListTableConstructorOptions
 
-    expect(spec.frozenRowCount).toBe(2)
     expect(spec.bottomFrozenRowCount).toBe(1)
     expect(spec.customComputeRowHeight?.({ row: 1, table: {} as any })).toBe(92)
 
@@ -307,8 +305,7 @@ describe('table profile schema and spec compilation', () => {
       locale: 'zh-CN',
     }).build() as ListTableConstructorOptions
 
-    // 2-level header => profile row is index 2, frozenRowCount is 3
-    expect(spec.frozenRowCount).toBe(3)
+    // 2-level header => profile row is index 2
     expect(spec.customComputeRowHeight?.({ row: 2, table: {} as any })).toBe(86)
 
     const columns = spec.columns as any[]

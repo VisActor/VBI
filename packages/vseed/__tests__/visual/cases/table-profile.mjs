@@ -114,9 +114,9 @@ export async function verify(page) {
       `表格行列数不符，期望 7x4（表头+统计首行+4行正文+汇总行），实际 ${result.rowCount}x${result.colCount}`,
     )
   }
-  if (result.frozenRowCount !== 2 || result.bottomFrozenRowCount !== 1) {
+  if (result.frozenRowCount !== 1 || result.bottomFrozenRowCount !== 1) {
     throw assertionError(
-      `冻结行数不符，期望 frozenRowCount=2、bottomFrozenRowCount=1，实际 ${result.frozenRowCount}/${result.bottomFrozenRowCount}`,
+      `冻结行数不符，期望 frozenRowCount=1、bottomFrozenRowCount=1，实际 ${result.frozenRowCount}/${result.bottomFrozenRowCount}`,
     )
   }
   if (result.profileRowHeight !== 86) {

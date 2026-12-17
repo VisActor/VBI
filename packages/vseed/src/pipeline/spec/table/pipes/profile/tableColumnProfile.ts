@@ -190,7 +190,6 @@ export const tableColumnProfile: ListTableSpecPipe = (spec, context) => {
   return {
     ...spec,
     columns: updatedColumns,
-    frozenRowCount: Math.max(spec.frozenRowCount ?? 0, headerLevelCount + 1),
     customComputeRowHeight: (args: { row: number; table: any }) => {
       if (args.row === profileRow) {
         return profileHeight
