@@ -19,6 +19,7 @@ import {
   zPieLikeAnimation,
   zRegionPadding,
   zTheme,
+  zColumnWidths,
   zTooltip,
 } from '../../properties'
 
@@ -48,6 +49,7 @@ export const zGaugeSegment = z.object({
   tooltip: zTooltip.nullish(),
   animation: zPieLikeAnimation.nullish(),
   dimensionLinkage: zDimensionLinkage.nullish(),
+  columnWidths: zColumnWidths.nullish(),
   theme: zTheme.nullish(),
   locale: zLocale.nullish(),
 })

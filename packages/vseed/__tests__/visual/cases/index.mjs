@@ -40,6 +40,16 @@ export const cases = [
     purpose: '透视图行表头列宽缩窄后按多行换行展示而非省略',
     file: './pivot-chart-header-wrap.mjs',
   },
+  {
+    id: 'pivot-chart-column-widths',
+    purpose: '透视图通过 columnWidths 自定义行表头字段宽与按列路径展开的分面列宽',
+    file: './pivot-chart-column-widths.mjs',
+  },
+  {
+    id: 'pivot-table-column-widths',
+    purpose: '透视表通过 columnWidths 自定义行表头字段宽、指标默认宽与按列路径覆盖宽',
+    file: './pivot-table-column-widths.mjs',
+  },
 ]
 /** Node 与浏览器读取相同冻结模块。 */
 export function loadCase(item) {

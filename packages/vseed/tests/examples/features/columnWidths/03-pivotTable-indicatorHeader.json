@@ -1,0 +1,28 @@
+{
+  "name": "透视表格虚拟指标名称列宽",
+  "description": "当 `indicatorsAsCol: false` 且存在多指标时，通过 `{ role: 'indicatorHeader', width }` 自定义左侧虚拟「指标名称」行表头列宽，并配合 `{ field }` 与 `{ columns }` 分别控制行维度列与各列维度数据列宽度。",
+  "vseed": {
+    "chartType": "pivotTable",
+    "indicatorsAsCol": false,
+    "dataset": [
+      { "province": "浙江", "region": "华东", "sales": 128000, "profit": 34200 },
+      { "province": "江苏", "region": "华东", "sales": 164000, "profit": 45600 },
+      { "province": "北京", "region": "华北", "sales": 205000, "profit": 58400 },
+      { "province": "天津", "region": "华北", "sales": 112000, "profit": 26900 }
+    ],
+    "dimensions": [
+      { "id": "province", "alias": "省份", "encoding": "row" },
+      { "id": "region", "alias": "大区", "encoding": "column" }
+    ],
+    "measures": [
+      { "id": "sales", "alias": "年度含税总销售额" },
+      { "id": "profit", "alias": "年度净利润" }
+    ],
+    "columnWidths": [
+      { "field": "province", "width": 110 },
+      { "role": "indicatorHeader", "width": 160 },
+      { "columns": { "region": "华东" }, "width": 200 },
+      { "columns": { "region": "华北" }, "width": 150 }
+    ]
+  }
+}

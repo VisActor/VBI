@@ -9,6 +9,7 @@ import {
   zMeasures,
   zPage,
   zTheme,
+  zColumnWidths,
   zTooltip,
 } from '../../properties'
 
@@ -23,6 +24,7 @@ export const zSunburst = z.object({
   color: zColor.nullish(),
   label: zLabel.nullish(),
   tooltip: zTooltip.nullish(),
+  columnWidths: zColumnWidths.nullish(),
   theme: zTheme.nullish(),
   locale: zLocale.nullish(),
 })

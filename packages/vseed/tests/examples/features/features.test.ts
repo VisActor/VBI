@@ -54,80 +54,84 @@ import config_50 from './centerText/empty.json'
 import config_51 from './centerText/pivot.json'
 import config_52 from './color/colormapping.json'
 import config_53 from './color/colorscheme.json'
-import config_54 from './cornerRadius/per-mark.json'
-import config_55 from './cornerRadius/stack-group.json'
-import config_56 from './dataset/单指标-单维度.json'
-import config_57 from './dataset/单指标-多维度.json'
-import config_58 from './dataset/单指标-零维度.json'
-import config_59 from './dataset/多指标-单维度.json'
-import config_60 from './dataset/多指标-多维度.json'
-import config_61 from './dataset/多指标-零维度.json'
-import config_62 from './dataset/数据维度与指标配置.json'
-import config_63 from './dataset/自动选择.json'
-import config_64 from './dimensions/列维度.json'
-import config_65 from './dimensions/普通维度.json'
-import config_66 from './dimensions/行维度.json'
-import config_67 from './dimensions/透视维度.json'
-import config_68 from './dynamicFilter/annotation-horizontal-line.json'
-import config_69 from './dynamicFilter/annotation-point.json'
-import config_70 from './dynamicFilter/annotation-vertical-line.json'
-import config_71 from './dynamicFilter/area-line-point-style.json'
-import config_72 from './dynamicFilter/column-bar-style.json'
-import config_73 from './dynamicFilter/pivot-table-cell-style.json'
-import config_74 from './dynamicFilter/table-dynamic-cell-style.json'
-import config_75 from './formatter/base-dim-formatter-bar.json'
-import config_76 from './formatter/base-dim-formatter-dualAxis.json'
-import config_77 from './formatter/base-dim-formatter-heatmap.json'
-import config_78 from './formatter/base-dim-formatter-pie.json'
-import config_79 from './formatter/base-dim-formatter-pivotChart.json'
-import config_80 from './formatter/base-dim-formatter-pivotTable.json'
-import config_81 from './formatter/base-dim-formatter-radar.json'
-import config_82 from './formatter/base-dim-formatter-scatter.json'
-import config_83 from './formatter/base-dim-formatter-table.json'
-import config_84 from './formatter/base-dim-formatter-treemap.json'
-import config_85 from './i18n/en-us.json'
-import config_86 from './i18n/zh-cn.json'
-import config_87 from './label/enable.json'
-import config_88 from './label/presentation.json'
-import config_89 from './legend/border.json'
-import config_90 from './legend/enable.json'
-import config_91 from './legend/labelcolor.json'
-import config_92 from './legend/labelfontsize.json'
-import config_93 from './legend/labelfontweight.json'
-import config_94 from './legend/maxsize.json'
-import config_95 from './legend/position.json'
-import config_96 from './legend/static.json'
-import config_97 from './measures/指标组.json'
-import config_98 from './numFormat/autoformat.json'
-import config_99 from './numFormat/fractiondigits.json'
-import config_100 from './numFormat/ratio-&-symbol.json'
-import config_101 from './numFormat/roundingmode.json'
-import config_102 from './numFormat/roundingpriority.json'
-import config_103 from './numFormat/significantdigits.json'
-import config_104 from './numFormat/suffix-&-prefix.json'
-import config_105 from './numFormat/thousandseparator.json'
-import config_106 from './numFormat/type.json'
-import config_107 from './pieStyle/compact-donut.json'
-import config_108 from './pieStyle/half-pie.json'
-import config_109 from './pointStyle/active-point.json'
-import config_110 from './pointStyle/dimension-condition.json'
-import config_111 from './pointStyle/measure-condition.json'
-import config_112 from './pointStyle/partial-datum.json'
-import config_113 from './pointStyle/point-array.json'
-import config_114 from './pointStyle/value.json'
-import config_115 from './polynomial/column-示例.json'
-import config_116 from './polynomial/scatter-示例.json'
-import config_117 from './sort/图例自身排序.json'
-import config_118 from './sort/指标排序-1.json'
-import config_119 from './sort/指标排序.json'
-import config_120 from './sort/维度排序-1.json'
-import config_121 from './sort/维度排序.json'
-import config_122 from './sort/自定义排序(图例id).json'
-import config_123 from './sort/自定义排序(图例名称).json'
-import config_124 from './sort/自定义排序.json'
-import config_125 from './totals/columnTotal.json'
-import config_126 from './totals/rowTotal.json'
-import config_127 from './totals/singleIndicator.json'
+import config_54 from './columnWidths/01-table.json'
+import config_55 from './columnWidths/02-pivotTable.json'
+import config_56 from './columnWidths/03-pivotTable-indicatorHeader.json'
+import config_57 from './columnWidths/04-pivotChart.json'
+import config_58 from './cornerRadius/per-mark.json'
+import config_59 from './cornerRadius/stack-group.json'
+import config_60 from './dataset/单指标-单维度.json'
+import config_61 from './dataset/单指标-多维度.json'
+import config_62 from './dataset/单指标-零维度.json'
+import config_63 from './dataset/多指标-单维度.json'
+import config_64 from './dataset/多指标-多维度.json'
+import config_65 from './dataset/多指标-零维度.json'
+import config_66 from './dataset/数据维度与指标配置.json'
+import config_67 from './dataset/自动选择.json'
+import config_68 from './dimensions/列维度.json'
+import config_69 from './dimensions/普通维度.json'
+import config_70 from './dimensions/行维度.json'
+import config_71 from './dimensions/透视维度.json'
+import config_72 from './dynamicFilter/annotation-horizontal-line.json'
+import config_73 from './dynamicFilter/annotation-point.json'
+import config_74 from './dynamicFilter/annotation-vertical-line.json'
+import config_75 from './dynamicFilter/area-line-point-style.json'
+import config_76 from './dynamicFilter/column-bar-style.json'
+import config_77 from './dynamicFilter/pivot-table-cell-style.json'
+import config_78 from './dynamicFilter/table-dynamic-cell-style.json'
+import config_79 from './formatter/base-dim-formatter-bar.json'
+import config_80 from './formatter/base-dim-formatter-dualAxis.json'
+import config_81 from './formatter/base-dim-formatter-heatmap.json'
+import config_82 from './formatter/base-dim-formatter-pie.json'
+import config_83 from './formatter/base-dim-formatter-pivotChart.json'
+import config_84 from './formatter/base-dim-formatter-pivotTable.json'
+import config_85 from './formatter/base-dim-formatter-radar.json'
+import config_86 from './formatter/base-dim-formatter-scatter.json'
+import config_87 from './formatter/base-dim-formatter-table.json'
+import config_88 from './formatter/base-dim-formatter-treemap.json'
+import config_89 from './i18n/en-us.json'
+import config_90 from './i18n/zh-cn.json'
+import config_91 from './label/enable.json'
+import config_92 from './label/presentation.json'
+import config_93 from './legend/border.json'
+import config_94 from './legend/enable.json'
+import config_95 from './legend/labelcolor.json'
+import config_96 from './legend/labelfontsize.json'
+import config_97 from './legend/labelfontweight.json'
+import config_98 from './legend/maxsize.json'
+import config_99 from './legend/position.json'
+import config_100 from './legend/static.json'
+import config_101 from './measures/指标组.json'
+import config_102 from './numFormat/autoformat.json'
+import config_103 from './numFormat/fractiondigits.json'
+import config_104 from './numFormat/ratio-&-symbol.json'
+import config_105 from './numFormat/roundingmode.json'
+import config_106 from './numFormat/roundingpriority.json'
+import config_107 from './numFormat/significantdigits.json'
+import config_108 from './numFormat/suffix-&-prefix.json'
+import config_109 from './numFormat/thousandseparator.json'
+import config_110 from './numFormat/type.json'
+import config_111 from './pieStyle/compact-donut.json'
+import config_112 from './pieStyle/half-pie.json'
+import config_113 from './pointStyle/active-point.json'
+import config_114 from './pointStyle/dimension-condition.json'
+import config_115 from './pointStyle/measure-condition.json'
+import config_116 from './pointStyle/partial-datum.json'
+import config_117 from './pointStyle/point-array.json'
+import config_118 from './pointStyle/value.json'
+import config_119 from './polynomial/column-示例.json'
+import config_120 from './polynomial/scatter-示例.json'
+import config_121 from './sort/图例自身排序.json'
+import config_122 from './sort/指标排序-1.json'
+import config_123 from './sort/指标排序.json'
+import config_124 from './sort/维度排序-1.json'
+import config_125 from './sort/维度排序.json'
+import config_126 from './sort/自定义排序(图例id).json'
+import config_127 from './sort/自定义排序(图例名称).json'
+import config_128 from './sort/自定义排序.json'
+import config_129 from './totals/columnTotal.json'
+import config_130 from './totals/rowTotal.json'
+import config_131 from './totals/singleIndicator.json'
 
 const cases = [
   { name: 'animation/bar-like', vseed: config_0 },
@@ -184,80 +188,84 @@ const cases = [
   { name: 'centerText/pivot', vseed: config_51 },
   { name: 'color/colormapping', vseed: config_52 },
   { name: 'color/colorscheme', vseed: config_53 },
-  { name: 'cornerRadius/per-mark', vseed: config_54 },
-  { name: 'cornerRadius/stack-group', vseed: config_55 },
-  { name: 'dataset/单指标-单维度', vseed: config_56 },
-  { name: 'dataset/单指标-多维度', vseed: config_57 },
-  { name: 'dataset/单指标-零维度', vseed: config_58 },
-  { name: 'dataset/多指标-单维度', vseed: config_59 },
-  { name: 'dataset/多指标-多维度', vseed: config_60 },
-  { name: 'dataset/多指标-零维度', vseed: config_61 },
-  { name: 'dataset/数据维度与指标配置', vseed: config_62 },
-  { name: 'dataset/自动选择', vseed: config_63 },
-  { name: 'dimensions/列维度', vseed: config_64 },
-  { name: 'dimensions/普通维度', vseed: config_65 },
-  { name: 'dimensions/行维度', vseed: config_66 },
-  { name: 'dimensions/透视维度', vseed: config_67 },
-  { name: 'dynamicFilter/annotation-horizontal-line', vseed: config_68 },
-  { name: 'dynamicFilter/annotation-point', vseed: config_69 },
-  { name: 'dynamicFilter/annotation-vertical-line', vseed: config_70 },
-  { name: 'dynamicFilter/area-line-point-style', vseed: config_71 },
-  { name: 'dynamicFilter/column-bar-style', vseed: config_72 },
-  { name: 'dynamicFilter/pivot-table-cell-style', vseed: config_73 },
-  { name: 'dynamicFilter/table-dynamic-cell-style', vseed: config_74 },
-  { name: 'formatter/base-dim-formatter-bar', vseed: config_75 },
-  { name: 'formatter/base-dim-formatter-dualAxis', vseed: config_76 },
-  { name: 'formatter/base-dim-formatter-heatmap', vseed: config_77 },
-  { name: 'formatter/base-dim-formatter-pie', vseed: config_78 },
-  { name: 'formatter/base-dim-formatter-pivotChart', vseed: config_79 },
-  { name: 'formatter/base-dim-formatter-pivotTable', vseed: config_80 },
-  { name: 'formatter/base-dim-formatter-radar', vseed: config_81 },
-  { name: 'formatter/base-dim-formatter-scatter', vseed: config_82 },
-  { name: 'formatter/base-dim-formatter-table', vseed: config_83 },
-  { name: 'formatter/base-dim-formatter-treemap', vseed: config_84 },
-  { name: 'i18n/en-us', vseed: config_85 },
-  { name: 'i18n/zh-cn', vseed: config_86 },
-  { name: 'label/enable', vseed: config_87 },
-  { name: 'label/presentation', vseed: config_88 },
-  { name: 'legend/border', vseed: config_89 },
-  { name: 'legend/enable', vseed: config_90 },
-  { name: 'legend/labelcolor', vseed: config_91 },
-  { name: 'legend/labelfontsize', vseed: config_92 },
-  { name: 'legend/labelfontweight', vseed: config_93 },
-  { name: 'legend/maxsize', vseed: config_94 },
-  { name: 'legend/position', vseed: config_95 },
-  { name: 'legend/static', vseed: config_96 },
-  { name: 'measures/指标组', vseed: config_97 },
-  { name: 'numFormat/autoformat', vseed: config_98 },
-  { name: 'numFormat/fractiondigits', vseed: config_99 },
-  { name: 'numFormat/ratio-&-symbol', vseed: config_100 },
-  { name: 'numFormat/roundingmode', vseed: config_101 },
-  { name: 'numFormat/roundingpriority', vseed: config_102 },
-  { name: 'numFormat/significantdigits', vseed: config_103 },
-  { name: 'numFormat/suffix-&-prefix', vseed: config_104 },
-  { name: 'numFormat/thousandseparator', vseed: config_105 },
-  { name: 'numFormat/type', vseed: config_106 },
-  { name: 'pieStyle/compact-donut', vseed: config_107 },
-  { name: 'pieStyle/half-pie', vseed: config_108 },
-  { name: 'pointStyle/active-point', vseed: config_109 },
-  { name: 'pointStyle/dimension-condition', vseed: config_110 },
-  { name: 'pointStyle/measure-condition', vseed: config_111 },
-  { name: 'pointStyle/partial-datum', vseed: config_112 },
-  { name: 'pointStyle/point-array', vseed: config_113 },
-  { name: 'pointStyle/value', vseed: config_114 },
-  { name: 'polynomial/column-示例', vseed: config_115 },
-  { name: 'polynomial/scatter-示例', vseed: config_116 },
-  { name: 'sort/图例自身排序', vseed: config_117 },
-  { name: 'sort/指标排序-1', vseed: config_118 },
-  { name: 'sort/指标排序', vseed: config_119 },
-  { name: 'sort/维度排序-1', vseed: config_120 },
-  { name: 'sort/维度排序', vseed: config_121 },
-  { name: 'sort/自定义排序(图例id)', vseed: config_122 },
-  { name: 'sort/自定义排序(图例名称)', vseed: config_123 },
-  { name: 'sort/自定义排序', vseed: config_124 },
-  { name: 'totals/columnTotal', vseed: config_125 },
-  { name: 'totals/rowTotal', vseed: config_126 },
-  { name: 'totals/singleIndicator', vseed: config_127 }
+  { name: 'columnWidths/01-table', vseed: config_54 },
+  { name: 'columnWidths/02-pivotTable', vseed: config_55 },
+  { name: 'columnWidths/03-pivotTable-indicatorHeader', vseed: config_56 },
+  { name: 'columnWidths/04-pivotChart', vseed: config_57 },
+  { name: 'cornerRadius/per-mark', vseed: config_58 },
+  { name: 'cornerRadius/stack-group', vseed: config_59 },
+  { name: 'dataset/单指标-单维度', vseed: config_60 },
+  { name: 'dataset/单指标-多维度', vseed: config_61 },
+  { name: 'dataset/单指标-零维度', vseed: config_62 },
+  { name: 'dataset/多指标-单维度', vseed: config_63 },
+  { name: 'dataset/多指标-多维度', vseed: config_64 },
+  { name: 'dataset/多指标-零维度', vseed: config_65 },
+  { name: 'dataset/数据维度与指标配置', vseed: config_66 },
+  { name: 'dataset/自动选择', vseed: config_67 },
+  { name: 'dimensions/列维度', vseed: config_68 },
+  { name: 'dimensions/普通维度', vseed: config_69 },
+  { name: 'dimensions/行维度', vseed: config_70 },
+  { name: 'dimensions/透视维度', vseed: config_71 },
+  { name: 'dynamicFilter/annotation-horizontal-line', vseed: config_72 },
+  { name: 'dynamicFilter/annotation-point', vseed: config_73 },
+  { name: 'dynamicFilter/annotation-vertical-line', vseed: config_74 },
+  { name: 'dynamicFilter/area-line-point-style', vseed: config_75 },
+  { name: 'dynamicFilter/column-bar-style', vseed: config_76 },
+  { name: 'dynamicFilter/pivot-table-cell-style', vseed: config_77 },
+  { name: 'dynamicFilter/table-dynamic-cell-style', vseed: config_78 },
+  { name: 'formatter/base-dim-formatter-bar', vseed: config_79 },
+  { name: 'formatter/base-dim-formatter-dualAxis', vseed: config_80 },
+  { name: 'formatter/base-dim-formatter-heatmap', vseed: config_81 },
+  { name: 'formatter/base-dim-formatter-pie', vseed: config_82 },
+  { name: 'formatter/base-dim-formatter-pivotChart', vseed: config_83 },
+  { name: 'formatter/base-dim-formatter-pivotTable', vseed: config_84 },
+  { name: 'formatter/base-dim-formatter-radar', vseed: config_85 },
+  { name: 'formatter/base-dim-formatter-scatter', vseed: config_86 },
+  { name: 'formatter/base-dim-formatter-table', vseed: config_87 },
+  { name: 'formatter/base-dim-formatter-treemap', vseed: config_88 },
+  { name: 'i18n/en-us', vseed: config_89 },
+  { name: 'i18n/zh-cn', vseed: config_90 },
+  { name: 'label/enable', vseed: config_91 },
+  { name: 'label/presentation', vseed: config_92 },
+  { name: 'legend/border', vseed: config_93 },
+  { name: 'legend/enable', vseed: config_94 },
+  { name: 'legend/labelcolor', vseed: config_95 },
+  { name: 'legend/labelfontsize', vseed: config_96 },
+  { name: 'legend/labelfontweight', vseed: config_97 },
+  { name: 'legend/maxsize', vseed: config_98 },
+  { name: 'legend/position', vseed: config_99 },
+  { name: 'legend/static', vseed: config_100 },
+  { name: 'measures/指标组', vseed: config_101 },
+  { name: 'numFormat/autoformat', vseed: config_102 },
+  { name: 'numFormat/fractiondigits', vseed: config_103 },
+  { name: 'numFormat/ratio-&-symbol', vseed: config_104 },
+  { name: 'numFormat/roundingmode', vseed: config_105 },
+  { name: 'numFormat/roundingpriority', vseed: config_106 },
+  { name: 'numFormat/significantdigits', vseed: config_107 },
+  { name: 'numFormat/suffix-&-prefix', vseed: config_108 },
+  { name: 'numFormat/thousandseparator', vseed: config_109 },
+  { name: 'numFormat/type', vseed: config_110 },
+  { name: 'pieStyle/compact-donut', vseed: config_111 },
+  { name: 'pieStyle/half-pie', vseed: config_112 },
+  { name: 'pointStyle/active-point', vseed: config_113 },
+  { name: 'pointStyle/dimension-condition', vseed: config_114 },
+  { name: 'pointStyle/measure-condition', vseed: config_115 },
+  { name: 'pointStyle/partial-datum', vseed: config_116 },
+  { name: 'pointStyle/point-array', vseed: config_117 },
+  { name: 'pointStyle/value', vseed: config_118 },
+  { name: 'polynomial/column-示例', vseed: config_119 },
+  { name: 'polynomial/scatter-示例', vseed: config_120 },
+  { name: 'sort/图例自身排序', vseed: config_121 },
+  { name: 'sort/指标排序-1', vseed: config_122 },
+  { name: 'sort/指标排序', vseed: config_123 },
+  { name: 'sort/维度排序-1', vseed: config_124 },
+  { name: 'sort/维度排序', vseed: config_125 },
+  { name: 'sort/自定义排序(图例id)', vseed: config_126 },
+  { name: 'sort/自定义排序(图例名称)', vseed: config_127 },
+  { name: 'sort/自定义排序', vseed: config_128 },
+  { name: 'totals/columnTotal', vseed: config_129 },
+  { name: 'totals/rowTotal', vseed: config_130 },
+  { name: 'totals/singleIndicator', vseed: config_131 }
 ]
 
 describe('features', () => {

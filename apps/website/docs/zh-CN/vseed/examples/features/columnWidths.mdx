@@ -1,0 +1,403 @@
+# ColumnWidths
+
+## 普通表格列宽
+
+通过 `{ field, width }` 按字段唯一 ID 精准控制普通表格中维度与指标的列宽（兼容多级表头分组，字段换序/增删不错位）。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "table",
+  "dataset": [
+    {
+      "province": "浙江",
+      "city": "杭州",
+      "sales": 128000,
+      "profit": 34200,
+      "discount": 0.08
+    },
+    {
+      "province": "浙江",
+      "city": "宁波",
+      "sales": 96000,
+      "profit": 25800,
+      "discount": 0.12
+    },
+    {
+      "province": "江苏",
+      "city": "南京",
+      "sales": 154000,
+      "profit": 41200,
+      "discount": 0.05
+    },
+    {
+      "province": "江苏",
+      "city": "苏州",
+      "sales": 182000,
+      "profit": 52600,
+      "discount": 0.06
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "geo",
+      "alias": "地域",
+      "children": [
+        {
+          "id": "province",
+          "alias": "省份"
+        },
+        {
+          "id": "city",
+          "alias": "城市"
+        }
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "id": "sales",
+      "alias": "销售额"
+    },
+    {
+      "id": "profit",
+      "alias": "利润"
+    },
+    {
+      "id": "discount",
+      "alias": "折扣率"
+    }
+  ],
+  "columnWidths": [
+    {
+      "field": "province",
+      "width": 140
+    },
+    {
+      "field": "city",
+      "width": 120
+    },
+    {
+      "field": "sales",
+      "width": 180
+    },
+    {
+      "field": "profit",
+      "width": 140
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 透视表格列宽与特异性覆盖
+
+在 `indicatorsAsCol: true` 的透视表中组合使用 `{ field }`、`{ columns }` 与 `{ field, columns }`。优先级遵循 `{ field, columns } > { columns } > { field }`：华东销售额为 220px，华东利润继承分组宽 160px，华北销售额使用字段默认宽 140px。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "pivotTable",
+  "indicatorsAsCol": true,
+  "dataset": [
+    {
+      "province": "浙江",
+      "region": "华东",
+      "sales": 128000,
+      "profit": 34200
+    },
+    {
+      "province": "江苏",
+      "region": "华东",
+      "sales": 164000,
+      "profit": 45600
+    },
+    {
+      "province": "北京",
+      "region": "华北",
+      "sales": 205000,
+      "profit": 58400
+    },
+    {
+      "province": "天津",
+      "region": "华北",
+      "sales": 112000,
+      "profit": 26900
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "province",
+      "alias": "省份",
+      "encoding": "row"
+    },
+    {
+      "id": "region",
+      "alias": "大区",
+      "encoding": "column"
+    }
+  ],
+  "measures": [
+    {
+      "id": "sales",
+      "alias": "销售额"
+    },
+    {
+      "id": "profit",
+      "alias": "利润"
+    }
+  ],
+  "columnWidths": [
+    {
+      "field": "province",
+      "width": 140
+    },
+    {
+      "field": "sales",
+      "width": 140
+    },
+    {
+      "columns": {
+        "region": "华东"
+      },
+      "width": 160
+    },
+    {
+      "field": "sales",
+      "columns": {
+        "region": "华东"
+      },
+      "width": 220
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 透视表格虚拟指标名称列宽
+
+当 `indicatorsAsCol: false` 且存在多指标时，通过 `{ role: 'indicatorHeader', width }` 自定义左侧虚拟「指标名称」行表头列宽，并配合 `{ field }` 与 `{ columns }` 分别控制行维度列与各列维度数据列宽度。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "pivotTable",
+  "indicatorsAsCol": false,
+  "dataset": [
+    {
+      "province": "浙江",
+      "region": "华东",
+      "sales": 128000,
+      "profit": 34200
+    },
+    {
+      "province": "江苏",
+      "region": "华东",
+      "sales": 164000,
+      "profit": 45600
+    },
+    {
+      "province": "北京",
+      "region": "华北",
+      "sales": 205000,
+      "profit": 58400
+    },
+    {
+      "province": "天津",
+      "region": "华北",
+      "sales": 112000,
+      "profit": 26900
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "province",
+      "alias": "省份",
+      "encoding": "row"
+    },
+    {
+      "id": "region",
+      "alias": "大区",
+      "encoding": "column"
+    }
+  ],
+  "measures": [
+    {
+      "id": "sales",
+      "alias": "年度含税总销售额"
+    },
+    {
+      "id": "profit",
+      "alias": "年度净利润"
+    }
+  ],
+  "columnWidths": [
+    {
+      "field": "province",
+      "width": 110
+    },
+    {
+      "role": "indicatorHeader",
+      "width": 160
+    },
+    {
+      "columns": {
+        "region": "华东"
+      },
+      "width": 200
+    },
+    {
+      "columns": {
+        "region": "华北"
+      },
+      "width": 150
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+
+## 透视图表行表头与分面列宽
+
+在透视柱状图中，通过 `{ field }` 自定义左侧行表头（分面标题）列宽（如缩窄至 48px 配合自动换行展示），并通过 `{ columns }` 按列维度取值单独设置各分面图表列宽。
+
+```tsx preview
+import { VSeedRender } from '@components'
+
+export default () => {
+  const vseedConfig = {
+  "chartType": "column",
+  "dataset": [
+    {
+      "delivery_method": "一级",
+      "customer_type": "公司",
+      "region": "华东",
+      "sales": 644400
+    },
+    {
+      "delivery_method": "二级",
+      "customer_type": "公司",
+      "region": "华东",
+      "sales": 1120900
+    },
+    {
+      "delivery_method": "一级",
+      "customer_type": "消费者",
+      "region": "华东",
+      "sales": 1250000
+    },
+    {
+      "delivery_method": "二级",
+      "customer_type": "消费者",
+      "region": "华东",
+      "sales": 1831700
+    },
+    {
+      "delivery_method": "一级",
+      "customer_type": "小型企业",
+      "region": "华东",
+      "sales": 920000
+    },
+    {
+      "delivery_method": "二级",
+      "customer_type": "小型企业",
+      "region": "华东",
+      "sales": 1410000
+    },
+    {
+      "delivery_method": "一级",
+      "customer_type": "公司",
+      "region": "华北",
+      "sales": 510000
+    },
+    {
+      "delivery_method": "二级",
+      "customer_type": "公司",
+      "region": "华北",
+      "sales": 890000
+    },
+    {
+      "delivery_method": "一级",
+      "customer_type": "消费者",
+      "region": "华北",
+      "sales": 980000
+    },
+    {
+      "delivery_method": "二级",
+      "customer_type": "消费者",
+      "region": "华北",
+      "sales": 1340000
+    },
+    {
+      "delivery_method": "一级",
+      "customer_type": "小型企业",
+      "region": "华北",
+      "sales": 720000
+    },
+    {
+      "delivery_method": "二级",
+      "customer_type": "小型企业",
+      "region": "华北",
+      "sales": 1050000
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "delivery_method",
+      "alias": "配送方式",
+      "encoding": "xAxis"
+    },
+    {
+      "id": "customer_type",
+      "alias": "客户类型",
+      "encoding": "row"
+    },
+    {
+      "id": "region",
+      "alias": "大区",
+      "encoding": "column"
+    }
+  ],
+  "measures": [
+    {
+      "id": "sales",
+      "alias": "销售额",
+      "encoding": "yAxis"
+    }
+  ],
+  "columnWidths": [
+    {
+      "field": "customer_type",
+      "width": 48
+    },
+    {
+      "columns": {
+        "region": "华东"
+      },
+      "width": 360
+    },
+    {
+      "columns": {
+        "region": "华北"
+      },
+      "width": 260
+    }
+  ]
+}
+
+  return <VSeedRender vseed={vseedConfig} />
+}
+```
+

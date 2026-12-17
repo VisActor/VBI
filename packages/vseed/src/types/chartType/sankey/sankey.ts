@@ -9,6 +9,7 @@ import type {
   Legend,
   Page,
   Theme,
+  ColumnWidths,
   Tooltip,
 } from '../../properties'
 
@@ -99,6 +100,10 @@ export interface Sankey {
    */
   tooltip?: Tooltip
 
+  /**
+   * @description 自定义列宽配置（支持按字段 ID、指标名称行表头及透视展开列路径设置列宽，单位 px）
+   */
+  columnWidths?: ColumnWidths
   /**
    * 图表的主题
    * @default light 默认为亮色主题

@@ -1,6 +1,6 @@
 import { type Locale } from '../../i18n'
 import type { BodyCellStyle, Page, TableDimension, TableMeasure, PivotTableTotals } from '../../properties'
-import { type BackgroundColor, type Dataset, type Theme } from '../../properties'
+import { type BackgroundColor, type Dataset, type Theme, type ColumnWidths } from '../../properties'
 
 /**
  * @description 透视表格，适用于多维度数据交叉分析场景，可灵活配置行、列维度和指标计算方式
@@ -159,6 +159,10 @@ export interface PivotTable {
    */
   autoFillWidth?: boolean
 
+  /**
+   * @description 自定义列宽配置（支持按字段 ID、指标名称行表头及透视展开列路径设置列宽，单位 px）
+   */
+  columnWidths?: ColumnWidths
   /**
    * 图表的主题, 主题是优先级较低的功能配置, 包含所有图表类型共用的通用配置, 与单类图表类型共用的图表配置
    * @default light 默认为亮色主题

@@ -11,6 +11,7 @@ import {
   zLegend,
   zMeasures,
   zTheme,
+  zColumnWidths,
   zTooltip,
   zBrush,
   zPage,
@@ -31,6 +32,7 @@ export const zRose = z.object({
   tooltip: zTooltip.nullish(),
   brush: zBrush.nullish(),
   animation: zPieLikeAnimation.nullish(),
+  columnWidths: zColumnWidths.nullish(),
   theme: zTheme.nullish(),
   locale: zLocale.nullish(),
 })

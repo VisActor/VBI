@@ -15,6 +15,7 @@ import type {
   PieLikeAnimation,
   RegionPadding,
   Theme,
+  ColumnWidths,
   Tooltip,
 } from '../../properties'
 
@@ -173,6 +174,10 @@ export interface Gauge {
    */
   dimensionLinkage?: DimensionLinkage
 
+  /**
+   * @description 自定义列宽配置（支持按字段 ID、指标名称行表头及透视展开列路径设置列宽，单位 px）
+   */
+  columnWidths?: ColumnWidths
   /**
    * @description 主题配置
    * @default 'light'

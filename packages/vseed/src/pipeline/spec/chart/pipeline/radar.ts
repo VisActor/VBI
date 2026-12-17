@@ -15,6 +15,7 @@ import {
   pivotIndicatorsAsRow,
   pivotGridStyle,
   pivotColumnDimensions,
+  pivotColumnWidths,
   pivotRowDimensions,
   pointStyle,
   radarLineStyle,
@@ -96,6 +97,7 @@ const pivotRadar: PivotChartSpecPipeline = [
   ]),
   pivotRowDimensions,
   pivotColumnDimensions,
+  pivotColumnWidths,
   pivotTitle,
   colorAdapter(pivotDiscreteLegend, pivotColorLegend),
 ]

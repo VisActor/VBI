@@ -10,6 +10,7 @@ import {
   zMeasures,
   zPage,
   zTheme,
+  zColumnWidths,
   zTooltip,
 } from '../../properties'
 
@@ -25,6 +26,7 @@ export const zSankey = z.object({
   label: zLabel.nullish(),
   legend: zLegend.nullish(),
   tooltip: zTooltip.nullish(),
+  columnWidths: zColumnWidths.nullish(),
   theme: zTheme.nullish(),
   locale: zLocale.nullish(),
 })

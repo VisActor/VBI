@@ -15,6 +15,8 @@ import {
   zPage,
   zPivotTableTotals,
   type PivotTableTotals,
+  zColumnWidths,
+  type ColumnWidths,
 } from './properties'
 import { zLocale } from './i18n'
 import { zCellStyle } from './properties/cellStyle/cellStyle'
@@ -42,6 +44,7 @@ export type AdvancedVSeed = {
   locale: z.infer<typeof zLocale>
   regressionLine: z.infer<typeof zRegressionLine>
   totals?: PivotTableTotals
+  columnWidths?: ColumnWidths
 }
 
 export const zAdvancedVSeed: z.ZodType<AdvancedVSeed> = z.object({
@@ -67,4 +70,5 @@ export const zAdvancedVSeed: z.ZodType<AdvancedVSeed> = z.object({
   locale: zLocale,
   regressionLine: zRegressionLine,
   totals: zPivotTableTotals.optional(),
+  columnWidths: zColumnWidths.optional(),
 })

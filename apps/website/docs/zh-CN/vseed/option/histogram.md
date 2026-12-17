@@ -2637,6 +2637,57 @@ true
 :::
 
 
+## columnWidths
+
+**Type:** `ColumnWidths | undefined`
+
+:::note{title=描述}
+自定义列宽配置（支持按字段 ID、指标名称行表头及透视展开列路径设置列宽，单位 px）
+
+
+
+表格、透视表与透视图通用的语义化列宽规则列表（高特异性规则优先，同优先级后者覆盖前者）
+
+:::
+
+
+### field
+
+**Type:** `string`
+
+:::note{title=描述}
+目标字段 ID（普通表列、透视行表头维度、透视指标）
+
+:::
+
+### columns
+
+**Type:** `Record`
+
+:::note{title=描述}
+透视列维度取值条件（键值对，顺序无关，如 { region: '华东' }），作用于该列路径下的全部展开列
+
+:::
+
+### width
+
+**Type:** `number`
+
+:::note{title=描述}
+列宽，单位 px
+
+:::
+
+### role
+
+**Type:** `"indicatorHeader"`
+
+:::note{title=描述}
+透视表或透视图虚拟「指标名称」行表头列
+
+:::
+
+
 ## theme
 
 **Type:** `Theme | undefined`

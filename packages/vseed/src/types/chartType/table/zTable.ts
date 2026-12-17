@@ -7,6 +7,7 @@ import {
   zTableDimensionTree,
   zTableMeasureTree,
   zTheme,
+  zColumnWidths,
   zTotalType,
   zTableLayout,
 } from '../../properties'
@@ -38,6 +39,7 @@ export const zTable = z.object({
   totals: zTotalType.nullish(),
   emptyCellText: z.string().nullish(),
 
+  columnWidths: zColumnWidths.nullish(),
   theme: zTheme.nullish(),
   locale: zLocale.nullish(),
 })
