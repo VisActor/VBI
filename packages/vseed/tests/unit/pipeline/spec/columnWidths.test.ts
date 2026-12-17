@@ -21,6 +21,7 @@ import {
   applyPivotColumnWidths,
   buildIndicatorHeaderColWidth,
   buildPivotColumnWidthConfig,
+  extractColumnDimensionTuples,
 } from 'src/pipeline/utils'
 import { tableColumnWidths } from 'src/pipeline/spec/table/pipes/columns/tableColumnWidths'
 import { pivotTableColumnWidths } from 'src/pipeline/spec/table/pipes/columns/pivotTableColumnWidths'
@@ -90,7 +91,7 @@ describe('columnWidths schema and helpers', () => {
       }),
     ).toEqual([{ dimensions: [{ dimensionKey: 'region', value: '华东' }], width: 200 }])
 
-    // Specificity: { field, columns } emitted before { columns }; later rule emitted first within same tier.
+    // Specificity: { field, columns } > { columns }; more column keys > fewer; later rule wins on tie; deduplicated.
     expect(
       buildPivotColumnWidthConfig(
         [
@@ -112,38 +113,116 @@ describe('columnWidths schema and helpers', () => {
       {
         dimensions: [
           { dimensionKey: 'region', value: '华东' },
-          { indicatorKey: 'sales' },
-        ],
-        width: 200,
-      },
-      {
-        dimensions: [
-          { dimensionKey: 'region', value: '华东' },
-          { indicatorKey: 'sales' },
-        ],
-        width: 180,
-      },
-      {
-        dimensions: [
-          { dimensionKey: 'region', value: '华东' },
           { indicatorKey: 'profit' },
         ],
         width: 180,
       },
+    ])
+
+    // Multi-level column tuples: partial rules expand to full paths and more specific rules override broader ones regardless of order.
+    const multiLevelTuples = extractColumnDimensionTuples(
+      [
+        { region: '华东', year: 2024 },
+        { region: '华东', year: 2025 },
+        { region: '华北', year: 2024 },
+      ],
+      ['region', 'year'],
+    )
+    expect(
+      buildPivotColumnWidthConfig(
+        [
+          { columns: { region: '华东' }, width: 160 },
+          { columns: { year: 2024, region: '华东' }, width: 190 },
+          { field: 'sales', columns: { region: '华东' }, width: 210 },
+          { field: 'sales', columns: { region: '华东', year: 2024 }, width: 240 },
+          { columns: { removed: 'X' }, width: 999 },
+        ],
+        {
+          indicatorsAsCol: true,
+          indicatorKeys: ['sales', 'profit'],
+          columnTuples: multiLevelTuples,
+        },
+      ),
+    ).toEqual([
       {
         dimensions: [
           { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2024 },
           { indicatorKey: 'sales' },
         ],
-        width: 160,
+        width: 240,
       },
       {
         dimensions: [
           { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2025 },
+          { indicatorKey: 'sales' },
+        ],
+        width: 210,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2024 },
+          { indicatorKey: 'profit' },
+        ],
+        width: 190,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2025 },
           { indicatorKey: 'profit' },
         ],
         width: 160,
       },
+    ])
+
+    // Fallback when columnTuples is omitted for FoldXMeasureId group rules.
+    expect(
+      buildPivotColumnWidthConfig([{ columns: { region: '华北' }, width: 260 }], {
+        indicatorsAsCol: false,
+        indicatorKeys: [],
+        hasFoldXMeasureCol: true,
+        foldXMeasureIds: ['x1', 'x2'],
+      }),
+    ).toEqual([
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华北' },
+          { dimensionKey: FoldXMeasureId, value: 'x1' },
+        ],
+        width: 260,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华北' },
+          { dimensionKey: FoldXMeasureId, value: 'x2' },
+        ],
+        width: 260,
+      },
+    ])
+
+    // extractColumnDimensionTuples handles empty/malformed inputs and object-map records.
+    expect(extractColumnDimensionTuples([{ region: '华东' }], [])).toEqual([])
+    expect(extractColumnDimensionTuples(null, ['region'])).toEqual([])
+    expect(extractColumnDimensionTuples([null, { other: 1 }], ['region'])).toEqual([])
+    expect(extractColumnDimensionTuples({ ind1: [{ region: '华东' }, null], ind2: 'invalid' }, ['region'])).toEqual([
+      [{ dimensionKey: 'region', value: '华东' }],
+    ])
+    expect(
+      extractColumnDimensionTuples(
+        [
+          { region: '华东', year: 2024 },
+          { region: '华东' },
+        ],
+        ['region', 'year'],
+      ),
+    ).toEqual([
+      [
+        { dimensionKey: 'region', value: '华东' },
+        { dimensionKey: 'year', value: 2024 },
+      ],
     ])
   })
 })
@@ -213,6 +292,33 @@ describe('table columnWidths', () => {
         advancedVSeed: { columnWidths: [{ field: 'a', width: 100 }] },
       } as SpecPipelineContext),
     ).toEqual(raw)
+  })
+
+  it('does not leak Object.prototype properties for field IDs like toString or __proto__', () => {
+    const raw = {
+      columns: [
+        { field: 'toString', title: 'toString', width: 90 },
+        { field: '__proto__', title: '__proto__', width: 85 },
+        { field: 'sales', title: 'sales', width: 100 },
+      ],
+    } as Partial<ListTableConstructorOptions>
+
+    const withSalesOnly = applyListTableColumnWidths(raw, [{ field: 'sales', width: 180 }])
+    expect((withSalesOnly.columns as any[]).map((col) => [col.field, col.width])).toEqual([
+      ['toString', 90],
+      ['__proto__', 85],
+      ['sales', 180],
+    ])
+
+    const withProtoFields = applyListTableColumnWidths(raw, [
+      { field: 'toString', width: 130 },
+      { field: '__proto__', width: 150 },
+    ])
+    expect((withProtoFields.columns as any[]).map((col) => [col.field, col.width])).toEqual([
+      ['toString', 130],
+      ['__proto__', 150],
+      ['sales', 100],
+    ])
   })
 })
 
@@ -339,6 +445,112 @@ describe('pivotTable columnWidths', () => {
     expect(stringEntries.rows).toEqual([{ dimensionKey: 'r1', title: 'r1', width: 100 }, 'r2'])
     expect(stringEntries.columns).toEqual([{ dimensionKey: 'c1', title: 'c1', width: 120 }, 'c2'])
     expect(stringEntries.indicators).toEqual([{ indicatorKey: 'm1', title: 'm1', width: 140 }, 'm2'])
+
+    const protoSafe = applyPivotColumnWidths(
+      {
+        rows: [{ dimensionKey: 'toString', title: 'toString', width: 80 }],
+        columns: [{ dimensionKey: '__proto__', title: '__proto__', width: 90 }],
+        indicators: [{ indicatorKey: 'constructor', title: 'constructor', width: 100 }],
+        indicatorsAsCol: true,
+      } as unknown as Partial<PivotTableConstructorOptions>,
+      [{ field: 'other', width: 200 }],
+      { applyToColumns: true, applyToIndicators: true },
+    )
+    expect((protoSafe.rows as any[])[0].width).toBe(80)
+    expect((protoSafe.columns as any[])[0].width).toBe(90)
+    expect((protoSafe.indicators as any[])[0].width).toBe(100)
+  })
+
+  it('expands partial multi-level column rules to full leaf paths for PivotTable', () => {
+    const multiColDataset = [
+      { province: '浙江', region: '华东', year: 2024, sales: 120, profit: 30 },
+      { province: '浙江', region: '华东', year: 2025, sales: 160, profit: 45 },
+      { province: '北京', region: '华北', year: 2024, sales: 200, profit: 55 },
+    ]
+    const spec = Builder.from({
+      chartType: 'pivotTable',
+      dataset: multiColDataset,
+      dimensions: [
+        { id: 'province', encoding: 'row' },
+        { id: 'region', encoding: 'column' },
+        { id: 'year', encoding: 'column' },
+      ],
+      measures: [{ id: 'sales' }, { id: 'profit' }],
+      indicatorsAsCol: true,
+      columnWidths: [
+        { columns: { region: '华东' }, width: 170 },
+        { field: 'sales', columns: { region: '华东' }, width: 210 },
+        { field: 'sales', columns: { region: '华东', year: 2024 }, width: 240 },
+      ],
+    } as VSeed).build() as PivotTableConstructorOptions
+
+    expect(spec.columnWidthConfig).toEqual([
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2024 },
+          { indicatorKey: 'sales' },
+        ],
+        width: 240,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2025 },
+          { indicatorKey: 'sales' },
+        ],
+        width: 210,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2024 },
+          { indicatorKey: 'profit' },
+        ],
+        width: 170,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2025 },
+          { indicatorKey: 'profit' },
+        ],
+        width: 170,
+      },
+    ])
+
+    const indicatorsAsRowSpec = Builder.from({
+      chartType: 'pivotTable',
+      dataset: multiColDataset,
+      dimensions: [
+        { id: 'province', encoding: 'row' },
+        { id: 'region', encoding: 'column' },
+        { id: 'year', encoding: 'column' },
+      ],
+      measures: [{ id: 'sales' }, { id: 'profit' }],
+      indicatorsAsCol: false,
+      columnWidths: [
+        { columns: { region: '华东' }, width: 180 },
+        { columns: { region: '华东', year: 2025 }, width: 220 },
+      ],
+    } as VSeed).build() as PivotTableConstructorOptions
+
+    expect(indicatorsAsRowSpec.columnWidthConfig).toEqual([
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2025 },
+        ],
+        width: 220,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2024 },
+        ],
+        width: 180,
+      },
+    ])
   })
 })
 
@@ -368,6 +580,43 @@ describe('pivotChart columnWidths', () => {
     expect(spec.columnWidthConfig).toEqual([
       {
         dimensions: [{ dimensionKey: 'region', value: '华东' }],
+        width: 320,
+      },
+    ])
+
+    const multiColFacetSpec = Builder.from({
+      chartType: 'column',
+      dataset: [
+        { delivery_method: '一级', customer_type: '公司', region: '华东', year: 2024, sales: 100 },
+        { delivery_method: '一级', customer_type: '公司', region: '华东', year: 2025, sales: 150 },
+        { delivery_method: '二级', customer_type: '消费者', region: '华北', year: 2024, sales: 200 },
+      ],
+      dimensions: [
+        { id: 'delivery_method', encoding: 'xAxis' },
+        { id: 'customer_type', encoding: 'row' },
+        { id: 'region', encoding: 'column' },
+        { id: 'year', encoding: 'column' },
+      ],
+      measures: [{ id: 'sales', encoding: 'yAxis' }],
+      columnWidths: [
+        { columns: { region: '华东' }, width: 320 },
+        { columns: { region: '华东', year: 2024 }, width: 260 },
+      ],
+    } as VSeed).build() as PivotChartConstructorOptions
+
+    expect(multiColFacetSpec.columnWidthConfig).toEqual([
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2024 },
+        ],
+        width: 260,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: 'year', value: 2025 },
+        ],
         width: 320,
       },
     ])
