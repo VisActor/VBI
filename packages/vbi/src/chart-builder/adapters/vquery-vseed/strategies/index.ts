@@ -1,14 +1,13 @@
-import { ChartTypeEnum } from '@visactor/vseed'
-import { buildBaseVSeed } from './base'
-import { buildTableVSeed } from './table'
-import type { ChartVSeedStrategy } from './types'
+import { tableVSeedStrategy } from './table'
+import type { VSeedChartStrategy } from './types'
 
-const CHART_VSEED_STRATEGIES: Partial<Record<string, ChartVSeedStrategy>> = {
-  [ChartTypeEnum.Table]: buildTableVSeed,
-}
+const chartStrategies: readonly VSeedChartStrategy<any>[] = [tableVSeedStrategy]
 
-export const resolveChartVSeedStrategy = (chartType: string): ChartVSeedStrategy =>
-  CHART_VSEED_STRATEGIES[chartType] ?? buildBaseVSeed
+const strategyMap = new Map<string, VSeedChartStrategy<any>>(
+  chartStrategies.flatMap((strategy) => strategy.chartTypes.map((chartType) => [chartType, strategy] as const)),
+)
 
-export { buildBaseVSeed, buildTableVSeed }
-export type { ChartVSeedStrategy } from './types'
+export const findVSeedStrategy = (chartType: string): VSeedChartStrategy<any> | undefined => strategyMap.get(chartType)
+
+export { tableVSeedStrategy }
+export type { VSeedChartStrategy, VSeedEnrichContext } from './types'
