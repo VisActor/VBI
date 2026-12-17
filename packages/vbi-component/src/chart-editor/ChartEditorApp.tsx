@@ -632,19 +632,17 @@ export function ChartEditor({
   className,
 }: ChartEditorProps) {
   const rootRef = useRef<HTMLDivElement>(null)
+  const isControlledMode = modeProp !== undefined
   const [internalMode, setInternalMode] = useState<ChartEditorMode>(modeProp ?? defaultMode)
-  useEffect(() => {
-    if (modeProp !== undefined) {
-      setInternalMode(modeProp)
-    }
-  }, [modeProp])
-  const activeMode = modeProp !== undefined && onModeChange ? modeProp : internalMode
+  const activeMode = isControlledMode ? modeProp : internalMode
   const handleModeChange = useCallback(
     (next: ChartEditorMode) => {
-      setInternalMode(next)
+      if (!isControlledMode) {
+        setInternalMode(next)
+      }
       onModeChange?.(next)
     },
-    [onModeChange],
+    [isControlledMode, onModeChange],
   )
   const fullscreen = usePageFullscreen(rootRef, true)
   const normalizedLocale = normalizeLocale(localeProp)

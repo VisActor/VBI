@@ -488,10 +488,11 @@ const ConnectedViewFilterSummary = memo(function ConnectedViewFilterSummary({
     <>
       <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
       <SimpleTooltip side='bottom' contentClassName='max-w-80 px-2.5 py-2 text-left' content={tooltipContent}>
-        <div
+        <button
+          type='button'
           data-testid='view-filter-summary'
           aria-label={t('sql_vq_whereFilter')}
-          className='flex min-w-0 items-center gap-1'
+          className='flex min-w-0 cursor-default items-center gap-1 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
         >
           {visibleChips.map((chip) => (
             <span
@@ -507,7 +508,7 @@ const ConnectedViewFilterSummary = memo(function ConnectedViewFilterSummary({
               +{hiddenCount}
             </span>
           )}
-        </div>
+        </button>
       </SimpleTooltip>
     </>
   )

@@ -311,6 +311,9 @@ describe('ChartEditor UI component', () => {
       />,
     )
     expect(screen.getByTestId('vbi-chart-editor-view')).toBeInTheDocument()
+    // Controlled mode='view' without onModeChange must stay in view mode when Edit is clicked
+    fireEvent.click(screen.getByTestId('mode-toggle-edit'))
+    expect(screen.getByTestId('vbi-chart-editor-view')).toHaveAttribute('data-mode', 'view')
     const root = view.container.querySelector('.vbi-ce') as HTMLElement
     expect(root).toHaveAttribute('data-theme', 'dark')
 
@@ -625,6 +628,8 @@ describe('ChartEditor UI component', () => {
     builder.dimensions.add('product_type', (d) => d.setAlias('product_type').setEncoding('color'))
     builder.measures.add('sales', (m) => m.setAlias('sales').setEncoding('yAxis'))
     builder.whereFilter.add('customer_type', (f) => f.setOperator('in').setValue(['公司', '消费者']))
+    builder.whereFilter.add('sales', (f) => f.setOperator('gt').setValue(500))
+    builder.whereFilter.add('profit', (f) => f.setOperator('gt').setValue(100))
 
     const onModeChange = rs.fn()
     const view = render(
@@ -642,7 +647,16 @@ describe('ChartEditor UI component', () => {
       'closed',
     )
     expect(view.container.querySelector('aside')).toHaveAttribute('data-sidebar-collapsed', 'true')
-    expect(screen.getByTestId('view-filter-summary')).toHaveTextContent('customer_type 属于 2 个值')
+    const filterSummary = screen.getByTestId('view-filter-summary')
+    expect(filterSummary.tagName).toBe('BUTTON')
+    expect(filterSummary).toHaveTextContent('customer_type 属于 2 个值')
+    expect(filterSummary).toHaveTextContent('+1')
+    // Keyboard focus reveals the full filter tooltip including overflowed 3rd condition
+    fireEvent.focus(filterSummary)
+    await waitFor(() => {
+      expect(screen.getByRole('tooltip')).toHaveTextContent('profit 大于 100')
+    })
+    fireEvent.blur(filterSummary)
 
     // Quick dimension & measure pickers support multi-select toggle while staying open
     fireEvent.click(screen.getByTestId('view-dimension-picker'))
