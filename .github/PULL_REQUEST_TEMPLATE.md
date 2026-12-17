@@ -1,68 +1,36 @@
 <!--
-First of all, thank you for your contribution! 😄
-For requesting to pull a new feature or bugfix, please send it from a feature/bugfix branch based on the `main` branch.
-Before submitting your pull request, please make sure the checklist below is confirmed.
-Your pull requests will be merged after one of the collaborators approve.
-Thank you!
+Keep the PR description minimal: state only what changed and verifiable results. Delete sections that do not apply instead of leaving N/A or empty placeholders.
+PR checks and merge process: https://github.com/VisActor/VBI/blob/main/CONTRIBUTING.md#pr-checks-and-merge-process
 -->
 
 [中文版模板 / Chinese template](https://github.com/VisActor/VBI/blob/main/.github/PULL_REQUEST_TEMPLATE/pr_cn.md)
 
-### 🤔 This is a ...
+## Summary
 
-- [ ] New feature
-- [ ] Bug fix
-- [ ] TypeScript definition update
-- [ ] Bundle size optimization
-- [ ] Performance optimization
-- [ ] Enhancement feature
-- [ ] Refactoring
-- [ ] Update dependency
-- [ ] Code style optimization
-- [ ] Test Case
-- [ ] Branch merge
-- [ ] Release
-- [ ] Site / documentation update
-- [ ] Demo update
-- [ ] Workflow
-- [ ] Other (about what?)
+**Before** <!-- What happened before for the same scenario, or what capability was missing -->
 
-### 🔗 Related issue link
+**After** <!-- What happens now -->
 
-<!--
-1. Put the related issue or discussion links here.
-2. close #xxxx or fix #xxxx for instance.
--->
+## Code Changes
 
-### 🔗 Related PR link
+- **Module** <!-- 1–3 module-level bullets describing what logic was added, replaced, or removed; omit raw file lists -->
 
-<!-- Put the related PR links here. -->
+## Visible Changes
 
-### 🐞 Bugserver case id
+<!-- Keep this section for UI, chart rendering, or interaction changes with before/after screenshots; delete the entire section when there are no visible changes. -->
 
-Only provide confirmed, public-safe case IDs. If unavailable, state that a product administrator must supply them. Only that product’s administrators may create cases; never use empty, placeholder or invented IDs. [Collaboration guide](https://github.com/VisActor/VBI/blob/main/packages/vseed/__tests__/visual/BUGSERVER_CASE_WORKFLOW.md) (Chinese).
+**<One sentence describing the action and visible difference>**
 
-### 💡 Background and solution
+| Before                           | After                           |
+| -------------------------------- | ------------------------------- |
+| <!-- paste before screenshot --> | <!-- paste after screenshot --> |
 
-<!--
-1. Describe the problem and the scenario.
-2. GIF or snapshot should be provided if includes UI/interactive modification.
-3. How to fix the problem, and list the final API implementation and usage sample if that is a new feature.
--->
+## Verification
 
-### ☑️ Self-Check before Merge
+| Check / Path                                                                                            | Observed Result                                                  |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| <!-- 1–3 high-signal checks or user flows (unit/coverage, full visual comparison, or browser check) --> | <!-- Concrete outcome and scope; avoid writing only "passed" --> |
 
-Read [PR checks and merge process](https://github.com/VisActor/VBI/blob/main/CONTRIBUTING.md#pr-checks-and-merge-process). Target `main`. For fork PRs, check the creation cutoff and Actions approval steps in the guide. The diff must touch `packages/vseed/`.
+## Notes
 
-- [ ] Reported actual commands, outcomes, report scope and skipped checks/reasons.
-- [ ] Ran relevant unit tests and full official-baseline comparison for product/dependency/case changes, or explained documentation-only applicability. Self-comparison is not a two-sided pass.
-- [ ] Described expected visual changes and regression coverage; retained execution errors and blockers.
-
-Photo needs maintainer review; report-only/completed is not an all-Photo pass. Approve is an audit record and the Bot never merges. When Photo selection is explicitly enabled, only the saved pre-merge selection can update baselines after manual merge; other PRs retain their existing mode.
-
-⚠️ Please check all items below before requesting a reviewing. ⚠️
-
-- [ ] Doc is updated/provided or not needed
-- [ ] Demo is updated/provided or not needed
-- [ ] TypeScript definition is updated/provided or not needed
-- [ ] Changelog is provided or not needed
+<!-- Keep only decision-relevant items (related issue/PR, verified BugServer caseId, compatibility, skipped checks/reasons, rollback impact); delete the entire section if none. -->
