@@ -1,10 +1,12 @@
-import { Braces, SlidersHorizontal, X } from 'lucide-react'
+import { Braces, Filter, SlidersHorizontal, X } from 'lucide-react'
 import { memo, useCallback, useMemo, useRef, useState, type RefObject } from 'react'
 
 import type { EditChart } from '../chart-editor/chartEditing'
 import { Button } from '../components/ui/button'
 import { SimpleTooltip } from '../components/ui/simple-tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../components/ui/tooltip'
 import {
+  FilterExpressionPreview,
   FilterGroupChip,
   FilterGroupPopover,
   FilterTreeDialog,
@@ -16,10 +18,11 @@ import {
   type FilterTreeGroup,
 } from '../filter-tree'
 import { useTranslation } from '../i18n'
+import { cn } from '../lib/utils'
 import type { QueryConfig, SourceField } from '../query/model'
 import type { SearchFilterValues } from '../query/protocol'
 import { BindingMenu } from './BindingMenu'
-import { FieldIcon, fieldTone } from './FieldIcon'
+import { fieldTone } from './FieldIcon'
 import { FilterLogicMenu } from './FilterLogicMenu'
 import { FilterMenu, type FilterMenuTarget } from './FilterMenu'
 import { Shelf, ShelfIconButton } from './Shelf'
@@ -159,18 +162,27 @@ const ShelfFilterConditionItem = memo(function ShelfFilterConditionItem({
   role,
   node,
   field,
+  fieldsById,
+  rootGroup,
+  isEditing,
   onEditCondition,
   onRemoveCondition,
 }: {
   role: FilterRole
   node: FilterNode
   field: SourceField
+  fieldsById: Map<string, SourceField>
+  rootGroup: FilterTreeGroup
+  isEditing: boolean
   onEditCondition: (role: FilterRole, field: SourceField, item: FilterNode, anchor: HTMLButtonElement) => void
   onRemoveCondition: (role: FilterRole, id: string) => void
 }) {
   const { t } = useTranslation()
+  const [tooltipOpen, setTooltipOpen] = useState(false)
   const name = useMemo(() => filterLabel(node, field, t), [node, field, t])
   const source = useMemo(() => ({ from: role, bindingId: node.id, fieldId: field.id }), [role, node.id, field.id])
+  const highlightIds = useMemo(() => new Set([node.id]), [node.id])
+  const handleTooltipOpenChange = useCallback((next: boolean) => setTooltipOpen(!isEditing && next), [isEditing])
   const handleEdit = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => onEditCondition(role, field, node, event.currentTarget),
     [field, node, onEditCondition, role],
@@ -181,20 +193,40 @@ const ShelfFilterConditionItem = memo(function ShelfFilterConditionItem({
     <DraggableField
       source={source}
       label={name}
-      className={`${shelfChipClass.container} bg-card ring-1 ring-black/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:bg-accent/70 hover:ring-black/[0.18] dark:bg-secondary/90 dark:ring-white/[0.1] dark:shadow-none dark:hover:bg-accent dark:hover:ring-white/[0.18]`}
+      className={cn(
+        shelfChipClass.container,
+        'bg-card ring-1 ring-black/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:bg-accent/70 hover:ring-black/[0.18] dark:bg-secondary/90 dark:ring-white/[0.1] dark:shadow-none dark:hover:bg-accent dark:hover:ring-white/[0.18]',
+        isEditing && 'ring-ring/60 dark:ring-ring/60',
+      )}
     >
-      <Button
-        type='button'
-        size='xs'
-        variant='ghost'
-        className={`${shelfChipClass.trigger} max-w-64`}
-        title={name}
-        aria-haspopup='dialog'
-        onClick={handleEdit}
-      >
-        <FieldIcon field={field} role={role === 'havingFilter' ? 'measures' : undefined} />
-        <span className='min-w-0 truncate'>{name}</span>
-      </Button>
+      <Tooltip open={!isEditing && tooltipOpen} onOpenChange={handleTooltipOpenChange}>
+        <TooltipTrigger asChild>
+          <Button
+            type='button'
+            size='xs'
+            variant='ghost'
+            data-filter-id={node.id}
+            className={`${shelfChipClass.trigger} max-w-64`}
+            aria-haspopup='dialog'
+            onClick={handleEdit}
+          >
+            <Filter aria-hidden='true' className='size-3 shrink-0 text-muted-foreground' strokeWidth={1.6} />
+            <span className='min-w-0 truncate'>{name}</span>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent
+          side='bottom'
+          className='max-w-[min(40rem,calc(100vw-2rem))] px-3.5 py-2.5 text-left text-pretty'
+        >
+          <FilterExpressionPreview
+            variant='tooltip'
+            label={t(`sql_vq_${role}`)}
+            value={rootGroup}
+            fieldsById={fieldsById}
+            highlightIds={highlightIds}
+          />
+        </TooltipContent>
+      </Tooltip>
       <Button
         type='button'
         variant='ghost'
@@ -215,6 +247,7 @@ const ShelfFilterGroupItem = memo(function ShelfFilterGroupItem({
   node,
   fields,
   fieldsById,
+  rootGroup,
   searchFilterValues,
   isOpen,
   onOpenGroup,
@@ -226,6 +259,7 @@ const ShelfFilterGroupItem = memo(function ShelfFilterGroupItem({
   node: FilterTreeGroup
   fields: SourceField[]
   fieldsById: Map<string, SourceField>
+  rootGroup: FilterTreeGroup
   searchFilterValues?: SearchFilterValues
   isOpen: boolean
   onOpenGroup: (id: string | undefined) => void
@@ -236,6 +270,20 @@ const ShelfFilterGroupItem = memo(function ShelfFilterGroupItem({
   const { t } = useTranslation()
   const summary = useMemo(() => formatFilterGroupSummary(node, fieldsById, t), [node, fieldsById, t])
   const source = useMemo(() => ({ from: role, bindingId: node.id, fieldId: node.id }), [role, node.id])
+  const highlightIds = useMemo(() => new Set([node.id]), [node.id])
+  const roleLabel = t(`sql_vq_${role}`)
+  const tooltipContent = useMemo(
+    () => (
+      <FilterExpressionPreview
+        variant='tooltip'
+        label={roleLabel}
+        value={rootGroup}
+        fieldsById={fieldsById}
+        highlightIds={highlightIds}
+      />
+    ),
+    [fieldsById, highlightIds, roleLabel, rootGroup],
+  )
   const handleOpenChange = useCallback(
     (nextOpen: boolean) => onOpenGroup(nextOpen ? node.id : undefined),
     [node.id, onOpenGroup],
@@ -267,6 +315,8 @@ const ShelfFilterGroupItem = memo(function ShelfFilterGroupItem({
         onRemove={handleRemove}
         onEmptyClose={handleRemove}
         onExpandToDialog={handleExpand}
+        tooltipContent={tooltipContent}
+        tooltipSide='bottom'
       />
     </DraggableField>
   )
@@ -279,6 +329,7 @@ export const FilterShelf = memo(function FilterShelf({
   fieldsById,
   searchFilterValues,
   openGroupId,
+  activeConditionId,
   draftCondition,
   onDraftAnchor,
   configRef,
@@ -299,6 +350,7 @@ export const FilterShelf = memo(function FilterShelf({
   fieldsById: Map<string, SourceField>
   searchFilterValues?: SearchFilterValues
   openGroupId?: string
+  activeConditionId?: string
   draftCondition?: { id: number; field: SourceField; before?: string }
   onDraftAnchor?: (el: HTMLElement | null) => void
   configRef: RefObject<QueryConfig>
@@ -354,7 +406,7 @@ export const FilterShelf = memo(function FilterShelf({
       data-slot='filter-draft-chip'
       className='inline-flex h-6 max-w-64 items-center gap-1 rounded-full bg-card px-2 text-xs font-normal text-foreground/90 ring-1 ring-ring/55 shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:bg-secondary dark:shadow-none'
     >
-      <FieldIcon field={draftCondition.field} role={role === 'havingFilter' ? 'measures' : undefined} />
+      <Filter aria-hidden='true' className='size-3 shrink-0 text-muted-foreground' strokeWidth={1.6} />
       <span className='truncate'>{draftCondition.field.name}</span>
       <span aria-hidden className='text-[11px] text-muted-foreground'>
         …
@@ -370,7 +422,26 @@ export const FilterShelf = memo(function FilterShelf({
       role={role}
       label={shelfLabel}
       labelSlot={
-        <SimpleTooltip content={t('sql_vq_edit_filter_tree', { shelf: shelfLabel })} side='top'>
+        <SimpleTooltip
+          side='bottom'
+          contentClassName={
+            group.conditions.length > 0
+              ? 'max-w-[min(40rem,calc(100vw-2rem))] px-3.5 py-2.5 text-left text-pretty'
+              : undefined
+          }
+          content={
+            group.conditions.length > 0 ? (
+              <div className='space-y-1.5'>
+                <div className='text-[11px] font-medium text-zinc-50'>
+                  {t('sql_vq_edit_filter_tree', { shelf: shelfLabel })}
+                </div>
+                <FilterExpressionPreview variant='tooltip' value={group} fieldsById={fieldsById} />
+              </div>
+            ) : (
+              t('sql_vq_edit_filter_tree', { shelf: shelfLabel })
+            )
+          }
+        >
           <Button
             type='button'
             size='xs'
@@ -416,6 +487,7 @@ export const FilterShelf = memo(function FilterShelf({
               node={node}
               fields={fields}
               fieldsById={fieldsById}
+              rootGroup={group}
               searchFilterValues={searchFilterValues}
               isOpen={openGroupId === node.id}
               onOpenGroup={onOpenGroup}
@@ -436,6 +508,9 @@ export const FilterShelf = memo(function FilterShelf({
             role={role}
             node={node as FilterNode}
             field={field}
+            fieldsById={fieldsById}
+            rootGroup={group}
+            isEditing={activeConditionId === node.id}
             onEditCondition={onEditCondition}
             onRemoveCondition={onRemoveCondition}
           />,
@@ -605,6 +680,14 @@ export function useFilterOverlays({
     [menu],
   )
 
+  const activeCondition = useMemo(
+    () =>
+      menu && !menu.closing && menu.kind === 'condition' && menu.edit.item
+        ? { role: menu.edit.role, id: menu.edit.item.id }
+        : undefined,
+    [menu],
+  )
+
   return {
     fieldsById,
     menu,
@@ -612,6 +695,7 @@ export function useFilterOverlays({
     draftAnchor,
     setDraftAnchor,
     openGroupId,
+    activeCondition,
     newGroupPopover,
     treeDialog,
     setTreeDialog,
@@ -788,6 +872,7 @@ export const QueryShelves = memo(function QueryShelves({ fields, config, onChang
         fieldsById={overlays.fieldsById}
         searchFilterValues={searchFilterValues}
         openGroupId={whereOpenGroupId}
+        activeConditionId={overlays.activeCondition?.role === 'whereFilter' ? overlays.activeCondition.id : undefined}
         draftCondition={overlays.whereDraftCondition}
         onDraftAnchor={overlays.setDraftAnchor}
         configRef={configRef}
@@ -810,6 +895,9 @@ export const QueryShelves = memo(function QueryShelves({ fields, config, onChang
           fieldsById={overlays.fieldsById}
           searchFilterValues={searchFilterValues}
           openGroupId={havingOpenGroupId}
+          activeConditionId={
+            overlays.activeCondition?.role === 'havingFilter' ? overlays.activeCondition.id : undefined
+          }
           draftCondition={overlays.havingDraftCondition}
           onDraftAnchor={overlays.setDraftAnchor}
           configRef={configRef}

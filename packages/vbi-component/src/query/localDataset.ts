@@ -114,8 +114,11 @@ export function createSupermarketDemoConfig(fields: SourceField[], limit = DEFAU
   const area = byId.get('area')
   const productType = byId.get('product_type')
   const customerType = byId.get('customer_type')
+  const deliveryMethod = byId.get('delivery_method')
+  const discount = byId.get('discount')
   const sales = byId.get('sales')
-  if (!area || !productType || !customerType || !sales) {
+  const profit = byId.get('profit')
+  if (!area || !productType || !customerType || !deliveryMethod || !discount || !sales || !profit) {
     return initialConfig(fields, [], limit)
   }
   return {
@@ -133,10 +136,25 @@ export function createSupermarketDemoConfig(fields: SourceField[], limit = DEFAU
       op: 'and',
       conditions: [
         { id: 'wf_demo_customer', field: customerType.id, op: 'in', value: ['公司', '消费者'] },
-        { id: 'wf_demo_sales', field: sales.id, op: '>', value: 500 },
+        {
+          id: 'wg_demo_priority',
+          op: 'or',
+          conditions: [
+            { id: 'wf_demo_delivery', field: deliveryMethod.id, op: 'in', value: ['当日', '一级'] },
+            { id: 'wf_demo_sales', field: sales.id, op: '>', value: 1000 },
+          ],
+        },
+        { id: 'wf_demo_discount', field: discount.id, op: '<=', value: 0.2 },
       ],
     },
-    havingFilter: { id: 'having', op: 'and', conditions: [] },
+    havingFilter: {
+      id: 'having',
+      op: 'and',
+      conditions: [
+        { id: 'hf_demo_sales', field: sales.id, aggregate: { func: 'sum' }, op: '>', value: 200000 },
+        { id: 'hf_demo_profit', field: profit.id, aggregate: { func: 'sum' }, op: '>', value: 50000 },
+      ],
+    },
   }
 }
 

@@ -322,23 +322,72 @@ describe('standalone exported filter-tree components', () => {
     fireEvent.change(valueInputs[valueInputs.length - 1], { target: { value: '西南' } })
     expect(view.container.querySelector('[data-slot="filter-tree-expression"]')).toHaveTextContent('西南')
 
-    // Tooltip variant formats nested tree with inverted contrast and no header box
+    // Tooltip variant formats nested tree with inverted contrast, no header box, and active-clause block highlight
+    const nestedTree: VBIWhereGroup = {
+      id: 'tip_root',
+      op: 'and',
+      conditions: [
+        { id: 't1', field: 'province', op: 'in', value: ['华东', '华南'] },
+        {
+          id: 'tg1',
+          op: 'or',
+          conditions: [
+            { id: 't2', field: 'channel', op: '=', value: '线上' },
+            { id: 't3', field: 'sales', op: '>', value: 500 },
+          ],
+        },
+        { id: 'tg_empty', op: 'or', conditions: [] },
+      ],
+    }
     const tooltipView = render(
       <FilterExpressionPreview
         variant='tooltip'
         fieldsById={fieldsById}
-        value={{
-          id: 'tip_root',
-          op: 'and',
-          conditions: [
-            { id: 't1', field: 'province', op: 'in', value: ['华东', '华南'] },
-            { id: 't2', field: 'channel', op: '=', value: '线上' },
-          ],
-        }}
+        value={nestedTree}
+        highlightIds={new Set(['t2'])}
       />,
     )
     expect(tooltipView.container).toHaveTextContent('大区 属于 ("华东", "华南")')
-    expect(tooltipView.container).toHaveTextContent('AND 渠道 等于 线上')
+    expect(tooltipView.container).toHaveTextContent('渠道 等于 线上')
+    expect(tooltipView.container.querySelector('[data-clause-id="t2"]')).toHaveAttribute('data-highlighted', 'true')
+    // Parent group containing a highlighted descendant must not be dimmed, while unrelated siblings are dimmed
+    expect(tooltipView.container.querySelector('[data-clause-id="tg1"]')?.className).not.toContain('opacity-70')
+    expect(tooltipView.container.querySelector('[data-clause-id="t1"]')?.className).toContain('opacity-70')
+    expect(tooltipView.container.querySelector('[data-clause-id="t3"]')?.className).toContain('opacity-70')
+
+    // Dimmed group must NOT compound opacity onto its nested children
+    tooltipView.rerender(
+      <FilterExpressionPreview
+        variant='tooltip'
+        fieldsById={fieldsById}
+        value={nestedTree}
+        highlightIds={new Set(['t1'])}
+      />,
+    )
+    expect(tooltipView.container.querySelector('[data-clause-id="tg1"]')?.className).toContain('opacity-70')
+    expect(tooltipView.container.querySelector('[data-clause-id="t2"]')?.className).not.toContain('opacity-70')
+    expect(tooltipView.container.querySelector('[data-clause-id="t3"]')?.className).not.toContain('opacity-70')
+
+    // Highlighting a nested group highlights the whole group block and keeps inner children undimmed
+    tooltipView.rerender(
+      <FilterExpressionPreview
+        variant='panel'
+        defaultOpen
+        fieldsById={fieldsById}
+        value={nestedTree}
+        highlightIds={new Set(['tg1'])}
+      />,
+    )
+    expect(tooltipView.container.querySelector('[data-clause-id="tg1"]')).toHaveAttribute('data-highlighted', 'true')
+    expect(tooltipView.container.querySelector('[data-clause-id="t2"]')?.className).not.toContain('opacity-70')
+    expect(tooltipView.container.querySelector('[data-clause-id="tg_empty"]')?.className).toContain('opacity-70')
+
+    // Dimmed prop softens all non-highlighted clauses cleanly without stacking onto nested descendants
+    tooltipView.rerender(
+      <FilterExpressionPreview variant='tooltip' fieldsById={fieldsById} value={nestedTree} dimmed />,
+    )
+    expect(tooltipView.container.querySelector('[data-clause-id="t1"]')?.className).toContain('opacity-70')
+    expect(tooltipView.container.querySelector('[data-clause-id="t2"]')?.className).not.toContain('opacity-70')
   })
 
   test('FilterTreeDialog supports havingFilter aggregate editing, FieldPicker add, and apply with pruning', async () => {

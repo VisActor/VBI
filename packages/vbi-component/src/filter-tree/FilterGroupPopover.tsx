@@ -23,6 +23,8 @@ export interface FilterGroupPopoverProps<TGroup extends FilterTreeGroup = Filter
   onChange: (nextGroup: TGroup) => void
   onEmptyClose?: () => void
   onExpandToDialog?: (draftGroup: TGroup) => void
+  /** Allow adding or removing conditions inside the popover (defaults to true). */
+  allowAddRemove?: boolean
   maxDepth?: number
 }
 
@@ -46,6 +48,7 @@ function FilterGroupPopoverImpl<TGroup extends FilterTreeGroup = FilterTreeGroup
   onChange,
   onEmptyClose,
   onExpandToDialog,
+  allowAddRemove = true,
   maxDepth = 3,
 }: FilterGroupPopoverProps<TGroup>) {
   const { t } = useTranslation()
@@ -144,6 +147,7 @@ function FilterGroupPopoverImpl<TGroup extends FilterTreeGroup = FilterTreeGroup
             role={role}
             searchFilterValues={searchFilterValues}
             compact
+            allowAddRemove={allowAddRemove}
             maxDepth={maxDepth}
           />
         </div>

@@ -16,6 +16,7 @@ import { ChartPicker } from './ChartPicker'
 import { IconAction } from './Controls'
 import { DetailModeControl } from './DetailModeControl'
 import { FieldList, NarrowFieldPicker, parseActiveFieldIds, useFieldSidebarState } from './FieldList'
+import { SidebarCollapseButton } from './FieldTypeFilter'
 import { QueryShelves } from './QueryShelves'
 import styles from './editor.module.css'
 import { FieldDragContext } from './fieldDrag'
@@ -37,6 +38,7 @@ const WORKBENCH_CARD_CLASS =
 export const WorkbenchLayout = memo(function WorkbenchLayout({
   toolbar,
   toolbarActions,
+  toolbarSubbar,
   sidebar,
   sidebarCollapsed = false,
   onSidebarCollapsedChange,
@@ -47,6 +49,7 @@ export const WorkbenchLayout = memo(function WorkbenchLayout({
 }: {
   toolbar: ReactNode
   toolbarActions?: ReactNode
+  toolbarSubbar?: ReactNode
   sidebar: ReactNode
   sidebarCollapsed?: boolean
   onSidebarCollapsedChange?: (collapsed: boolean) => void
@@ -203,6 +206,7 @@ export const WorkbenchLayout = memo(function WorkbenchLayout({
                 {toolbar}
                 {toolbarActions && <div className='ml-auto flex shrink-0 items-center gap-0.5'>{toolbarActions}</div>}
               </div>
+              {toolbarSubbar}
               <div
                 data-slot='workbench-shelves-drawer'
                 data-state={viewMode ? 'closed' : 'open'}
@@ -252,7 +256,7 @@ export const VisualQueryEditor = memo(function VisualQueryEditor({
 }: VisualQueryEditorProps) {
   const { t } = useTranslation()
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
-  const { visibleFields, fieldHeader, sidebarHeader, sidebarCollapsed, setSidebarCollapsed } =
+  const { visibleFields, fieldHeader, sidebarCollapsed, setSidebarCollapsed, collapseSidebar } =
     useFieldSidebarState(fields)
   // Key activeFieldIds by field-id signature so aggregation/alias/sort/filter edits keep Set identity stable
   const activeFieldKey = `${config.dimensions.map((d) => d.field).join('\0')}\x01${config.measures.map((m) => m.field).join('\0')}`
@@ -272,10 +276,28 @@ export const VisualQueryEditor = memo(function VisualQueryEditor({
     <WorkbenchLayout
       toolbar={
         <>
-          <ChartPicker value={config.chartType} onChange={changeChartType} />
+          {sidebarCollapsed && (
+            <>
+              <ChartPicker value={config.chartType} onChange={changeChartType} />
+              <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
+            </>
+          )}
           <div className='flex items-center gap-0.5'>
-            <NarrowFieldPicker fields={visibleFields} header={fieldHeader} onChoose={choose} />
-            <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
+            <NarrowFieldPicker
+              fields={visibleFields}
+              header={
+                <>
+                  <div className='flex items-center border-b border-border/60 px-1.5 py-1.5'>
+                    <ChartPicker value={config.chartType} onChange={changeChartType} variant='sidebar' />
+                  </div>
+                  {fieldHeader}
+                </>
+              }
+              onChoose={choose}
+            />
+            <span className={cn(styles.narrow, 'items-center')}>
+              <Separator orientation='vertical' className='mx-0.5 data-[orientation=vertical]:h-4' />
+            </span>
             <IconAction label={t('sql_vq_undo')} disabled={!canUndo} onClick={undo}>
               <Undo2 className='size-3.5' />
             </IconAction>
@@ -315,7 +337,11 @@ export const VisualQueryEditor = memo(function VisualQueryEditor({
       onSidebarCollapsedChange={setSidebarCollapsed}
       sidebar={
         <>
-          {sidebarHeader}
+          <div className='flex shrink-0 items-center justify-between gap-1.5 border-b border-border/60 px-1.5 py-1.5'>
+            <ChartPicker value={config.chartType} onChange={changeChartType} variant='sidebar' />
+            <SidebarCollapseButton onCollapse={collapseSidebar} />
+          </div>
+          {fieldHeader}
           <FieldList fields={visibleFields} onChoose={choose} activeFieldIds={activeFieldIds} draggable />
         </>
       }

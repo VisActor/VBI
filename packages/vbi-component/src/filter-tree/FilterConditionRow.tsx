@@ -34,7 +34,7 @@ export interface FilterConditionRowProps {
   dropPosition?: 'before' | 'after'
   isDragging?: boolean
   onChange: (nextNode: FilterTreeLeaf) => void
-  onRemove: (nodeId: string) => void
+  onRemove?: (nodeId: string) => void
   onDragStart?: (event: DragEvent<HTMLDivElement>, nodeId: string) => void
   onDragOver?: (event: DragEvent<HTMLDivElement>, nodeId: string) => void
   onDragLeave?: () => void
@@ -379,16 +379,18 @@ export const FilterConditionRow = memo(function FilterConditionRow({
         </div>
       )}
 
-      <Button
-        type='button'
-        variant='ghost'
-        size='icon-sm'
-        aria-label={t('sql_vq_remove', { name: field.name })}
-        onClick={() => onRemove(node.id)}
-        className='size-6 shrink-0 text-muted-foreground/45 transition-colors hover:text-foreground focus-visible:text-foreground group-hover/row:text-muted-foreground'
-      >
-        <X className='size-3.5' strokeWidth={1.6} />
-      </Button>
+      {onRemove && (
+        <Button
+          type='button'
+          variant='ghost'
+          size='icon-sm'
+          aria-label={t('sql_vq_remove', { name: field.name })}
+          onClick={() => onRemove(node.id)}
+          className='size-6 shrink-0 text-muted-foreground/45 transition-colors hover:text-foreground focus-visible:text-foreground group-hover/row:text-muted-foreground'
+        >
+          <X className='size-3.5' strokeWidth={1.6} />
+        </Button>
+      )}
     </div>
   )
 })

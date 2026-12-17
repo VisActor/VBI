@@ -68,13 +68,15 @@ describe('query model, editor bindings, filters, and CSV utilities', () => {
     expect(config.dimensions).toHaveLength(1)
     expect(config.measures).toHaveLength(1)
 
-    // Built-in supermarket demo config picks meaningful dimensions/measures + default filters
+    // Built-in supermarket demo config picks meaningful dimensions/measures + nested whereFilter group + havingFilter
     const supermarketFields = schemaToSourceFields(supermarketSchema)
     const demoConfig = createSupermarketDemoConfig(supermarketFields)
     expect(demoConfig.chartType).toBe('columnParallel')
     expect(demoConfig.dimensions.map((d) => d.field)).toEqual(['area', 'product_type'])
     expect(demoConfig.measures.map((m) => m.field)).toEqual(['sales'])
-    expect(demoConfig.whereFilter.conditions).toHaveLength(2)
+    expect(demoConfig.whereFilter.conditions).toHaveLength(3)
+    expect(demoConfig.whereFilter.conditions[1]).toMatchObject({ id: 'wg_demo_priority', op: 'or' })
+    expect(demoConfig.havingFilter.conditions).toHaveLength(2)
     expect(createSupermarketDemoConfig(sampleFields).chartType).toBe('column')
   })
 

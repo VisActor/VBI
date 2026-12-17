@@ -59,7 +59,7 @@ export function DashboardChart({ builder }: { builder: VBIChartBuilder }) {
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `builder` | `VBIChartBuilder` | - | External `VBIChartBuilder`. Loads the built-in sample dataset when omitted. |
-| `mode` | `'edit' \| 'view'` | - | Controlled mode: `'edit'` renders the full workbench; `'view'` renders a compact preview bar (chart picker, quick dimension/measure pickers, read-only filters, Edit toggle, and More menu). |
+| `mode` | `'edit' \| 'view'` | - | Controlled mode: `'edit'` renders the full workbench; `'view'` renders a compact preview bar (chart picker, quick dimension/measure pickers, editable filters with hover logic preview, Edit toggle, and More menu). |
 | `defaultMode` | `'edit' \| 'view'` | `'edit'` | Initial mode when uncontrolled. |
 | `onModeChange` | `(mode: ChartEditorMode) => void` | - | Called when switching between `'view'` and `'edit'` modes. |
 | `locale` | `ChartEditorLocale` | `'zh-CN'` | UI and chart locale (8 locales supported). |
