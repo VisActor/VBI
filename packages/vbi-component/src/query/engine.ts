@@ -8,6 +8,7 @@ import type { FilterValue, FilterValueRequest, QueryOptions, QueryOutput } from 
 import { sourceValue } from './sourceFields'
 
 const table = 'chart_editor_data'
+let nextConnectorSeq = 0
 const MAX_QUERY_CACHE = 24
 const MAX_FILTER_VALUE_CACHE = 64
 
@@ -61,30 +62,32 @@ export async function openEngine(fields: SourceField[], rows: SourceRows, signal
     const queryCache = createLruCache<VBIQueryResult>(MAX_QUERY_CACHE)
     const filterValueCache = createLruCache<FilterValue[]>(MAX_FILTER_VALUE_CACHE)
     const inFlightFilterValues = new Map<string, Promise<FilterValue[]>>()
+    const connectorId = `${table}_${++nextConnectorSeq}`
     const vbi = createVBI()
-    const builder = vbi.chart.create(vbi.chart.createEmpty(table), {
-      adapters: {
-        query: async ({ queryDSL, options: queryOptions }) => {
-          const key = JSON.stringify(queryDSL)
-          const cached = queryCache.get(key)
-          if (cached) {
-            return cached
-          }
-          const { dataset: records } = await dataset.query(queryDSL, {
-            signal: queryOptions?.signal,
-          })
-          const result: VBIQueryResult = { dataset: records }
-          queryCache.set(key, result)
-          return result
-        },
+    vbi.connectors.register(connectorId, {
+      discoverSchema: async () => columns,
+      query: async ({ queryDSL, signal: querySignal }) => {
+        const key = JSON.stringify(queryDSL)
+        const cached = queryCache.get(key)
+        if (cached) {
+          return cached
+        }
+        const { dataset: records } = await dataset.query(queryDSL, {
+          signal: querySignal,
+        })
+        const result: VBIQueryResult = { dataset: records }
+        queryCache.set(key, result)
+        return result
       },
     })
+    const builder = vbi.chart.create(vbi.chart.createEmpty(connectorId))
     return {
       close: () => {
         queryCache.clear()
         filterValueCache.clear()
         inFlightFilterValues.clear()
         builder.doc.destroy()
+        vbi.connectors.unregister(connectorId)
         return engine.close()
       },
       async searchFilterValues(request: FilterValueRequest, requestSignal?: AbortSignal) {
@@ -122,7 +125,7 @@ export async function openEngine(fields: SourceField[], rows: SourceRows, signal
           ...config,
           limit: chartRowLimit(config.limit),
           uuid: 'chart-editor',
-          connectorId: table,
+          connectorId,
           version: 0,
           theme: options.theme,
           locale: options.locale,

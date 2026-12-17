@@ -179,7 +179,7 @@ export const createCategoryCustomRender = (
         }
 
         const gap = 8
-        const valueWidth = Math.min(116, Math.floor(innerWidth * 0.52))
+        const valueWidth = Math.min(132, Math.floor(innerWidth * 0.58))
         const labelMaxWidth = Math.max(24, innerWidth - valueWidth - gap)
 
         return [

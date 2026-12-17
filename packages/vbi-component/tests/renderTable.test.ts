@@ -1,6 +1,7 @@
 import { describe, expect, rs, test } from '@rstest/core'
 import { createVBI } from '@visactor/vbi'
 import { VQuery, type DatasetColumn } from '@visactor/vquery'
+import { openEngine } from '../src/query/engine'
 import { buildRenderSpec } from '../src/render/spec'
 
 const registerChartModule = rs.fn()
@@ -128,6 +129,44 @@ describe('table renderer vchart module registration and VBI profile integration'
       chart.doc.destroy()
       vbi.connectors.unregister(connectorId)
       await dataset.disconnect()
+      await engine.close()
+    }
+  })
+
+  test('openEngine populates table profile through registered VBI connector for ChartEditor standalone mode', async () => {
+    const engine = await openEngine(
+      [
+        { id: 'delivery_method', name: 'delivery_method', type: 'string' },
+        { id: 'sales', name: 'sales', type: 'number' },
+      ],
+      [
+        ['一级', 100],
+        ['二级', 200],
+        ['标准级', 300],
+      ],
+    )
+    try {
+      const output = await engine.query(
+        {
+          chartType: 'table',
+          queryMode: 'aggregate',
+          dimensions: [{ id: 'd1', field: 'delivery_method', alias: 'delivery_method' }],
+          measures: [{ id: 'm1', field: 'sales', alias: 'sales', aggregate: { func: 'sum' } }],
+          calculations: [],
+          whereFilter: { id: 'root', op: 'and', conditions: [] },
+          havingFilter: { id: 'root', op: 'and', conditions: [] },
+          limit: 1000,
+        },
+        { theme: 'light', locale: 'zh-CN' },
+      )
+      expect((output.seed as any).profile).toMatchObject({
+        rowCount: 3,
+        columns: {
+          d1: { type: 'string', validCount: 3, distinctCount: 3 },
+          m1: { type: 'number', validCount: 3, min: 100, max: 300 },
+        },
+      })
+    } finally {
       await engine.close()
     }
   })

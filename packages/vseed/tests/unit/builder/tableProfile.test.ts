@@ -158,7 +158,7 @@ describe('table profile schema and spec compilation', () => {
     expect(lifeCol.chartSpec.tooltip.dimension.content[0].key(undefined)).toBe('有效值')
 
     // Category column customRender renders default on body rows and Top-K + Other N items on row 1
-    expect(countryCol.minWidth).toBe(180)
+    expect(countryCol.minWidth).toBe(210)
     expect(yearCol.minWidth).toBe(132)
     expect(countryCol.customRender({ row: 2, col: 0, table: {} }).renderDefault).toBe(true)
     const narrowCountryRender = countryCol.customRender({

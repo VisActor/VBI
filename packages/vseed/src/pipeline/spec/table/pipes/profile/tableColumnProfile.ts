@@ -5,7 +5,7 @@ import { buildCategoryLines, createCategoryCustomRender } from './renderCategory
 
 const DEFAULT_PROFILE_ROW_HEIGHT = 86
 const MIN_NUMERIC_PROFILE_COL_WIDTH = 132
-const MIN_CATEGORY_PROFILE_COL_WIDTH = 180
+const MIN_CATEGORY_PROFILE_COL_WIDTH = 210
 
 const resolveMinWidth = (existing: number | string | undefined, floor: number): number | string => {
   if (typeof existing === 'number') return Math.max(existing, floor)
