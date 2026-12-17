@@ -197,7 +197,7 @@ describe('filter tree model utilities', () => {
         fieldsById,
         t,
       ),
-    ).toBe('大区 包含任一值 ("一级", "二级", "当日")')
+    ).toBe('大区 属于 ("一级", "二级", "当日")')
     expect(formatFilterGroupSummary(sub, fieldsById, t)).toBe('大区 等于 华东 · 渠道 等于 线上')
     expect(formatFilterGroupSummary(root, fieldsById, t)).toContain('3 个条件 · 含子组')
     expect(formatFilterGroupSummary({ id: 'empty', op: 'or', conditions: [] }, fieldsById, t)).toBe('空条件组')
@@ -271,6 +271,14 @@ describe('standalone exported filter-tree components', () => {
 
     const view = render(<Harness />)
     const expr = view.container.querySelector('[data-slot="filter-tree-expression"]')!
+    const exprToggle = view.container.querySelector<HTMLButtonElement>('[data-slot="filter-tree-expression-toggle"]')!
+    // Logic preview starts collapsed by default and expands on click
+    expect(expr).toHaveAttribute('data-state', 'closed')
+    expect(exprToggle).toHaveAttribute('aria-expanded', 'false')
+    expect(exprToggle).toHaveTextContent('3 个条件')
+    fireEvent.click(exprToggle)
+    expect(expr).toHaveAttribute('data-state', 'open')
+    expect(exprToggle).toHaveAttribute('aria-expanded', 'true')
     expect(expr).toHaveTextContent('大区 等于 华东')
     expect(expr).toHaveTextContent('AND (')
     expect(expr).toHaveTextContent('渠道 等于 线上')
@@ -329,7 +337,7 @@ describe('standalone exported filter-tree components', () => {
         }}
       />,
     )
-    expect(tooltipView.container).toHaveTextContent('大区 包含任一值 ("华东", "华南")')
+    expect(tooltipView.container).toHaveTextContent('大区 属于 ("华东", "华南")')
     expect(tooltipView.container).toHaveTextContent('AND 渠道 等于 线上')
   })
 
@@ -355,6 +363,12 @@ describe('standalone exported filter-tree components', () => {
 
     expect(screen.getByText('编辑结果筛选')).toBeInTheDocument()
     expect(screen.getByLabelText('聚合方式')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '清空条件' })).not.toBeInTheDocument()
+    // Even a single-condition group renders a visible logic bracket rail
+    const dialog = screen.getByRole('dialog')
+    const singleRail = dialog.querySelector('[data-slot="filter-logic-rail"]')
+    expect(singleRail).toHaveAttribute('data-rail-mode', 'single')
+    expect(singleRail?.querySelector('[data-slot="filter-logic-bracket"]')).toBeInTheDocument()
 
     // Click "+ 条件" -> opens unified searchable FieldPicker, pick a field -> adds incomplete row that Apply prunes
     fireEvent.click(screen.getByRole('button', { name: '条件' }))
@@ -395,7 +409,7 @@ describe('standalone exported filter-tree components', () => {
     )
 
     const trigger = screen.getByRole('button', { name: /条件组 \(OR\)/ })
-    expect(trigger).toHaveTextContent('大区 包含任一值 "华东" · 渠道 等于 线上')
+    expect(trigger).toHaveTextContent('大区 属于 "华东" · 渠道 等于 线上')
 
     fireEvent.click(trigger)
     const popover = await screen.findByLabelText('条件组 · 明细筛选')
@@ -457,11 +471,27 @@ describe('ChartEditor nested filter groups integration', () => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-rows', '3')
     })
 
-    // Add group button sits beside Add filter, and Edit button sits on the right (both compact icon-only)
+    // Add group button sits beside Add filter (icon-only), and Edit trigger sits on the far left of the filter shelf
+    const whereShelf = screen.getByRole('region', { name: '明细筛选' })
     const addGroupBtn = screen.getByRole('button', { name: '明细筛选 · 添加条件组' })
     const editTreeBtn = screen.getByRole('button', { name: '编辑明细筛选' })
     expect(addGroupBtn).toHaveTextContent('')
-    expect(editTreeBtn).toHaveTextContent('')
+    expect(editTreeBtn).toHaveTextContent('明细筛选')
+    expect(editTreeBtn).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(whereShelf.firstElementChild?.contains(editTreeBtn)).toBe(true)
+
+    // Clicking the leftmost edit button opens the animated FilterTreeDialog directly and closes cleanly
+    fireEvent.click(editTreeBtn)
+    const directDialog = await screen.findByRole('dialog')
+    expect(directDialog).toHaveAttribute('data-slot', 'filter-tree-dialog')
+    expect(directDialog).toHaveAttribute('data-state', 'open')
+    expect(directDialog.className).not.toContain('animate-in')
+    expect(directDialog.className).not.toContain('animate-out')
+    expect(within(directDialog).getByText('编辑明细筛选')).toBeInTheDocument()
+    fireEvent.click(within(directDialog).getByRole('button', { name: '取消' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
 
     // Click "{} 条件组" -> opens local popover directly anchored to the button with NO empty placeholder chip
     fireEvent.click(addGroupBtn)

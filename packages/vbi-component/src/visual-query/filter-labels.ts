@@ -12,7 +12,17 @@ const operatorKeys: Record<string, string> = {
 }
 const operatorKey = (op: string) => operatorKeys[op] ?? op.replaceAll(' ', '_')
 
-export function filterOperatorLabelKey(operator: string) {
+const dateComparisonKeys: Record<string, string> = {
+  '>': 'date_after',
+  '>=': 'date_on_or_after',
+  '<': 'date_before',
+  '<=': 'date_on_or_before',
+}
+
+export function filterOperatorLabelKey(operator: string, inputType?: 'number' | 'text' | 'date') {
+  if (inputType === 'date' && operator in dateComparisonKeys) {
+    return `sql_vq_${dateComparisonKeys[operator]}`
+  }
   return `sql_vq_${dateOperators.includes(operator) ? 'date' : 'op'}_${operatorKey(operator)}`
 }
 
@@ -44,5 +54,7 @@ export function filterLabel(item: FilterNode, field: SourceField, t: Translate, 
     : value == null
       ? ''
       : String(value)
-  return [name, t(`sql_vq_op_${operatorKey(item.op)}`), printable].filter(Boolean).join(' ')
+  const isDate = !('aggregate' in item) && (field.type === 'date' || field.type === 'datetime')
+  const opLabel = t(filterOperatorLabelKey(item.op, isDate ? 'date' : undefined))
+  return [name, opLabel, printable].filter(Boolean).join(' ')
 }

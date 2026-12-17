@@ -1,12 +1,22 @@
 [
   {
     "type": "section-header",
-    "label": "Standard Examples"
+    "label": "Visual Query"
   },
   {
     "type": "file",
     "name": "chart-editor",
-    "label": "ChartEditor"
+    "label": "Edit Mode"
+  },
+  {
+    "type": "file",
+    "name": "chart-editor-preview",
+    "label": "Preview Mode"
+  },
+  {
+    "type": "file",
+    "name": "chart-editor-collab",
+    "label": "Collaborative Editing"
   },
   {
     "type": "divider"

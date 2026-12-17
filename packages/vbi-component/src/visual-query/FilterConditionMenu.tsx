@@ -33,7 +33,7 @@ export function FilterConditionMenu({
   const having = role === 'havingFilter'
   const [draft, setDraft] = useState(() => initialFilterCondition(edit))
   const { aggregate, operator, raw, members, from, to } = draft
-  const { kind, inputType, options, validAggregate, condition } = useMemo(
+  const { kind, inputType, options, optionGroups, validAggregate, condition } = useMemo(
     () => resolveFilterCondition(edit, draft),
     [edit, draft],
   )
@@ -118,7 +118,8 @@ export function FilterConditionMenu({
           label={t('sql_vq_operator')}
           value={operator}
           options={options}
-          describe={(key) => t(filterOperatorLabelKey(key))}
+          groups={optionGroups}
+          describe={(key) => t(filterOperatorLabelKey(key, inputType))}
           onChange={(key) => setDraft((current) => selectFilterOperator(current, key))}
         />
         {kind === 'relative' && (

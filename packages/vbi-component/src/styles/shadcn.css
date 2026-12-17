@@ -247,8 +247,28 @@
     animation: vbi-surface-out 100ms ease-in both;
   }
 
+  .vbi-ce [data-slot='dialog-overlay'][data-state='open'] {
+    animation: vbi-dialog-overlay-in 180ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .vbi-ce [data-slot='dialog-overlay'][data-state='closed'] {
+    pointer-events: none;
+    animation: vbi-dialog-overlay-out 130ms ease-in both;
+  }
+
+  .vbi-ce :is([data-slot='dialog-content'], [data-slot='filter-tree-dialog'])[data-state='open'] {
+    animation: vbi-dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .vbi-ce :is([data-slot='dialog-content'], [data-slot='filter-tree-dialog'])[data-state='closed'] {
+    pointer-events: none;
+    animation: vbi-dialog-out 140ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .vbi-ce [data-slot='tooltip-content'][data-state],
+    .vbi-ce [data-slot='dialog-overlay'][data-state],
+    .vbi-ce :is([data-slot='dialog-content'], [data-slot='filter-tree-dialog'])[data-state],
     .vbi-ce
       :is(
         [data-slot='popover-content'],
@@ -259,6 +279,46 @@
       )[data-state] {
       animation: none;
     }
+  }
+}
+
+@keyframes vbi-dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vbi-dialog-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vbi-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes vbi-dialog-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
   }
 }
 

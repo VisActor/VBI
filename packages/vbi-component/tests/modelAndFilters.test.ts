@@ -21,7 +21,7 @@ import {
 import { chartCsvBlob } from '../src/chart-editor/exportCsv'
 import { translate } from '../src/i18n'
 import { openEngine } from '../src/query/engine'
-import { normalizeCsvRows, parseCsv, parseCsvAsync } from '../src/query'
+import { createSupermarketDemoConfig, normalizeCsvRows, parseCsv, parseCsvAsync, supermarketSchema } from '../src/query'
 import { allowsDetailRows, chartRowLimit, editedChartRowLimit, initialConfig, setDetailRows } from '../src/query/model'
 import { inferFields, schemaToSourceFields, type SourceField } from '../src/query/sourceFields'
 
@@ -67,6 +67,15 @@ describe('query model, editor bindings, filters, and CSV utilities', () => {
     expect(config.queryMode).toBe('aggregate')
     expect(config.dimensions).toHaveLength(1)
     expect(config.measures).toHaveLength(1)
+
+    // Built-in supermarket demo config picks meaningful dimensions/measures + default filters
+    const supermarketFields = schemaToSourceFields(supermarketSchema)
+    const demoConfig = createSupermarketDemoConfig(supermarketFields)
+    expect(demoConfig.chartType).toBe('columnParallel')
+    expect(demoConfig.dimensions.map((d) => d.field)).toEqual(['area', 'product_type'])
+    expect(demoConfig.measures.map((m) => m.field)).toEqual(['sales'])
+    expect(demoConfig.whereFilter.conditions).toHaveLength(2)
+    expect(createSupermarketDemoConfig(sampleFields).chartType).toBe('column')
   })
 
   test('manages bindings, ordering, detail mode, and missing channels', () => {
@@ -115,6 +124,48 @@ describe('query model, editor bindings, filters, and CSV utilities', () => {
     expect(resolvedRelative.condition?.op).toBe('date')
     expect(filterOperatorLabelKey('range')).toBe('sql_vq_date_range')
     expect(filterOperatorLabelKey('=')).toBe('sql_vq_op_eq')
+    expect(filterOperatorLabelKey('>', 'date')).toBe('sql_vq_date_after')
+    expect(filterOperatorLabelKey('>=', 'date')).toBe('sql_vq_date_on_or_after')
+    expect(filterOperatorLabelKey('<', 'date')).toBe('sql_vq_date_before')
+    expect(filterOperatorLabelKey('<=', 'date')).toBe('sql_vq_date_on_or_before')
+    expect(
+      filterLabel({ id: 'd1', field: 'order_date', op: '>', value: '2025-01-01' } as any, sampleFields[1], t),
+    ).toBe('order_date After 2025-01-01')
+
+    // Curated BI operator groups by field type (no numeric/SQL-LIKE clutter on strings, preserves legacy DSL ops)
+    const textResolved = resolveFilterCondition(
+      { role: 'whereFilter', field: sampleFields[0] },
+      initialFilterCondition({ role: 'whereFilter', field: sampleFields[0] }),
+    )
+    expect(textResolved.optionGroups).toEqual([
+      ['=', '!=', 'in', 'not in'],
+      ['icontains', 'not icontains'],
+      ['is null', 'is not null'],
+    ])
+    const legacyTextResolved = resolveFilterCondition(
+      { role: 'whereFilter', field: sampleFields[0], item: { id: 'l1', field: 'province', op: 'ilike', value: '%B%' } },
+      initialFilterCondition({
+        role: 'whereFilter',
+        field: sampleFields[0],
+        item: { id: 'l1', field: 'province', op: 'ilike', value: '%B%' },
+      }),
+    )
+    expect(legacyTextResolved.options).toContain('ilike')
+
+    const numberResolved = resolveFilterCondition(
+      { role: 'whereFilter', field: sampleFields[2] },
+      initialFilterCondition({ role: 'whereFilter', field: sampleFields[2] }),
+    )
+    expect(numberResolved.optionGroups).toEqual([
+      ['=', '!=', '>', '>=', '<', '<='],
+      ['between', 'not between'],
+      ['is null', 'is not null'],
+    ])
+    expect(resolvedRange.optionGroups).toEqual([
+      ['range', 'last', 'next', 'current'],
+      ['=', '!=', '>', '>=', '<', '<='],
+      ['is null', 'is not null'],
+    ])
 
     let config = initialConfig(sampleFields)
     const whereNode = { id: 'f1', field: 'province', op: 'in', value: ['Beijing', 'Shanghai'] } as any

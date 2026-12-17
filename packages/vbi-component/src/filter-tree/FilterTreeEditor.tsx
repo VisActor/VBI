@@ -99,7 +99,9 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
   const isRoot = depth === 0
   const isGroupDropTarget = dropTarget?.kind === 'into' && dropTarget.groupId === group.id
   const canNest = depth < maxDepth
-  const footerIndent = draggable ? 'pl-[66px]' : 'pl-[50px]'
+  const footerIndent = draggable ? 'pl-[70px]' : 'pl-[54px]'
+  const hasTallBracket =
+    group.conditions.length >= 2 || (group.conditions.length === 1 && isFilterTreeGroup(group.conditions[0]))
 
   const branchContent = (
     <div
@@ -122,7 +124,7 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
       <div className='flex items-stretch gap-1.5'>
         <FilterLogicRail
           op={group.op}
-          multi={group.conditions.length >= 2}
+          multi={hasTallBracket}
           compact={compact}
           groupId={group.id}
           onToggle={onToggleGroup}

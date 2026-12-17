@@ -88,25 +88,13 @@ export function FilterTreeDialog<TGroup extends FilterTreeGroup = FilterTreeGrou
           />
         </div>
 
-        <DialogFooter className='shrink-0 flex-row items-center justify-between rounded-b-lg border-t border-border/70 px-5 py-3 sm:justify-between'>
-          <Button
-            type='button'
-            variant='ghost'
-            size='xs'
-            disabled={draft.conditions.length === 0}
-            onClick={() => setDraft({ ...draft, conditions: [] } as TGroup)}
-            className='text-muted-foreground hover:text-foreground'
-          >
-            {t('sql_vq_clear_filters')}
+        <DialogFooter className='shrink-0 flex-row items-center justify-end gap-2 rounded-b-lg border-t border-border/70 px-5 py-3 sm:justify-end'>
+          <Button type='button' variant='ghost' size='sm' onClick={() => onOpenChange(false)}>
+            {t('sql_vq_cancel')}
           </Button>
-          <div className='flex items-center gap-2'>
-            <Button type='button' variant='ghost' size='sm' onClick={() => onOpenChange(false)}>
-              {t('sql_vq_cancel')}
-            </Button>
-            <Button type='button' size='sm' onClick={handleApply}>
-              {t('sql_vq_apply')}
-            </Button>
-          </div>
+          <Button type='button' size='sm' onClick={handleApply}>
+            {t('sql_vq_apply')}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

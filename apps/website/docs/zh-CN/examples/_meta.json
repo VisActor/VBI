@@ -1,12 +1,22 @@
 [
   {
     "type": "section-header",
-    "label": "标准示例"
+    "label": "可视化查询"
   },
   {
     "type": "file",
     "name": "chart-editor",
-    "label": "ChartEditor"
+    "label": "编辑模式"
+  },
+  {
+    "type": "file",
+    "name": "chart-editor-preview",
+    "label": "预览模式"
+  },
+  {
+    "type": "file",
+    "name": "chart-editor-collab",
+    "label": "协同编辑"
   },
   {
     "type": "divider"
