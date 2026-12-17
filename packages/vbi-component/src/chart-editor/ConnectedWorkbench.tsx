@@ -678,7 +678,10 @@ const ConnectedViewFilterRows = memo(function ConnectedViewFilterRows({
 
   return (
     <>
-      <div data-testid='view-filter-summary' className='flex min-w-0 flex-wrap items-center gap-1.5 px-2.5 pt-0.5 pb-2'>
+      <div
+        data-testid='view-filter-summary'
+        className='vbi-ce-scroll flex min-h-0 min-w-0 flex-wrap items-center gap-1.5 overflow-y-auto px-2.5 pt-0.5 pb-2'
+      >
         {whereChips.map(renderChip)}
         {hasBothRoles && (
           <Separator

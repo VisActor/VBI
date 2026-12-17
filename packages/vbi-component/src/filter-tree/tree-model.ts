@@ -345,6 +345,18 @@ export function isCompleteFilterCondition(
   return Boolean(resolveFilterCondition(edit, draft).condition)
 }
 
+export function hasIncompleteFilterCondition(
+  root: FilterTreeGroup,
+  role: FilterRole,
+  fieldsById: Map<string, SourceField>,
+): boolean {
+  return root.conditions.some((child) =>
+    isFilterTreeGroup(child)
+      ? hasIncompleteFilterCondition(child, role, fieldsById)
+      : !isCompleteFilterCondition(child, role, fieldsById),
+  )
+}
+
 export function pruneFilterTree<TGroup extends FilterTreeGroup>(
   root: TGroup,
   role: FilterRole,

@@ -827,8 +827,9 @@ describe('ChartEditor UI component', () => {
       expect(screen.getByTestId('mock-query-canvas')).toBeInTheDocument()
     })
 
-    // Preview mode renders the nested filter group, a vertical divider, and the having filter on one row
+    // Preview mode renders the nested filter group, a vertical divider, and the having filter on one scrollable row
     const filterSummary = screen.getByTestId('view-filter-summary')
+    expect(filterSummary).toHaveClass('min-h-0', 'overflow-y-auto')
     expect(within(filterSummary).getByTestId('view-filter-divider')).toBeInTheDocument()
     const groupTrigger = within(filterSummary).getByRole('button', { name: /条件组 \(OR\)/ })
     const groupId = groupTrigger.closest('[data-group-id]')!.getAttribute('data-group-id')!
@@ -884,6 +885,18 @@ describe('ChartEditor UI component', () => {
     expect(filterSummary).not.toHaveTextContent('明细筛选')
     expect(filterSummary).not.toHaveTextContent('结果筛选')
     expect(within(filterSummary).queryByRole('button', { name: /移除/ })).not.toBeInTheDocument()
+
+    // Changing a field inside an edit-only preview group leaves its value empty: Apply must be disabled so the condition is never silently pruned/deleted
+    fireEvent.click(within(filterSummary).getByRole('button', { name: /条件组 \(AND\)/ }))
+    const editOnlyPopover = await screen.findByLabelText('条件组 · 明细筛选')
+    const applyBtn = within(editOnlyPopover).getByRole('button', { name: '应用' })
+    expect(applyBtn).not.toBeDisabled()
+    fireEvent.click(within(editOnlyPopover).getAllByRole('button', { name: '字段' })[0])
+    fireEvent.click(await screen.findByRole('option', { name: 'sales' }))
+    expect(applyBtn).toBeDisabled()
+    expect(builder.build().whereFilter.conditions).toHaveLength(1)
+    fireEvent.click(within(editOnlyPopover).getByRole('button', { name: '取消' }))
+    expect((builder.build().whereFilter.conditions[0] as { conditions: unknown[] }).conditions).toHaveLength(2)
   })
 
   test('opens FilterMenu and ChartDirectory synchronously without layout-jumping Suspense fallbacks', async () => {
