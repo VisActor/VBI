@@ -11,6 +11,7 @@ import {
   zMeasures,
   zPage,
   zTheme,
+  zColumnWidths,
   zTooltip,
   zBrush,
 } from '../../properties'
@@ -29,6 +30,7 @@ export const zFunnel = z.object({
   legend: zColorLegend.nullish(),
   tooltip: zTooltip.nullish(),
   brush: zBrush.nullish(),
+  columnWidths: zColumnWidths.nullish(),
   theme: zTheme.nullish(),
   locale: zLocale.nullish(),
 })

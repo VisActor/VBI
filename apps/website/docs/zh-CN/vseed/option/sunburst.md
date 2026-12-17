@@ -1236,6 +1236,101 @@ prepare() 阶段写入，运行时只读
 :::
 
 
+## columnWidths
+
+**Type:** `ColumnWidths | undefined`
+
+:::note{title=描述}
+自定义列宽配置（支持按字段 ID、指标名称行表头及透视展开列路径设置列宽，单位 px）
+
+
+
+表格、透视表与透视图通用的语义化列宽配置
+
+:::
+
+
+### byField
+
+**Type:** `Record<string, number> | undefined`
+
+:::note{title=描述}
+按字段唯一 ID 配置列宽（单位 px）：
+
+\- 普通表：作用于任意维度或指标列
+
+\- 透视表：作用于行维度列、列维度列及指标默认列宽
+
+\- 透视图：作用于行维度列
+
+:::
+
+### indicatorHeaderWidth
+
+**Type:** `number | undefined`
+
+:::note{title=描述}
+透视表或透视图中虚拟「指标名称」行表头列宽（单位 px）
+
+:::
+
+### byPath
+
+**Type:** `ColumnWidthByPath[] | undefined`
+
+:::note{title=描述}
+透视表或透视图中按列维度展开后的单列宽度覆盖
+
+:::
+
+
+#### path
+
+**Type:** `ColumnWidthPathItem[]`
+
+:::note{title=描述}
+列路径
+
+:::
+
+
+##### dimensionId
+
+**Type:** `string`
+
+:::note{title=描述}
+维度字段 ID
+
+:::
+
+##### value
+
+**Type:** `string | number`
+
+:::note{title=描述}
+维度原始值
+
+:::
+
+##### measureId
+
+**Type:** `string`
+
+:::note{title=描述}
+指标字段 ID
+
+:::
+
+#### width
+
+**Type:** `number`
+
+:::note{title=描述}
+列宽，单位 px
+
+:::
+
+
 ## theme
 
 **Type:** `Theme | undefined`

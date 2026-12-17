@@ -17,6 +17,7 @@ import {
   pivotIndicators,
   pivotRowDimensions,
   pivotColumnDimensions,
+  pivotColumnWidths,
   pivotTitle,
   pivotDiscreteLegend,
   pivotColorLegend,
@@ -58,6 +59,7 @@ const pivotTreeMap: PivotChartSpecPipeline = [
   ]),
   pivotRowDimensions,
   pivotColumnDimensions,
+  pivotColumnWidths,
   pivotTitle,
   colorAdapter(pivotDiscreteLegend, pivotColorLegend),
 ]

@@ -12,6 +12,7 @@ import {
   pivotIndicatorsAsRow,
   pivotGridStyle,
   pivotColumnDimensions,
+  pivotColumnWidths,
   pivotRowDimensions,
   annotationPoint,
   annotationVerticalLine,
@@ -78,6 +79,7 @@ const pivotHeatmap: PivotChartSpecPipeline = [
   heatmapColorDomain,
   pivotRowDimensions,
   pivotColumnDimensions,
+  pivotColumnWidths,
   pivotTitle,
   colorAdapter(pivotDiscreteLegend, pivotColorLegend),
 ]

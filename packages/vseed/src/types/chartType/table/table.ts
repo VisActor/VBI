@@ -1,6 +1,6 @@
 import { type Locale } from '../../i18n'
 import type { BodyCellStyle, DimensionTree, MeasureTree, Page, TotalType } from '../../properties'
-import { type BackgroundColor, type Dataset, type Theme } from '../../properties'
+import { type BackgroundColor, type Dataset, type Theme, type ColumnWidths } from '../../properties'
 /**
  * @description 表格，适用于详细数据展示场景，行列分明，便于查看具体数值
  * 适用场景:
@@ -159,6 +159,10 @@ export interface Table {
    */
   autoFillWidth?: boolean
 
+  /**
+   * @description 自定义列宽配置（支持按字段 ID、指标名称行表头及透视展开列路径设置列宽，单位 px）
+   */
+  columnWidths?: ColumnWidths
   /**
    * @default light 默认为亮色主题
    * @description 图表的主题, 主题是优先级较低的功能配置, 包含所有图表类型共用的通用配置, 与单类图表类型共用的图表配置, 内置light与dark两种主题, 用户可以通过Builder自定义主题

@@ -11,6 +11,7 @@ import {
   zLabel,
   zMeasures,
   zTheme,
+  zColumnWidths,
   zTooltip,
   zBrush,
   zPage,
@@ -30,6 +31,7 @@ export const zHeatmap = z.object({
   legend: zColorLegend.nullish(),
   tooltip: zTooltip.nullish(),
   brush: zBrush.nullish(),
+  columnWidths: zColumnWidths.nullish(),
   theme: zTheme.nullish(),
   locale: zLocale.nullish(),
 })

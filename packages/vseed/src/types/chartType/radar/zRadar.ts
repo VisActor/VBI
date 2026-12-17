@@ -11,6 +11,7 @@ import {
   zLegend,
   zMeasures,
   zTheme,
+  zColumnWidths,
   zTooltip,
   zBrush,
   zPage,
@@ -32,6 +33,7 @@ export const zRadar = z.object({
   tooltip: zTooltip.nullish(),
   brush: zBrush.nullish(),
   animation: zRadarAnimation.nullish(),
+  columnWidths: zColumnWidths.nullish(),
   theme: zTheme.nullish(),
   locale: zLocale.nullish(),
 })

@@ -5,6 +5,7 @@ import {
   zDataset,
   zTableDimension,
   zTheme,
+  zColumnWidths,
   zTableMeasure,
   zBodyCellStyle,
   zPage,
@@ -39,6 +40,7 @@ export const zPivotTable = z.object({
   indicatorsAsCol: z.boolean().nullish(),
   totals: zPivotTableTotals.nullish(),
 
+  columnWidths: zColumnWidths.nullish(),
   theme: zTheme.nullish(),
   locale: zLocale.nullish(),
 })

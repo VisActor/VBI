@@ -7,6 +7,7 @@ import {
   label,
   pivotAdapter,
   pivotColumnDimensions,
+  pivotColumnWidths,
   pivotGridStyle,
   pivotIndicators,
   pivotIndicatorsAsCol,
@@ -74,6 +75,7 @@ const pivotFunnel: PivotChartSpecPipeline = [
   ]),
   pivotRowDimensions,
   pivotColumnDimensions,
+  pivotColumnWidths,
   pivotTitle,
   colorAdapter(pivotDiscreteLegend, pivotColorLegend),
 ]

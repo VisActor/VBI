@@ -15,6 +15,7 @@ import type {
   LineStyle,
   PointStyle,
   Theme,
+  ColumnWidths,
   Tooltip,
   XBandAxis,
   YLinearAxis,
@@ -180,6 +181,10 @@ export interface AreaPercent {
    */
   sortLegend?: SortLegend
 
+  /**
+   * @description 自定义列宽配置（支持按字段 ID、指标名称行表头及透视展开列路径设置列宽，单位 px）
+   */
+  columnWidths?: ColumnWidths
   /**
    * 图表的主题, 主题是优先级较低的功能配置, 包含所有图表类型共用的通用配置, 与单类图表类型共用的图表配置
    * @default light 默认为亮色主题

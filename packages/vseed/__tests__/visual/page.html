@@ -59,6 +59,14 @@
             width: settings.chart.width,
             height: settings.chart.height,
           })
+        } else if (dsl.chartType === 'pivotTable') {
+          window.__visualStage = new window.VTable.PivotTable({
+            ...spec,
+            animationAppear: false,
+            container: document.getElementById('chart'),
+            width: settings.chart.width,
+            height: settings.chart.height,
+          })
         } else if (window.VSeed.isPivotChart(dsl)) {
           window.VTable.register.chartModule('vchart', window.VChart.default)
           const table = new window.VTable.PivotChart(document.getElementById('chart'), {
