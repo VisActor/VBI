@@ -59,6 +59,27 @@
             width: settings.chart.width,
             height: settings.chart.height,
           })
+        } else if (window.VSeed.isPivotChart(dsl)) {
+          window.VTable.register.chartModule('vchart', window.VChart.default)
+          const table = new window.VTable.PivotChart(document.getElementById('chart'), {
+            ...spec,
+            animation: false,
+            animationAppear: false,
+            indicators: (spec.indicators ?? []).map((indicator) =>
+              indicator.chartSpec
+                ? { ...indicator, chartSpec: { ...indicator.chartSpec, animation: false } }
+                : indicator,
+            ),
+            width: settings.chart.width,
+            height: settings.chart.height,
+          })
+          await new Promise((resolve) => {
+            const id = table.on('initialized', () => {
+              table.off(id)
+              resolve()
+            })
+          })
+          window.__visualStage = table
         } else {
           window.__visualStage = new window.VChart.default(
             { ...spec, animation: false, width: settings.chart.width, height: settings.chart.height },

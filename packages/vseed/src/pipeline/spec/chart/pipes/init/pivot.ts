@@ -20,6 +20,7 @@ export const initPivot: PivotChartSpecPipe = (spec) => {
     autoFillHeight: true,
     defaultRowHeight: 180,
     defaultHeaderRowHeight: 'auto',
+    autoWrapText: true,
 
     indicatorsAsCol: false,
     select: {
