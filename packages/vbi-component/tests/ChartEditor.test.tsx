@@ -615,12 +615,20 @@ describe('ChartEditor UI component', () => {
         { name: 'sales', type: 'number' },
         { name: 'profit', type: 'number' },
       ],
-      query: async () => ({
-        dataset: [
-          { area: '华东', product_type: '技术', sales: 1200, profit: 300 },
-          { area: '华北', product_type: '家具', sales: 900, profit: 180 },
-        ],
-      }),
+      query: async ({ queryDSL }) => {
+        const selectAlias = (queryDSL.select?.[0] as { alias?: string } | undefined)?.alias
+        if (selectAlias === 'filter_value') {
+          return {
+            dataset: [{ filter_value: '公司' }, { filter_value: '消费者' }, { filter_value: '小型企业' }],
+          }
+        }
+        return {
+          dataset: [
+            { area: '华东', product_type: '技术', sales: 1200, profit: 300 },
+            { area: '华北', product_type: '家具', sales: 900, profit: 180 },
+          ],
+        }
+      },
     }))
     const builder = vbi.chart.create(vbi.chart.createEmpty('preview-mode-connector'))
     builder.chartType.changeChartType('columnParallel')
@@ -658,8 +666,11 @@ describe('ChartEditor UI component', () => {
     })
     fireEvent.blur(filterSummary)
 
-    // Quick dimension & measure pickers support multi-select toggle while staying open
+    // Quick dimension & measure pickers reuse the exact same pure-white FieldPicker popover as filters
     fireEvent.click(screen.getByTestId('view-dimension-picker'))
+    const dimPopover = screen.getByRole('option', { name: 'area' }).closest('[data-slot="popover-content"]')!
+    expect(dimPopover).toHaveClass('bg-popover')
+    expect(dimPopover).not.toHaveClass('bg-shell')
     expect(await screen.findByRole('option', { name: 'area' })).toHaveAttribute('data-active', 'true')
     expect(screen.getByRole('option', { name: 'product_type' })).toHaveAttribute('data-active', 'true')
     const customerTypeOption = screen.getByRole('option', { name: 'customer_type' })
@@ -702,6 +713,9 @@ describe('ChartEditor UI component', () => {
     })
     expect(screen.queryByTestId('detail-mode-menu-item')).not.toBeInTheDocument()
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    })
 
     // Click Edit -> smoothly transitions into edit mode without unmounting canvas
     fireEvent.click(screen.getByTestId('mode-toggle-edit'))
@@ -710,9 +724,91 @@ describe('ChartEditor UI component', () => {
     expect(view.container.querySelector('[data-slot="workbench-shelves-drawer"]')).toHaveAttribute('data-state', 'open')
     expect(view.container.querySelector('aside')).toHaveAttribute('data-sidebar-collapsed', 'false')
 
+    // External builder mode also loads candidate filter values via builder.adapters.query
+    fireEvent.click(screen.getByRole('button', { name: 'customer_type 属于 2 个值' }))
+    expect(await screen.findByRole('option', { name: '小型企业' })).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+
     // Click Preview -> transitions smoothly back to view mode
     fireEvent.click(screen.getByTestId('mode-toggle-view'))
     expect(onModeChange).toHaveBeenCalledWith('view')
     expect(screen.getByTestId('vbi-chart-editor-view')).toHaveAttribute('data-mode', 'view')
+  })
+
+  test('opens FilterMenu and ChartDirectory synchronously without layout-jumping Suspense fallbacks', async () => {
+    const view = render(<ChartEditor initialDataset={sampleDataset} locale='zh-CN' theme='light' />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'column')
+    })
+
+    const queryCard = view.container.querySelector('[data-workbench-card="query"]')!
+
+    // Opening FilterMenu from filter shelf must never render inline "正在准备分析…" fallback inside the query card
+    const addWhereBtn = screen.getByRole('button', { name: '向明细筛选添加字段' })
+    fireEvent.click(addWhereBtn)
+    expect(within(queryCard as HTMLElement).queryByText('正在准备分析…')).not.toBeInTheDocument()
+    const filterDialog = screen.getByRole('dialog', { name: '向明细筛选添加字段' })
+    expect(filterDialog).toBeInTheDocument()
+
+    // Clicking the same filter "+" button again toggles the popover closed (even when pointerdown hits the anchor)
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0))
+    })
+    fireEvent.pointerDown(addWhereBtn)
+    fireEvent.click(addWhereBtn)
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: '向明细筛选添加字段' })).not.toBeInTheDocument()
+    })
+
+    // Interacting outside closes FilterMenu cleanly
+    fireEvent.click(addWhereBtn)
+    expect(screen.getByRole('dialog', { name: '向明细筛选添加字段' })).toBeInTheDocument()
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0))
+    })
+    fireEvent.pointerDown(screen.getByRole('button', { name: '收起字段面板' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: '向明细筛选添加字段' })).not.toBeInTheDocument()
+    })
+
+    // Clicking the "{}" add-group button toggles its virtual-anchor popover open and closed
+    const addGroupBtn = screen.getByRole('button', { name: '明细筛选 · 添加条件组' })
+    fireEvent.click(addGroupBtn)
+    expect(screen.getByRole('dialog', { name: '条件组 · 明细筛选' })).toBeInTheDocument()
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0))
+    })
+    fireEvent.pointerDown(addGroupBtn)
+    fireEvent.click(addGroupBtn)
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: '条件组 · 明细筛选' })).not.toBeInTheDocument()
+    })
+
+    // Re-open FilterMenu and select a field -> transitions straight into FilterConditionMenu without fallback flicker
+    fireEvent.click(addWhereBtn)
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: '向明细筛选添加字段' })).getByRole('option', { name: 'province' }),
+    )
+    expect(within(queryCard as HTMLElement).queryByText('正在准备分析…')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'province' })).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+
+    // Opening ChartPicker renders ChartDirectory immediately without "加载中..." jump
+    fireEvent.click(screen.getByRole('button', { name: '图表类型 · 柱状图' }))
+    const chartDialog = screen.getByRole('dialog', { name: '图表类型' })
+    expect(within(chartDialog).queryByText('加载中...')).not.toBeInTheDocument()
+    expect(within(chartDialog).getByRole('option', { name: '柱状图' })).toBeInTheDocument()
+    // Switching to pie and removing measures reveals ChannelHintBanner and lets users add a field directly
+    fireEvent.click(within(chartDialog).getByRole('option', { name: '饼图' }))
+    fireEvent.keyDown(chartDialog, { key: 'Escape' })
+    const removeMeasure = screen.getByRole('button', { name: /移除.*sales/ })
+    fireEvent.click(removeMeasure)
+    const addFieldBtn = await screen.findByRole('button', { name: '添加字段' })
+    fireEvent.click(addFieldBtn)
+    fireEvent.click(await screen.findByRole('option', { name: 'profit' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: '添加字段' })).not.toBeInTheDocument()
+    })
   })
 })

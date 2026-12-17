@@ -3,9 +3,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import { Button } from '../components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '../components/ui/popover'
 import type { FilterRole } from '../visual-query/model'
-import motion from '../visual-query/menuMotion.module.css'
 import { useTranslation } from '../i18n'
-import { cn } from '../lib/utils'
 import type { SourceField } from '../query/model'
 import type { SearchFilterValues } from '../query/protocol'
 import { FilterTreeEditor } from './FilterTreeEditor'
@@ -113,10 +111,13 @@ function FilterGroupPopoverImpl<TGroup extends FilterTreeGroup = FilterTreeGroup
         collisionPadding={8}
         data-slot='filter-group-popover'
         aria-label={`${t('sql_vq_filter_group')} · ${shelfLabel}`}
-        className={cn(
-          motion.surface,
-          'flex w-[min(35rem,calc(100vw-1rem))] max-h-[min(32rem,var(--radix-popover-content-available-height))] flex-col overflow-hidden p-0',
-        )}
+        onInteractOutside={(event) => {
+          const target = (event.detail?.originalEvent?.target ?? event.target) as Node | null
+          if (anchor && target && anchor.contains(target)) {
+            event.preventDefault()
+          }
+        }}
+        className='flex w-[min(35rem,calc(100vw-1rem))] max-h-[min(32rem,var(--radix-popover-content-available-height))] flex-col overflow-hidden p-0'
       >
         <div className='flex shrink-0 items-center justify-between border-b border-border px-3.5 py-2'>
           <span className='text-[13px] font-medium text-foreground'>

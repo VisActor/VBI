@@ -6,7 +6,6 @@ import { Label } from '../components/ui/label'
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '../components/ui/select'
 import { SimpleTooltip } from '../components/ui/simple-tooltip'
 import { useTranslation } from '../i18n'
-import motion from './menuMotion.module.css'
 
 export function SelectControl<T extends string>({
   label,
@@ -47,11 +46,7 @@ export function SelectControl<T extends string>({
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent
-          align='start'
-          collisionPadding={8}
-          className={`${motion.surface} max-h-(--radix-select-content-available-height)`}
-        >
+        <SelectContent align='start' collisionPadding={8}>
           {renderedGroups.map((group, groupIndex) => (
             <Fragment key={group.join('|') || groupIndex}>
               {groupIndex > 0 && <SelectSeparator />}

@@ -16,20 +16,10 @@ import {
   Sun,
   Upload,
 } from 'lucide-react'
-import {
-  lazy,
-  memo,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
+import { CsvImportDialog } from '../components/CsvImportDialog'
 import { ErrorBlock, LoadingPlaceholder } from '../components/ResultStates'
 import { Button } from '../components/ui/button'
 import {
@@ -73,7 +63,6 @@ import { ConnectedWorkbench } from './ConnectedWorkbench'
 import { useQueryExportActions } from './QueryActions'
 import { QueryPreview } from './QueryPreview'
 import { DetailModeControl } from '../visual-query/DetailModeControl'
-import motion from '../visual-query/menuMotion.module.css'
 import {
   ChartEditorStoreProvider,
   createChartEditorStore,
@@ -82,14 +71,6 @@ import {
 } from './chartEditorStore'
 import { type ChartSession, createChartSession } from './chartSession'
 import { useVisualQuery } from './useVisualQuery'
-
-const loadCsvImportDialog = () =>
-  import('../components/CsvImportDialog').then((mod) => ({ default: mod.CsvImportDialog }))
-const CsvImportDialog = lazy(loadCsvImportDialog)
-
-function prefetchCsvImportDialog() {
-  void loadCsvImportDialog().catch(() => {})
-}
 
 const ConnectedQueryRunner = memo(function ConnectedQueryRunner({
   fields,
@@ -210,14 +191,12 @@ const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
               data-testid='toolbar-more-menu'
               aria-label={moreLabel}
               className='size-7 text-muted-foreground hover:text-foreground'
-              onPointerEnter={canImportCsv ? prefetchCsvImportDialog : undefined}
-              onFocus={canImportCsv ? prefetchCsvImportDialog : undefined}
             >
               <MoreHorizontal className='size-4 stroke-[1.6]' />
             </Button>
           </DropdownMenuTrigger>
         </SimpleTooltip>
-        <DropdownMenuContent align='end' collisionPadding={8} className={`${motion.surface} min-w-48`}>
+        <DropdownMenuContent align='end' collisionPadding={8} className='min-w-48'>
           {!isView && (
             <>
               <ConnectedDetailModeMenuItem />
@@ -278,7 +257,7 @@ const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
                 <span className='ml-auto pl-3 text-[11px] text-muted-foreground'>{LOCALE_LABELS[locale]}</span>
               </DropdownMenuSubTrigger>
               <DropdownMenuPortal>
-                <DropdownMenuSubContent className={motion.surface}>
+                <DropdownMenuSubContent>
                   <DropdownMenuRadioGroup value={locale} aria-label={t('sql_vq_language')}>
                     {SUPPORTED_LOCALES.map((loc) => (
                       <DropdownMenuRadioItem
@@ -326,9 +305,7 @@ const ConnectedToolbarMenu = memo(function ConnectedToolbarMenu({
       </DropdownMenu>
 
       {!isView && canImportCsv && csvOpen && (
-        <Suspense fallback={null}>
-          <CsvImportDialog open={csvOpen} onOpenChange={setCsvOpen} onImport={onImportDataset} />
-        </Suspense>
+        <CsvImportDialog open={csvOpen} onOpenChange={setCsvOpen} onImport={onImportDataset} />
       )}
     </>
   )

@@ -171,7 +171,7 @@ export const FilterConditionRow = memo(function FilterConditionRow({
           title={t('sql_vq_drag_clause')}
           onPointerDown={() => setAllowDrag(true)}
           onPointerUp={() => setAllowDrag(false)}
-          className='inline-flex h-6 w-4 shrink-0 cursor-grab items-center justify-center text-muted-foreground/40 transition-colors hover:text-foreground active:cursor-grabbing group-hover/row:text-muted-foreground'
+          className='inline-flex h-6 w-4 shrink-0 cursor-grab items-center justify-center rounded-sm text-muted-foreground/45 transition-colors hover:bg-accent hover:text-accent-foreground active:cursor-grabbing group-hover/row:text-muted-foreground'
         >
           <GripVertical className='size-3.5' strokeWidth={1.75} />
         </span>
@@ -239,7 +239,7 @@ export const FilterConditionRow = memo(function FilterConditionRow({
             className={cn(
               ctrlBase,
               compact ? 'w-[124px] min-w-[92px] shrink' : 'w-[148px] min-w-[104px] shrink',
-              'shrink-0 justify-between gap-1.5 px-2 font-medium text-foreground hover:bg-background',
+              'shrink-0 justify-between gap-1.5 px-2 font-medium text-foreground hover:bg-accent/70 hover:border-foreground/20',
             )}
           >
             <span className='flex min-w-0 items-center gap-1.5 truncate'>

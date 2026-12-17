@@ -138,7 +138,7 @@ export const FilterExpressionPreview = memo(function FilterExpressionPreview({
         data-slot='filter-tree-expression-toggle'
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className='flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset'
+        className='flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/80 hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset'
       >
         <span className='flex min-w-0 items-center gap-1.5'>
           <ChevronRight

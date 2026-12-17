@@ -26,11 +26,11 @@ function Number123Icon(props: SVGProps<SVGSVGElement>) {
 export const fieldTone = {
   dimensions: {
     ink: 'text-blue-600 dark:text-blue-400',
-    chip: 'bg-blue-500/10 hover:bg-blue-500/15 dark:bg-blue-400/15 dark:hover:bg-blue-400/20',
+    chip: 'bg-blue-500/10 hover:bg-blue-500/20 aria-expanded:bg-blue-500/20 dark:bg-blue-400/15 dark:hover:bg-blue-400/28 dark:aria-expanded:bg-blue-400/28',
   },
   measures: {
     ink: 'text-emerald-600 dark:text-emerald-400',
-    chip: 'bg-emerald-500/10 hover:bg-emerald-500/15 dark:bg-emerald-400/15 dark:hover:bg-emerald-400/20',
+    chip: 'bg-emerald-500/10 hover:bg-emerald-500/20 aria-expanded:bg-emerald-500/20 dark:bg-emerald-400/15 dark:hover:bg-emerald-400/28 dark:aria-expanded:bg-emerald-400/28',
   },
 } satisfies Record<Role, { ink: string; chip: string }>
 

@@ -63,8 +63,7 @@ function choice<T extends string>(
   }
 }
 
-const feedback =
-  'rounded-md transition-colors duration-100 focus:bg-primary/10 focus:text-primary motion-reduce:transition-none'
+const feedback = 'rounded-md'
 const settingRow = `${feedback} min-h-8 gap-2 px-2 py-1 text-[13px]`
 
 function ChoiceItems({ setting }: { setting: Setting }) {
@@ -200,6 +199,7 @@ export function BindingOptions({
   })
 
   function openChoices(label: string) {
+    cancelDwell()
     const bounds = parent.current?.closest('[role=menu]')?.getBoundingClientRect()
     if (bounds && Math.max(bounds.left, window.innerWidth - bounds.right) < 200) {
       setOpenSubmenu('')
@@ -212,7 +212,7 @@ export function BindingOptions({
     window.clearTimeout(dwell.current)
     dwell.current = undefined
   }
-  useEffect(() => cancelDwell, [])
+  useEffect(() => cancelDwell, [openSubmenu])
 
   function settleOnRow(event: PointerEvent<HTMLDivElement>, option: Setting) {
     cancelDwell()
@@ -221,6 +221,10 @@ export function BindingOptions({
     }
     const row = event.currentTarget
     dwell.current = window.setTimeout(() => {
+      dwell.current = undefined
+      if (!row.matches(':hover')) {
+        return
+      }
       row.focus({ preventScroll: true })
       if (option.choices) {
         openChoices(option.label)
@@ -324,7 +328,7 @@ export function BindingOptions({
                   onPointerLeave={cancelDwell}
                   data-setting={option.label}
                   textValue={option.label}
-                  className={`${settingRow} data-[state=open]:bg-primary/10 data-[state=open]:text-primary [&>svg:last-child]:ml-0 [&>svg:last-child]:size-3 [&>svg:last-child]:text-current [&>svg:last-child]:opacity-60`}
+                  className={`${settingRow} [&>svg:last-child]:ml-0 [&>svg:last-child]:size-3 [&>svg:last-child]:text-current [&>svg:last-child]:opacity-60`}
                 >
                   {summary}
                 </DropdownMenuSubTrigger>
@@ -334,9 +338,10 @@ export function BindingOptions({
                     sideOffset={2}
                     alignOffset={-4}
                     onFocusOutside={(event) => {
+                      const menu = parent.current?.closest('[role=menu]')
                       const target = event.detail.originalEvent.target
                       if (
-                        target === parent.current?.closest('[role=menu]') ||
+                        (target === menu && menu instanceof HTMLElement && menu.matches(':hover')) ||
                         (target instanceof HTMLElement &&
                           target.matches('[data-setting][aria-haspopup=menu]') &&
                           parent.current?.contains(target) &&

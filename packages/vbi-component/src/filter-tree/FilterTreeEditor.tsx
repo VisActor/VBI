@@ -115,8 +115,8 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
         'group/branch rounded-lg transition-[background-color,border-color,box-shadow]',
         !isRoot &&
           (depth % 2 === 1
-            ? 'border border-border/50 bg-muted/35 py-2.5 pr-2 pl-1.5 hover:border-border hover:bg-muted/60 hover:shadow-2xs'
-            : 'border border-border/55 bg-background/85 py-2.5 pr-2 pl-1.5 hover:border-border hover:bg-muted/40 hover:shadow-2xs'),
+            ? 'border border-border/55 bg-muted/40 py-2.5 pr-2 pl-1.5 hover:border-foreground/20 hover:bg-muted/80 hover:shadow-2xs'
+            : 'border border-border/60 bg-background/85 py-2.5 pr-2 pl-1.5 hover:border-foreground/20 hover:bg-muted/55 hover:shadow-2xs'),
         isGroupDropTarget && 'border-ring bg-muted/70 outline-1 outline-dashed outline-ring',
         draggingId === group.id && 'opacity-40',
       )}
@@ -251,7 +251,7 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
                 title={t('sql_vq_drag_clause')}
                 onPointerDown={() => setAllowGroupDrag(true)}
                 onPointerUp={() => setAllowGroupDrag(false)}
-                className='inline-flex h-6 w-5 cursor-grab items-center justify-center text-muted-foreground hover:text-foreground active:cursor-grabbing'
+                className='inline-flex h-6 w-5 cursor-grab items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground active:cursor-grabbing'
               >
                 <GripVertical className='size-3.5' strokeWidth={1.75} />
               </span>
@@ -270,7 +270,7 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
               variant='ghost'
               size='xs'
               onClick={() => onRemoveClause(group.id)}
-              className='h-6 px-1.5 text-[11.5px] font-normal text-muted-foreground hover:text-destructive'
+              className='h-6 px-1.5 text-[11.5px] font-normal text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20'
             >
               {t('sql_vq_delete_group')}
             </Button>

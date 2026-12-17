@@ -21,7 +21,7 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
   return (
     <div
       data-slot='command-input-wrapper'
-      className='flex h-14 items-center gap-2 rounded-md bg-input/20 px-3 dark:bg-input/30'
+      className='flex h-14 items-center gap-2 rounded-md bg-background px-3 dark:bg-input/30'
     >
       <SearchIcon className='size-4 shrink-0 opacity-50' />
       <CommandPrimitive.Input
@@ -68,7 +68,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-slot='command-item'
       className={cn(
-        "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[selected=true]:bg-muted data-[selected=true]:text-foreground",
+        "group/command-item relative flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none transition-colors data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-accent/70 hover:text-accent-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground",
         className,
       )}
       {...props}

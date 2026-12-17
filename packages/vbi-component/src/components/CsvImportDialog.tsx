@@ -125,7 +125,9 @@ export function CsvImportDialog({ open, onOpenChange, onImport }: CsvImportDialo
                 }
               }}
               className={`flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-10 text-center transition-colors cursor-pointer ${
-                dragging ? 'border-primary bg-primary/5' : 'border-border bg-muted/20 hover:bg-muted/40'
+                dragging
+                  ? 'border-primary bg-primary/5'
+                  : 'border-border bg-muted/35 hover:border-foreground/25 hover:bg-accent/70'
               }`}
             >
               <FileUp className='size-7 text-muted-foreground' strokeWidth={1.5} />

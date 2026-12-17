@@ -34,7 +34,7 @@ export const ErrorBlock: FC<ErrorBlockProps> = ({ actionLabel, title, detail, ch
       {actionLabel && onAction ? (
         <button
           type='button'
-          className='mt-1 w-fit rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+          className='mt-1 w-fit cursor-pointer rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
           onClick={onAction}
         >
           {actionLabel}

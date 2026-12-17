@@ -6,29 +6,28 @@ import { Button } from '../components/ui/button'
 import { useTranslation } from '../i18n'
 import type { QueryConfig, SourceField } from '../query/model'
 import { FieldPicker } from './FieldList'
-import { missingChartChannel, putBinding } from './model'
+import { missingChartChannel, putBinding, type Role } from './model'
 
-export const ChannelHint = memo(function ChannelHint({
-  config,
+export const ChannelHintBanner = memo(function ChannelHintBanner({
+  chartType,
+  role,
+  channel,
   fields,
-  onChange,
+  onPick,
 }: {
-  config: QueryConfig
+  chartType: QueryConfig['chartType']
+  role: Role
+  channel: string
   fields: SourceField[]
-  onChange: (edit: EditChart) => void
+  onPick: (field: SourceField) => void
 }) {
   const { t } = useTranslation()
-  const missing = missingChartChannel(config)
-  if (!missing) {
-    return null
-  }
-  const { role, channel } = missing
   const candidates = role === 'measures' ? fields.filter((f) => f.type === 'number') : fields
   return (
     <div className='mx-3 mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-md bg-shell/85 px-2.5 py-1.5 text-xs'>
       <span>
         {t('sql_vq_channel_needed', {
-          chart: t(`sql_vq_chart_${config.chartType}`),
+          chart: t(`sql_vq_chart_${chartType}`),
           channel: t(`sql_vq_channel_${channel}`),
         })}
       </span>
@@ -40,8 +39,33 @@ export const ChannelHint = memo(function ChannelHint({
             {t('sql_vq_add_field')}
           </Button>
         }
-        onChoose={(field) => onChange((current) => putBinding(current, field, role, { encoding: channel }))}
+        onChoose={onPick}
       />
     </div>
+  )
+})
+
+export const ChannelHint = memo(function ChannelHint({
+  config,
+  fields,
+  onChange,
+}: {
+  config: QueryConfig
+  fields: SourceField[]
+  onChange: (edit: EditChart) => void
+}) {
+  const missing = missingChartChannel(config)
+  if (!missing) {
+    return null
+  }
+  const { role, channel } = missing
+  return (
+    <ChannelHintBanner
+      chartType={config.chartType}
+      role={role}
+      channel={channel}
+      fields={fields}
+      onPick={(field) => onChange((current) => putBinding(current, field, role, { encoding: channel }))}
+    />
   )
 })

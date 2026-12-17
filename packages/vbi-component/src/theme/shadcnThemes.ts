@@ -49,6 +49,13 @@ export function buildShadcnStyleVars(themeToken?: HostThemeToken): CSSProperties
     vars['--foreground'] = themeToken.colorText
     vars['--card-foreground'] = themeToken.colorText
     vars['--popover-foreground'] = themeToken.colorText
+    vars['--accent-foreground'] = themeToken.colorText
+    vars['--secondary-foreground'] = themeToken.colorText
+  }
+  if (typeof themeToken.colorBgContainer === 'string' && typeof themeToken.colorText === 'string') {
+    vars['--muted'] = `color-mix(in oklab, ${themeToken.colorBgContainer}, ${themeToken.colorText} 4%)`
+    vars['--secondary'] = `color-mix(in oklab, ${themeToken.colorBgContainer}, ${themeToken.colorText} 5%)`
+    vars['--accent'] = `color-mix(in oklab, ${themeToken.colorBgContainer}, ${themeToken.colorText} 6.5%)`
   }
   if (typeof themeToken.colorTextSecondary === 'string') {
     vars['--muted-foreground'] = themeToken.colorTextSecondary

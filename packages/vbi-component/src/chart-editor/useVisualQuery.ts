@@ -3,6 +3,7 @@ import type { Locale } from '@visactor/vseed'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type * as EngineModule from '../query/engine'
+import { createFilterValueSearcher } from '../query/filterValues'
 import { createLruCache, type LruCache } from '../query/lruCache'
 import type { QueryConfig, SourceField, SourceRows } from '../query/model'
 import type { QueryOutput, SearchFilterValues, VisualQueryResult } from '../query/protocol'
@@ -86,15 +87,38 @@ export function useVisualQuery(
   const renderOptsRef = useRef({ theme, locale })
   renderOptsRef.current = { theme, locale }
 
+  const builderFilterSearcher = useMemo(() => {
+    if (!externalBuilder || !fields.length) {
+      return undefined
+    }
+    return createFilterValueSearcher(fields, {
+      get datasetId() {
+        return externalBuilder.build().connectorId
+      },
+      query: async (queryDSL, options) =>
+        externalBuilder.adapters.query({
+          dsl: externalBuilder.dsl,
+          vbiDSL: externalBuilder.build(),
+          builder: externalBuilder,
+          queryDSL,
+          options: options ?? {},
+        }),
+    })
+  }, [externalBuilder, fields])
+
   const searchFilterValues = useCallback<SearchFilterValues>(
     async (request, signal) => {
+      const scope = scopeRef.current
+      const scopedRequest = request.aggregate && !request.scope ? { ...request, scope } : request
+      if (builderFilterSearcher) {
+        return builderFilterSearcher.search(scopedRequest, signal)
+      }
       if (!dataset) {
         throw new Error('Query dataset has not loaded')
       }
-      const scope = scopeRef.current
-      return dataset.searchFilterValues(request.aggregate && !request.scope ? { ...request, scope } : request, signal)
+      return dataset.searchFilterValues(scopedRequest, signal)
     },
-    [dataset],
+    [builderFilterSearcher, dataset],
   )
 
   const hasFields = Boolean(config.dimensions.length || config.measures.length || config.calculations.length)
@@ -190,7 +214,7 @@ export function useVisualQuery(
   const sameSourceResult = result && result.source === activeSource ? result : undefined
   const latest = sameSourceResult?.request === request ? sameSourceResult : undefined
   const output = cachedOutput ?? (latest && !('error' in latest) ? latest.output : undefined)
-  const activeSearchFilterValues = dataset ? searchFilterValues : undefined
+  const activeSearchFilterValues = builderFilterSearcher || dataset ? searchFilterValues : undefined
   const canvas = cachedOutput?.seed ?? sameSourceResult?.output?.seed
   const loadingRows = !externalBuilder && !readyRows && !sourceError
   const error = sourceError ?? current?.error ?? latest?.error
