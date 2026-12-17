@@ -1,6 +1,6 @@
 import type { PivotTableConstructorOptions } from '@visactor/vtable'
 import type { TableDimension, PivotTableSpecPipe } from 'src/types'
-import { createFormatterByDimension, resolveFieldColumnWidth } from 'src/pipeline/utils'
+import { createFormatterByDimension } from 'src/pipeline/utils'
 
 export const pivotColumns: PivotTableSpecPipe = (spec, context) => {
   const { advancedVSeed } = context
@@ -15,7 +15,7 @@ export const pivotColumns: PivotTableSpecPipe = (spec, context) => {
       return {
         dimensionKey: item.id,
         title: item.alias || item.id,
-        width: resolveFieldColumnWidth(item.id, advancedVSeed.columnWidths, item.width ?? 'auto'),
+        width: item.width ?? 'auto',
         headerStyle: {
           textAlign: 'center',
         },

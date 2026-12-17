@@ -8,7 +8,6 @@ export const pivotRowDimensions: PivotChartSpecPipe = (spec, context) => {
   const { advancedVSeed } = context
   const dimensions = advancedVSeed.dimensions as Dimensions
   const measures = advancedVSeed.measures ?? []
-  const columnWidths = advancedVSeed.columnWidths
   if (!dimensions) {
     return result
   }
@@ -25,17 +24,9 @@ export const pivotRowDimensions: PivotChartSpecPipe = (spec, context) => {
 
         return measure ? (measure.alias ?? measure.id) : title
       }
-      if (columnWidths?.indicatorHeaderWidth != null) {
-        baseConfig.width = columnWidths.indicatorHeaderWidth
-      }
-    } else {
-      if (dim.timeFormat) {
-        const formatter = createFormatterByDimension(dim, advancedVSeed.locale)
-        baseConfig.headerFormat = (value: string | number) => formatter(value)
-      }
-      if (columnWidths?.byField?.[dim.id] != null) {
-        baseConfig.width = columnWidths.byField[dim.id]
-      }
+    } else if (dim.timeFormat) {
+      const formatter = createFormatterByDimension(dim, advancedVSeed.locale)
+      baseConfig.headerFormat = (value: string | number) => formatter(value)
     }
 
     return baseConfig

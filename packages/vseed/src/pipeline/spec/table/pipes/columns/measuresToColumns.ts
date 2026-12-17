@@ -1,5 +1,5 @@
 import type { ListTableConstructorOptions } from '@visactor/vtable'
-import { createFormatterByMeasure, isMeasureGroup, resolveFieldColumnWidth } from 'src/pipeline/utils'
+import { createFormatterByMeasure, isMeasureGroup } from 'src/pipeline/utils'
 import type { MeasureGroup, TableMeasure, MeasureTree, ListTableSpecPipe, Datum } from 'src/types'
 import { treeTreeToColumns } from './utils'
 import { isNullish } from 'remeda'
@@ -28,7 +28,7 @@ export const measureTreeToColumns: ListTableSpecPipe = (spec, context) => {
     return {
       field,
       title,
-      width: resolveFieldColumnWidth(node.id, advancedVSeed.columnWidths, node.width ?? 'auto'),
+      width: node.width ?? 'auto',
       style: {
         textAlign: 'right',
       },

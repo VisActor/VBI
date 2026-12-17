@@ -1,38 +1,15 @@
 import type { PivotChartConstructorOptions } from '@visactor/vtable'
-import { FoldYMeasureId } from 'src/dataReshape/constant'
-import { buildIndicatorHeaderColWidth, buildPivotChartColumnWidthConfig } from 'src/pipeline/utils'
-import type { Measures, PivotChartSpecPipe } from 'src/types'
+import { applyPivotColumnWidths } from 'src/pipeline/utils'
+import type { Measure, Measures, PivotChartSpecPipe } from 'src/types'
 
 export const pivotColumnWidths: PivotChartSpecPipe = (spec, context) => {
   const { advancedVSeed } = context
-  const columnWidths = advancedVSeed.columnWidths
-  if (!columnWidths) {
-    return spec
-  }
+  const foldXMeasureIds = (advancedVSeed.measures ?? [])
+    .filter((measure: Measure) => measure.encoding === 'xAxis')
+    .map((measure: Measure) => measure.id)
 
-  const result = { ...spec } as PivotChartConstructorOptions
-  const rows = Array.isArray(result.rows) ? result.rows : []
-  const indicatorsAsCol = Boolean(result.indicatorsAsCol)
-  const hasFoldYMeasureRow = rows.some((row) => (typeof row === 'string' ? row : row.dimensionKey) === FoldYMeasureId)
-
-  if (result.hideIndicatorName === false && !indicatorsAsCol && !hasFoldYMeasureRow) {
-    const defaultHeaderColWidth = buildIndicatorHeaderColWidth(rows.length, columnWidths.indicatorHeaderWidth)
-    if (defaultHeaderColWidth) {
-      result.defaultHeaderColWidth = defaultHeaderColWidth
-    }
-  }
-
-  const indicators = (Array.isArray(result.indicators) ? result.indicators : []).map((indicator) => ({
-    indicatorKey: typeof indicator === 'string' ? indicator : indicator.indicatorKey,
-  }))
-  const columnWidthConfig = buildPivotChartColumnWidthConfig(columnWidths.byPath, {
-    indicatorsAsCol,
-    indicators,
+  return applyPivotColumnWidths(spec as Partial<PivotChartConstructorOptions>, advancedVSeed.columnWidths, {
     reshapeMeasures: advancedVSeed.reshapeMeasures as Measures[] | undefined,
+    foldXMeasureIds,
   })
-  if (columnWidthConfig) {
-    result.columnWidthConfig = columnWidthConfig as PivotChartConstructorOptions['columnWidthConfig']
-  }
-
-  return result
 }

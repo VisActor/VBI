@@ -14,12 +14,14 @@ import type {
   PivotChartConstructorOptions,
   PivotTableConstructorOptions,
 } from '@visactor/vtable'
-import { FoldYMeasureId } from 'src/dataReshape/constant'
+import { FoldXMeasureId, FoldYMeasureId } from 'src/dataReshape/constant'
 import {
+  applyListTableColumnWidths,
+  applyPivotColumnWidths,
   buildIndicatorHeaderColWidth,
-  buildPivotChartColumnWidthConfig,
-  buildPivotTableColumnWidthConfig,
+  buildPivotColumnWidthConfig,
 } from 'src/pipeline/utils'
+import { tableColumnWidths } from 'src/pipeline/spec/table/pipes/columns/tableColumnWidths'
 import { pivotTableColumnWidths } from 'src/pipeline/spec/table/pipes/columns/pivotTableColumnWidths'
 import { pivotColumnWidths } from 'src/pipeline/spec/chart/pipes/pivotChart/pivotColumnWidths'
 import type { SpecPipelineContext } from 'src/types'
@@ -56,35 +58,39 @@ describe('columnWidths schema and helpers', () => {
     expect(buildIndicatorHeaderColWidth(2, undefined)).toBeUndefined()
     expect(buildIndicatorHeaderColWidth(2, 120)).toEqual(['auto', 'auto', 120])
 
-    expect(buildPivotTableColumnWidthConfig(undefined, true)).toBeUndefined()
-    expect(buildPivotTableColumnWidthConfig([], true)).toBeUndefined()
+    expect(buildPivotColumnWidthConfig(undefined, { indicatorsAsCol: true, indicatorKeys: ['a'] })).toBeUndefined()
+    expect(buildPivotColumnWidthConfig([], { indicatorsAsCol: true, indicatorKeys: ['a'] })).toBeUndefined()
     expect(
-      buildPivotTableColumnWidthConfig(
+      buildPivotColumnWidthConfig(
         [{ path: [{ dimensionId: 'region', value: '华东' }, { measureId: 'sales' }], width: 180 }],
-        false,
-      ),
-    ).toBeUndefined()
-
-    expect(
-      buildPivotChartColumnWidthConfig(undefined, { indicatorsAsCol: true, indicators: [{ indicatorKey: 'a' }] }),
-    ).toBeUndefined()
-    expect(
-      buildPivotChartColumnWidthConfig(
-        [{ path: [{ measureId: 'sales' }, { measureId: 'profit' }], width: 200 }],
-        { indicatorsAsCol: true, indicators: [{ indicatorKey: 'sales' }] },
+        { indicatorsAsCol: false, indicatorKeys: ['sales'] },
       ),
     ).toBeUndefined()
     expect(
-      buildPivotChartColumnWidthConfig([{ path: [{ measureId: 'missing' }], width: 200 }], {
+      buildPivotColumnWidthConfig([{ path: [{ measureId: 'sales' }, { measureId: 'profit' }], width: 200 }], {
         indicatorsAsCol: true,
-        indicators: [{ indicatorKey: 'sales' }],
+        indicatorKeys: ['sales'],
       }),
     ).toBeUndefined()
+    expect(
+      buildPivotColumnWidthConfig([{ path: [{ measureId: 'missing' }], width: 200 }], {
+        indicatorsAsCol: true,
+        indicatorKeys: ['sales'],
+      }),
+    ).toBeUndefined()
+    expect(
+      buildPivotColumnWidthConfig([{ path: [{ dimensionId: 'region', value: '华东' }], width: 200 }], {
+        indicatorsAsCol: false,
+        indicatorKeys: [],
+        hasFoldXMeasureCol: true,
+        foldXMeasureIds: [],
+      }),
+    ).toEqual([{ dimensions: [{ dimensionKey: 'region', value: '华东' }], width: 200 }])
   })
 })
 
 describe('table columnWidths', () => {
-  it('applies byField over legacy field width and stays stable across reorder, add, and delete', () => {
+  it('applies byField over legacy field width and stays stable across reorder, add, delete, and nested groups', () => {
     const columnWidths: ColumnWidths = {
       byField: {
         province: 140,
@@ -93,14 +99,18 @@ describe('table columnWidths', () => {
       },
     }
 
-    const baseDataset = [{ province: '浙江', city: '杭州', sales: 120, profit: 30 }]
-
     const spec = Builder.from({
       chartType: 'table',
-      dataset: baseDataset,
+      dataset: [{ province: '浙江', city: '杭州', sales: 120, profit: 30 }],
       dimensions: [
-        { id: 'city', width: 90 },
-        { id: 'province', width: 80 },
+        {
+          id: 'geo',
+          alias: '地域',
+          children: [
+            { id: 'city', width: 90 },
+            { id: 'province', width: 80 },
+          ],
+        },
       ],
       measures: [
         { id: 'profit', width: 100 },
@@ -109,15 +119,15 @@ describe('table columnWidths', () => {
       columnWidths,
     } as VSeed).build() as ListTableConstructorOptions
 
-    const widthsByField = Object.fromEntries(
-      (spec.columns ?? []).map((col: any) => [col.field, col.width]),
-    )
-    expect(widthsByField).toEqual({
-      city: 90,
-      province: 140,
-      profit: 100,
-      sales: 180,
-    })
+    const geoGroup = (spec.columns ?? [])[0] as any
+    expect(geoGroup.columns.map((col: any) => [col.field, col.width])).toEqual([
+      ['city', 90],
+      ['province', 140],
+    ])
+    expect((spec.columns ?? []).slice(1).map((col: any) => [col.field, col.width])).toEqual([
+      ['profit', 100],
+      ['sales', 180],
+    ])
 
     // Reorder dimensions and add a new field without custom width -> widths stay bound to field IDs.
     const reorderedSpec = Builder.from({
@@ -134,6 +144,17 @@ describe('table columnWidths', () => {
       ['city', 90],
       ['sales', 180],
     ])
+  })
+
+  it('handles applyListTableColumnWidths and tableColumnWidths no-op branches', () => {
+    const raw = { columns: [{ field: 123 as any, title: 'num' }] } as Partial<ListTableConstructorOptions>
+    expect(applyListTableColumnWidths(raw, undefined)).toBe(raw)
+    expect(applyListTableColumnWidths({}, { byField: { a: 100 } })).toEqual({})
+    expect(
+      tableColumnWidths(raw, {
+        advancedVSeed: { columnWidths: { byField: { a: 100 } } },
+      } as SpecPipelineContext),
+    ).toEqual(raw)
   })
 })
 
@@ -189,7 +210,7 @@ describe('pivotTable columnWidths', () => {
     ])
   })
 
-  it('applies byPath with measureId when indicatorsAsCol=true and skips indicatorHeaderWidth', () => {
+  it('expands dimension-only byPath and resolves measureId paths when indicatorsAsCol=true', () => {
     const spec = Builder.from({
       chartType: 'pivotTable',
       dataset,
@@ -203,7 +224,10 @@ describe('pivotTable columnWidths', () => {
       columnWidths: {
         byField: { province: 130 },
         indicatorHeaderWidth: 115,
-        byPath: [{ path: [{ dimensionId: 'region', value: '华东' }, { measureId: 'sales' }], width: 220 }],
+        byPath: [
+          { path: [{ dimensionId: 'region', value: '华东' }, { measureId: 'sales' }], width: 220 },
+          { path: [{ dimensionId: 'region', value: '华北' }], width: 175 },
+        ],
       },
     } as VSeed).build() as PivotTableConstructorOptions
 
@@ -220,21 +244,45 @@ describe('pivotTable columnWidths', () => {
         ],
         width: 220,
       },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华北' },
+          { indicatorKey: 'sales' },
+        ],
+        width: 175,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华北' },
+          { indicatorKey: 'profit' },
+        ],
+        width: 175,
+      },
     ])
   })
 
-  it('is a no-op when columnWidths is absent or rows/indicators are unset', () => {
+  it('handles string row/column/indicator entries and no-op branches cleanly', () => {
     const rawSpec = { indicatorsAsCol: false, hideIndicatorName: false } as Partial<PivotTableConstructorOptions>
-    expect(
-      pivotTableColumnWidths(rawSpec, {
-        advancedVSeed: {},
-      } as SpecPipelineContext),
-    ).toBe(rawSpec)
+    expect(pivotTableColumnWidths(rawSpec, { advancedVSeed: {} } as SpecPipelineContext)).toBe(rawSpec)
 
     const withWidth = pivotTableColumnWidths(rawSpec, {
       advancedVSeed: { columnWidths: { indicatorHeaderWidth: 90 } },
     } as SpecPipelineContext) as PivotTableConstructorOptions
     expect(withWidth.defaultHeaderColWidth).toEqual([90])
+
+    const stringEntries = applyPivotColumnWidths(
+      {
+        rows: ['r1', 'r2'],
+        columns: ['c1', 'c2'],
+        indicators: ['m1', 'm2'],
+        indicatorsAsCol: true,
+      } as unknown as Partial<PivotTableConstructorOptions>,
+      { byField: { r1: 100, c1: 120, m1: 140 } },
+      { applyToColumns: true, applyToIndicators: true },
+    )
+    expect(stringEntries.rows).toEqual([{ dimensionKey: 'r1', title: 'r1', width: 100 }, 'r2'])
+    expect(stringEntries.columns).toEqual([{ dimensionKey: 'c1', title: 'c1', width: 120 }, 'c2'])
+    expect(stringEntries.indicators).toEqual([{ indicatorKey: 'm1', title: 'm1', width: 140 }, 'm2'])
   })
 })
 
@@ -313,28 +361,62 @@ describe('pivotChart columnWidths', () => {
     ])
   })
 
-  it('applies indicatorHeaderWidth on FoldYMeasureId row in pivoted scatter and on non-axis multi-measure pie', () => {
+  it('maps FoldXMeasureId byPath and FoldYMeasureId indicatorHeaderWidth on multi-measure scatter', () => {
     const scatterSpec = Builder.from({
       chartType: 'scatter',
       dataset: [
-        { x: 1, y1: 10, y2: 20, group: 'G1' },
-        { x: 2, y1: 15, y2: 25, group: 'G2' },
+        { x1: 1, x2: 2, y1: 10, y2: 20, region: '华东', group: 'G1' },
+        { x1: 3, x2: 4, y1: 15, y2: 25, region: '华北', group: 'G2' },
       ],
-      dimensions: [{ id: 'group', encoding: 'color' }],
+      dimensions: [
+        { id: 'group', encoding: 'color' },
+        { id: 'region', encoding: 'column' },
+      ],
       measures: [
-        { id: 'x', encoding: 'xAxis' },
+        { id: 'x1', encoding: 'xAxis' },
+        { id: 'x2', encoding: 'xAxis' },
         { id: 'y1', encoding: 'yAxis' },
         { id: 'y2', encoding: 'yAxis' },
       ],
       columnWidths: {
         indicatorHeaderWidth: 92,
+        byPath: [
+          { path: [{ dimensionId: 'region', value: '华东' }, { measureId: 'x1' }], width: 300 },
+          { path: [{ dimensionId: 'region', value: '华东' }, { measureId: 'y1' }], width: 999 },
+          { path: [{ dimensionId: 'region', value: '华北' }], width: 260 },
+        ],
       },
     } as VSeed).build() as PivotChartConstructorOptions
 
     const foldYRow = (scatterSpec.rows as any[]).find((r) => r.dimensionKey === FoldYMeasureId)
     expect(foldYRow?.width).toBe(92)
     expect(scatterSpec.defaultHeaderColWidth).toBe('auto')
+    expect(scatterSpec.columnWidthConfig).toEqual([
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华东' },
+          { dimensionKey: FoldXMeasureId, value: 'x1' },
+        ],
+        width: 300,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华北' },
+          { dimensionKey: FoldXMeasureId, value: 'x1' },
+        ],
+        width: 260,
+      },
+      {
+        dimensions: [
+          { dimensionKey: 'region', value: '华北' },
+          { dimensionKey: FoldXMeasureId, value: 'x2' },
+        ],
+        width: 260,
+      },
+    ])
+  })
 
+  it('applies indicatorHeaderWidth on non-axis multi-measure pie and handles direct pipe edge cases', () => {
     const pieSpec = Builder.from({
       chartType: 'pie',
       dataset: [
@@ -358,9 +440,7 @@ describe('pivotChart columnWidths', () => {
     expect((pieSpec.rows as any[]).map((r) => [r.dimensionKey, r.width])).toEqual([['region', 105]])
     expect(pieSpec.hideIndicatorName).toBe(false)
     expect(pieSpec.defaultHeaderColWidth).toEqual(['auto', 88])
-  })
 
-  it('handles direct pivotColumnWidths edge cases cleanly', () => {
     const baseSpec = {
       rows: ['rowA'],
       indicators: ['indA'],

@@ -1,7 +1,7 @@
 import type { PivotChartConstructorOptions, BaseTableAPI } from '@visactor/vtable'
 import { isNumber } from 'remeda'
 import { intl } from 'src/i18n'
-import { createFormatterByMeasure, findAllMeasures, resolveFieldColumnWidth } from 'src/pipeline/utils'
+import { createFormatterByMeasure, findAllMeasures } from 'src/pipeline/utils'
 import type { Datum, MeasureTree, PivotTable, PivotTableSpecPipe, TableMeasure } from 'src/types'
 
 export const pivotIndicators: PivotTableSpecPipe = (spec, context) => {
@@ -23,7 +23,7 @@ export const pivotIndicators: PivotTableSpecPipe = (spec, context) => {
         cellType: 'text',
         indicatorKey: measure.id,
         title: measure.alias || measure.id,
-        width: resolveFieldColumnWidth(measure.id, advancedVSeed.columnWidths, measure.width ?? 'auto'),
+        width: measure.width ?? 'auto',
         format: (value: number | string, col?: number, row?: number, table?: BaseTableAPI) => {
           if (!isNumber(col) || !isNumber(row) || !table) {
             return value
