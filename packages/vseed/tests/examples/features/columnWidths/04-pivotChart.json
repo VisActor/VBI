@@ -1,0 +1,32 @@
+{
+  "name": "透视图表行表头与分面列宽",
+  "description": "在透视柱状图中，通过 `{ field }` 自定义左侧行表头（分面标题）列宽（如缩窄至 48px 配合自动换行展示），并通过 `{ columns }` 按列维度取值单独设置各分面图表列宽。",
+  "vseed": {
+    "chartType": "column",
+    "dataset": [
+      { "delivery_method": "一级", "customer_type": "公司", "region": "华东", "sales": 644400 },
+      { "delivery_method": "二级", "customer_type": "公司", "region": "华东", "sales": 1120900 },
+      { "delivery_method": "一级", "customer_type": "消费者", "region": "华东", "sales": 1250000 },
+      { "delivery_method": "二级", "customer_type": "消费者", "region": "华东", "sales": 1831700 },
+      { "delivery_method": "一级", "customer_type": "小型企业", "region": "华东", "sales": 920000 },
+      { "delivery_method": "二级", "customer_type": "小型企业", "region": "华东", "sales": 1410000 },
+      { "delivery_method": "一级", "customer_type": "公司", "region": "华北", "sales": 510000 },
+      { "delivery_method": "二级", "customer_type": "公司", "region": "华北", "sales": 890000 },
+      { "delivery_method": "一级", "customer_type": "消费者", "region": "华北", "sales": 980000 },
+      { "delivery_method": "二级", "customer_type": "消费者", "region": "华北", "sales": 1340000 },
+      { "delivery_method": "一级", "customer_type": "小型企业", "region": "华北", "sales": 720000 },
+      { "delivery_method": "二级", "customer_type": "小型企业", "region": "华北", "sales": 1050000 }
+    ],
+    "dimensions": [
+      { "id": "delivery_method", "alias": "配送方式", "encoding": "xAxis" },
+      { "id": "customer_type", "alias": "客户类型", "encoding": "row" },
+      { "id": "region", "alias": "大区", "encoding": "column" }
+    ],
+    "measures": [{ "id": "sales", "alias": "销售额", "encoding": "yAxis" }],
+    "columnWidths": [
+      { "field": "customer_type", "width": 48 },
+      { "columns": { "region": "华东" }, "width": 360 },
+      { "columns": { "region": "华北" }, "width": 260 }
+    ]
+  }
+}

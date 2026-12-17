@@ -1,0 +1,34 @@
+{
+  "name": "普通表格列宽",
+  "description": "通过 `{ field, width }` 按字段唯一 ID 精准控制普通表格中维度与指标的列宽（兼容多级表头分组，字段换序/增删不错位）。",
+  "vseed": {
+    "chartType": "table",
+    "dataset": [
+      { "province": "浙江", "city": "杭州", "sales": 128000, "profit": 34200, "discount": 0.08 },
+      { "province": "浙江", "city": "宁波", "sales": 96000, "profit": 25800, "discount": 0.12 },
+      { "province": "江苏", "city": "南京", "sales": 154000, "profit": 41200, "discount": 0.05 },
+      { "province": "江苏", "city": "苏州", "sales": 182000, "profit": 52600, "discount": 0.06 }
+    ],
+    "dimensions": [
+      {
+        "id": "geo",
+        "alias": "地域",
+        "children": [
+          { "id": "province", "alias": "省份" },
+          { "id": "city", "alias": "城市" }
+        ]
+      }
+    ],
+    "measures": [
+      { "id": "sales", "alias": "销售额" },
+      { "id": "profit", "alias": "利润" },
+      { "id": "discount", "alias": "折扣率" }
+    ],
+    "columnWidths": [
+      { "field": "province", "width": 140 },
+      { "field": "city", "width": 120 },
+      { "field": "sales", "width": 180 },
+      { "field": "profit", "width": 140 }
+    ]
+  }
+}

@@ -56,6 +56,11 @@
   },
   {
     "type": "file",
+    "name": "columnWidths",
+    "label": "ColumnWidths"
+  },
+  {
+    "type": "file",
     "name": "cornerRadius",
     "label": "CornerRadius"
   },

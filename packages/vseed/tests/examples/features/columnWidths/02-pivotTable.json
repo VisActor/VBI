@@ -1,0 +1,28 @@
+{
+  "name": "透视表格列宽与特异性覆盖",
+  "description": "在 `indicatorsAsCol: true` 的透视表中组合使用 `{ field }`、`{ columns }` 与 `{ field, columns }`。优先级遵循 `{ field, columns } > { columns } > { field }`：华东销售额为 220px，华东利润继承分组宽 160px，华北销售额使用字段默认宽 140px。",
+  "vseed": {
+    "chartType": "pivotTable",
+    "indicatorsAsCol": true,
+    "dataset": [
+      { "province": "浙江", "region": "华东", "sales": 128000, "profit": 34200 },
+      { "province": "江苏", "region": "华东", "sales": 164000, "profit": 45600 },
+      { "province": "北京", "region": "华北", "sales": 205000, "profit": 58400 },
+      { "province": "天津", "region": "华北", "sales": 112000, "profit": 26900 }
+    ],
+    "dimensions": [
+      { "id": "province", "alias": "省份", "encoding": "row" },
+      { "id": "region", "alias": "大区", "encoding": "column" }
+    ],
+    "measures": [
+      { "id": "sales", "alias": "销售额" },
+      { "id": "profit", "alias": "利润" }
+    ],
+    "columnWidths": [
+      { "field": "province", "width": 140 },
+      { "field": "sales", "width": 140 },
+      { "columns": { "region": "华东" }, "width": 160 },
+      { "field": "sales", "columns": { "region": "华东" }, "width": 220 }
+    ]
+  }
+}
