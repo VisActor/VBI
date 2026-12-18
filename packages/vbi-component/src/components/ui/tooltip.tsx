@@ -59,14 +59,14 @@ function TooltipContent({
         translate='no'
         sideOffset={sideOffset}
         className={cn(
-          'pointer-events-none select-none bg-foreground text-background z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-2.5 py-1.5 text-xs leading-snug',
+          'pointer-events-none select-none bg-zinc-900 text-zinc-50 shadow-md dark:bg-zinc-950 dark:ring-1 dark:ring-white/15 dark:shadow-[0_8px_24px_rgba(0,0,0,0.65)] z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-2.5 py-1.5 text-xs leading-snug',
           className,
         )}
         {...props}
       >
         {children}
         {!hideArrow && (
-          <TooltipPrimitive.Arrow className='bg-foreground fill-foreground z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px]' />
+          <TooltipPrimitive.Arrow className='bg-zinc-900 fill-zinc-900 dark:bg-zinc-950 dark:fill-zinc-950 z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px]' />
         )}
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>

@@ -172,14 +172,15 @@ describe('ChartEditor UI component', () => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-locale', 'ja-JP')
     })
 
-    // Sidebar field type filter is icon-only (no "全部类型" text), with a collapse icon on its right
+    // Sidebar field type filter is icon-only, and the top sidebar row pairs the chart picker with the collapse icon
     const sidebarEl = view.container.querySelector('aside')!
     const sidebar = within(sidebarEl)
     const typeFilterTrigger = sidebar.getByRole('button', { name: /全部类型|すべて/ })
     expect(typeFilterTrigger).toHaveTextContent('')
     const collapseBtn = sidebar.getByRole('button', { name: /收起字段面板|フィールドパネルを折りたたむ/ })
     expect(collapseBtn).toHaveTextContent('')
-    expect(typeFilterTrigger.nextElementSibling).toBe(collapseBtn)
+    const sidebarChartTrigger = sidebar.getByRole('button', { name: /图表类型|チャートタイプ/ })
+    expect(sidebarChartTrigger.nextElementSibling).toBe(collapseBtn)
 
     // Drag-resize and keyboard-resize the sidebar divider, then double-click to reset
     const resizer = view.container.querySelector('[data-sidebar-resizer]') as HTMLElement
@@ -605,7 +606,7 @@ describe('ChartEditor UI component', () => {
     expect(screen.getByRole('button', { name: '复制图片' })).not.toBeDisabled()
   })
 
-  test('supports interactive preview (view) mode with chart/dim/measure switching, read-only filters, and smooth mode toggling', async () => {
+  test('supports interactive preview (view) mode with chart/dim/measure switching, editable filters, hover logic highlighting, and smooth mode toggling', async () => {
     const vbi = createVBI()
     vbi.connectors.register('preview-mode-connector', async () => ({
       discoverSchema: async () => [
@@ -648,7 +649,7 @@ describe('ChartEditor UI component', () => {
       expect(screen.getByTestId('mock-query-canvas')).toHaveAttribute('data-chart-type', 'columnParallel')
     })
 
-    // View mode shows compact preview header: chart picker, quick dim/measure, read-only filter summary, Edit button & More menu
+    // View mode shows compact preview header + dedicated filter rows (edit-only: no add or remove controls)
     expect(screen.getByTestId('vbi-chart-editor-view')).toHaveAttribute('data-mode', 'view')
     expect(view.container.querySelector('[data-slot="workbench-shelves-drawer"]')).toHaveAttribute(
       'data-state',
@@ -656,18 +657,66 @@ describe('ChartEditor UI component', () => {
     )
     expect(view.container.querySelector('aside')).toHaveAttribute('data-sidebar-collapsed', 'true')
     const filterSummary = screen.getByTestId('view-filter-summary')
-    expect(filterSummary.tagName).toBe('BUTTON')
+    expect(filterSummary).not.toHaveTextContent('明细筛选')
     expect(filterSummary).toHaveTextContent('customer_type 属于 2 个值')
-    expect(filterSummary).toHaveTextContent('+1')
-    // Keyboard focus reveals the full filter tooltip including overflowed 3rd condition
-    fireEvent.focus(filterSummary)
-    await waitFor(() => {
-      expect(screen.getByRole('tooltip')).toHaveTextContent('profit 大于 100')
-    })
-    fireEvent.blur(filterSummary)
+    expect(filterSummary).toHaveTextContent('sales 大于 500')
+    expect(filterSummary).toHaveTextContent('profit 大于 100')
+    // Preview mode forbids adding or deleting filters; no divider when only whereFilter is present
+    expect(within(filterSummary).queryByTestId('view-filter-divider')).not.toBeInTheDocument()
+    expect(within(filterSummary).queryByRole('button', { name: /移除/ })).not.toBeInTheDocument()
+    expect(within(filterSummary).queryByRole('button', { name: '添加筛选条件' })).not.toBeInTheDocument()
 
-    // Quick dimension & measure pickers reuse the exact same pure-white FieldPicker popover as filters
-    fireEvent.click(screen.getByTestId('view-dimension-picker'))
+    const visibleViewChips = within(filterSummary).getAllByTestId('view-filter-chip')
+    expect(visibleViewChips).toHaveLength(3)
+    const firstChipId = visibleViewChips[0].getAttribute('data-filter-id')!
+    const thirdChipId = visibleViewChips[2].getAttribute('data-filter-id')!
+
+    // Focusing/hovering a specific preview filter chip reveals full whereFilter logic with top-left role label AND highlights only that chip
+    fireEvent.focus(visibleViewChips[0])
+    await waitFor(() => {
+      const logicTooltip = view.baseElement.querySelector(
+        '[data-slot="tooltip-content"] > [data-slot="filter-tree-expression"]',
+      )!
+      expect(logicTooltip).toBeInTheDocument()
+      expect(logicTooltip.querySelector('[data-slot="filter-tree-expression-label"]')).toHaveTextContent('明细筛选')
+      expect(logicTooltip).toHaveTextContent('customer_type 属于 ("公司", "消费者")')
+      expect(logicTooltip).toHaveTextContent('sales 大于 500')
+      expect(logicTooltip).toHaveTextContent('profit 大于 100')
+      const highlighted = logicTooltip.querySelectorAll('[data-highlighted="true"]')
+      expect(highlighted).toHaveLength(1)
+      expect(highlighted[0]).toHaveAttribute('data-clause-id', firstChipId)
+    })
+    fireEvent.blur(visibleViewChips[0])
+
+    // Focusing the 3rd filter chip highlights only the 3rd condition
+    fireEvent.focus(visibleViewChips[2])
+    await waitFor(() => {
+      const logicTooltip = view.baseElement.querySelector(
+        '[data-slot="tooltip-content"] > [data-slot="filter-tree-expression"]',
+      )!
+      expect(logicTooltip).toBeInTheDocument()
+      const highlighted = logicTooltip.querySelectorAll('[data-highlighted="true"]')
+      expect(highlighted).toHaveLength(1)
+      expect(highlighted[0]).toHaveAttribute('data-clause-id', thirdChipId)
+    })
+    fireEvent.blur(visibleViewChips[2])
+
+    // Preview mode allows editing an existing filter condition directly on click
+    fireEvent.click(visibleViewChips[1])
+    const conditionDialog = await screen.findByRole('dialog', { name: '明细筛选 · sales' })
+    const valueInput = within(conditionDialog).getByLabelText('搜索可用值')
+    fireEvent.change(valueInput, { target: { value: '800' } })
+    fireEvent.click(within(conditionDialog).getByRole('button', { name: '应用' }))
+    await waitFor(() => {
+      expect(within(filterSummary).getByRole('button', { name: 'sales 大于 800' })).toBeInTheDocument()
+    })
+    expect((builder.build().whereFilter.conditions[1] as { value?: unknown }).value).toBe(800)
+
+    // Quick dimension & measure pickers display all selected fields in full (no "+1" truncation badge) and reuse pure-white FieldPicker
+    const dimPickerBtn = screen.getByTestId('view-dimension-picker')
+    expect(dimPickerBtn).toHaveTextContent('area · product_type')
+    expect(dimPickerBtn).not.toHaveTextContent('+1')
+    fireEvent.click(dimPickerBtn)
     const dimPopover = screen.getByRole('option', { name: 'area' }).closest('[data-slot="popover-content"]')!
     expect(dimPopover).toHaveClass('bg-popover')
     expect(dimPopover).not.toHaveClass('bg-shell')
@@ -696,6 +745,7 @@ describe('ChartEditor UI component', () => {
     fireEvent.click(screen.getByRole('option', { name: 'profit' }))
     expect(builder.build().measures).toHaveLength(2)
     expect(builder.build().measures[1]).toMatchObject({ field: 'profit' })
+    expect(screen.getByTestId('view-measure-picker')).toHaveTextContent('求和(sales) · 求和(profit)')
     expect(screen.getByRole('option', { name: 'profit' })).toHaveAttribute('data-active', 'true')
 
     fireEvent.click(screen.getByRole('option', { name: 'profit' }))
@@ -724,8 +774,26 @@ describe('ChartEditor UI component', () => {
     expect(view.container.querySelector('[data-slot="workbench-shelves-drawer"]')).toHaveAttribute('data-state', 'open')
     expect(view.container.querySelector('aside')).toHaveAttribute('data-sidebar-collapsed', 'false')
 
+    // Edit mode hover/focus on a shelf filter chip also shows full shelf logic with top-left role label AND highlights that specific filter
+    const editFilterBtn = screen.getByRole('button', { name: 'customer_type 属于 2 个值' })
+    const editFilterId = editFilterBtn.getAttribute('data-filter-id')!
+    fireEvent.focus(editFilterBtn)
+    await waitFor(() => {
+      const logicTooltip = view.baseElement.querySelector(
+        '[data-slot="tooltip-content"] > [data-slot="filter-tree-expression"]',
+      )!
+      expect(logicTooltip).toBeInTheDocument()
+      expect(logicTooltip.querySelector('[data-slot="filter-tree-expression-label"]')).toHaveTextContent('明细筛选')
+      expect(logicTooltip).toHaveTextContent('customer_type 属于 ("公司", "消费者")')
+      expect(logicTooltip).toHaveTextContent('profit 大于 100')
+      const highlighted = logicTooltip.querySelectorAll('[data-highlighted="true"]')
+      expect(highlighted).toHaveLength(1)
+      expect(highlighted[0]).toHaveAttribute('data-clause-id', editFilterId)
+    })
+    fireEvent.blur(editFilterBtn)
+
     // External builder mode also loads candidate filter values via builder.adapters.query
-    fireEvent.click(screen.getByRole('button', { name: 'customer_type 属于 2 个值' }))
+    fireEvent.click(editFilterBtn)
     expect(await screen.findByRole('option', { name: '小型企业' })).toBeInTheDocument()
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
 
@@ -733,6 +801,102 @@ describe('ChartEditor UI component', () => {
     fireEvent.click(screen.getByTestId('mode-toggle-view'))
     expect(onModeChange).toHaveBeenCalledWith('view')
     expect(screen.getByTestId('vbi-chart-editor-view')).toHaveAttribute('data-mode', 'view')
+  })
+
+  test('supports editing and highlighting nested filter groups and having filters in preview and edit modes', async () => {
+    const vbi = createVBI()
+    vbi.connectors.register('group-preview-connector', async () => ({
+      discoverSchema: async () => [
+        { name: 'region', type: 'string' },
+        { name: 'channel', type: 'string' },
+        { name: 'sales', type: 'number' },
+      ],
+      query: async () => ({ dataset: [{ region: 'East', sales: 500 }] }),
+    }))
+    const builder = vbi.chart.create(vbi.chart.createEmpty('group-preview-connector'))
+    builder.dimensions.add('region', (d) => d.setAlias('Region'))
+    builder.measures.add('sales', (m) => m.setAlias('Sales'))
+    builder.whereFilter.addGroup('or', (group) => {
+      group.add('region', (f) => f.setOperator('=').setValue('East'))
+      group.add('channel', (f) => f.setOperator('=').setValue('Online'))
+    })
+    builder.havingFilter.add('sales', (f) => f.setAggregate({ func: 'sum' }).setOperator('>').setValue(200))
+
+    const view = render(<ChartEditor builder={builder} defaultMode='view' locale='zh-CN' theme='light' />)
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-query-canvas')).toBeInTheDocument()
+    })
+
+    // Preview mode renders the nested filter group, a vertical divider, and the having filter on one scrollable row
+    const filterSummary = screen.getByTestId('view-filter-summary')
+    expect(filterSummary).toHaveClass('min-h-0', 'overflow-y-auto')
+    expect(within(filterSummary).getByTestId('view-filter-divider')).toBeInTheDocument()
+    const groupTrigger = within(filterSummary).getByRole('button', { name: /条件组 \(OR\)/ })
+    const groupId = groupTrigger.closest('[data-group-id]')!.getAttribute('data-group-id')!
+
+    // Focusing the whereFilter group chip shows ONLY whereFilter logic with its top-left label and highlighted group
+    fireEvent.focus(groupTrigger)
+    await waitFor(() => {
+      const logicTooltip = view.baseElement.querySelector(
+        '[data-slot="tooltip-content"] > [data-slot="filter-tree-expression"]',
+      )!
+      expect(logicTooltip).toBeInTheDocument()
+      expect(logicTooltip.querySelector('[data-slot="filter-tree-expression-label"]')).toHaveTextContent('明细筛选')
+      expect(logicTooltip).not.toHaveTextContent('结果筛选')
+      expect(logicTooltip).not.toHaveTextContent('求和(sales) 大于 200')
+      const highlighted = logicTooltip.querySelectorAll('[data-highlighted="true"]')
+      expect(highlighted).toHaveLength(1)
+      expect(highlighted[0]).toHaveAttribute('data-clause-id', groupId)
+    })
+    fireEvent.blur(groupTrigger)
+
+    // Focusing the havingFilter chip shows ONLY havingFilter logic with its top-left label
+    const havingTrigger = within(filterSummary).getByRole('button', { name: '求和(sales) 大于 200' })
+    const havingId = havingTrigger.getAttribute('data-filter-id')!
+    fireEvent.focus(havingTrigger)
+    await waitFor(() => {
+      const logicTooltip = view.baseElement.querySelector(
+        '[data-slot="tooltip-content"] > [data-slot="filter-tree-expression"]',
+      )!
+      expect(logicTooltip).toBeInTheDocument()
+      expect(logicTooltip.querySelector('[data-slot="filter-tree-expression-label"]')).toHaveTextContent('结果筛选')
+      expect(logicTooltip).not.toHaveTextContent('明细筛选')
+      expect(logicTooltip).not.toHaveTextContent('region 等于 East')
+      expect(logicTooltip).toHaveTextContent('求和(sales) 大于 200')
+      const highlighted = logicTooltip.querySelectorAll('[data-highlighted="true"]')
+      expect(highlighted).toHaveLength(1)
+      expect(highlighted[0]).toHaveAttribute('data-clause-id', havingId)
+    })
+    fireEvent.blur(havingTrigger)
+
+    // Clicking the group chip in preview mode opens edit-only FilterGroupPopover (no add, remove, or expand-to-dialog)
+    fireEvent.click(groupTrigger)
+    const popover = await screen.findByLabelText('条件组 · 明细筛选')
+    expect(within(popover).queryByRole('button', { name: '条件' })).not.toBeInTheDocument()
+    expect(within(popover).queryByRole('button', { name: '条件组' })).not.toBeInTheDocument()
+    expect(within(popover).queryByRole('button', { name: '完整编辑' })).not.toBeInTheDocument()
+    expect(within(popover).queryByRole('button', { name: /移除/ })).not.toBeInTheDocument()
+    fireEvent.click(within(popover).getByRole('button', { name: /点击切换 AND \/ OR/ }))
+    fireEvent.click(within(popover).getByRole('button', { name: '应用' }))
+    await waitFor(() => {
+      expect(within(filterSummary).getByRole('button', { name: /条件组 \(AND\)/ })).toBeInTheDocument()
+    })
+    // Preview filter row is label-free and borderless with no remove/add controls
+    expect(filterSummary).not.toHaveTextContent('明细筛选')
+    expect(filterSummary).not.toHaveTextContent('结果筛选')
+    expect(within(filterSummary).queryByRole('button', { name: /移除/ })).not.toBeInTheDocument()
+
+    // Changing a field inside an edit-only preview group leaves its value empty: Apply must be disabled so the condition is never silently pruned/deleted
+    fireEvent.click(within(filterSummary).getByRole('button', { name: /条件组 \(AND\)/ }))
+    const editOnlyPopover = await screen.findByLabelText('条件组 · 明细筛选')
+    const applyBtn = within(editOnlyPopover).getByRole('button', { name: '应用' })
+    expect(applyBtn).not.toBeDisabled()
+    fireEvent.click(within(editOnlyPopover).getAllByRole('button', { name: '字段' })[0])
+    fireEvent.click(await screen.findByRole('option', { name: 'sales' }))
+    expect(applyBtn).toBeDisabled()
+    expect(builder.build().whereFilter.conditions).toHaveLength(1)
+    fireEvent.click(within(editOnlyPopover).getByRole('button', { name: '取消' }))
+    expect((builder.build().whereFilter.conditions[0] as { conditions: unknown[] }).conditions).toHaveLength(2)
   })
 
   test('opens FilterMenu and ChartDirectory synchronously without layout-jumping Suspense fallbacks', async () => {

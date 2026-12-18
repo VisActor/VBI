@@ -7,7 +7,12 @@ import { useTranslation } from '../i18n'
 import type { SourceField } from '../query/model'
 import type { SearchFilterValues } from '../query/protocol'
 import { FilterTreeEditor } from './FilterTreeEditor'
-import { createDefaultCondition, type FilterTreeGroup, pruneFilterTree } from './tree-model'
+import {
+  createDefaultCondition,
+  type FilterTreeGroup,
+  hasIncompleteFilterCondition,
+  pruneFilterTree,
+} from './tree-model'
 
 export interface FilterGroupPopoverProps<TGroup extends FilterTreeGroup = FilterTreeGroup> {
   open: boolean
@@ -23,6 +28,8 @@ export interface FilterGroupPopoverProps<TGroup extends FilterTreeGroup = Filter
   onChange: (nextGroup: TGroup) => void
   onEmptyClose?: () => void
   onExpandToDialog?: (draftGroup: TGroup) => void
+  /** Allow adding or removing conditions inside the popover (defaults to true). */
+  allowAddRemove?: boolean
   maxDepth?: number
 }
 
@@ -46,6 +53,7 @@ function FilterGroupPopoverImpl<TGroup extends FilterTreeGroup = FilterTreeGroup
   onChange,
   onEmptyClose,
   onExpandToDialog,
+  allowAddRemove = true,
   maxDepth = 3,
 }: FilterGroupPopoverProps<TGroup>) {
   const { t } = useTranslation()
@@ -57,8 +65,26 @@ function FilterGroupPopoverImpl<TGroup extends FilterTreeGroup = FilterTreeGroup
   const anchorRef = useRef<HTMLElement | null>(anchor ?? null)
   anchorRef.current = anchor ?? null
 
-  const latestRef = useRef({ draft, role, fieldsById, onChange, onEmptyClose, onOpenChange, onExpandToDialog })
-  latestRef.current = { draft, role, fieldsById, onChange, onEmptyClose, onOpenChange, onExpandToDialog }
+  const latestRef = useRef({
+    draft,
+    role,
+    fieldsById,
+    allowAddRemove,
+    onChange,
+    onEmptyClose,
+    onOpenChange,
+    onExpandToDialog,
+  })
+  latestRef.current = {
+    draft,
+    role,
+    fieldsById,
+    allowAddRemove,
+    onChange,
+    onEmptyClose,
+    onOpenChange,
+    onExpandToDialog,
+  }
 
   useEffect(() => {
     if (lastSyncedRef.current.open === open && lastSyncedRef.current.id === group.id) {
@@ -74,15 +100,24 @@ function FilterGroupPopoverImpl<TGroup extends FilterTreeGroup = FilterTreeGroup
     latestRef.current.onOpenChange(nextOpen)
   }, [])
 
+  const applyDisabled = useMemo(
+    () => !allowAddRemove && hasIncompleteFilterCondition(draft, role, fieldsById),
+    [allowAddRemove, draft, fieldsById, role],
+  )
+
   const handleApply = useCallback(() => {
     const {
       draft: currentDraft,
       role: currentRole,
       fieldsById: map,
+      allowAddRemove: canAddRemove,
       onChange: commit,
       onEmptyClose: emptyClose,
       onOpenChange: notifyOpen,
     } = latestRef.current
+    if (!canAddRemove && hasIncompleteFilterCondition(currentDraft, currentRole, map)) {
+      return
+    }
     const sanitized = pruneFilterTree(currentDraft, currentRole, map)
     if (sanitized.conditions.length === 0 && emptyClose) {
       emptyClose()
@@ -144,6 +179,7 @@ function FilterGroupPopoverImpl<TGroup extends FilterTreeGroup = FilterTreeGroup
             role={role}
             searchFilterValues={searchFilterValues}
             compact
+            allowAddRemove={allowAddRemove}
             maxDepth={maxDepth}
           />
         </div>
@@ -151,7 +187,7 @@ function FilterGroupPopoverImpl<TGroup extends FilterTreeGroup = FilterTreeGroup
           <Button type='button' variant='ghost' size='xs' onClick={handleCancel}>
             {t('sql_vq_cancel')}
           </Button>
-          <Button type='button' size='xs' onClick={handleApply}>
+          <Button type='button' size='xs' disabled={applyDisabled} onClick={handleApply}>
             {t('sql_vq_apply')}
           </Button>
         </div>

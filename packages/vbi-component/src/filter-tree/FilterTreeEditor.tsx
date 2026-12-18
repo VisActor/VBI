@@ -36,6 +36,8 @@ export interface FilterTreeEditorProps<TGroup extends FilterTreeGroup = FilterTr
   searchFilterValues?: SearchFilterValues
   draggable?: boolean
   compact?: boolean
+  /** Allow adding, removing, or ungrouping clauses (defaults to true). */
+  allowAddRemove?: boolean
   maxDepth?: number
   showExpression?: boolean
   className?: string
@@ -51,6 +53,7 @@ interface TreeBranchProps<TGroup extends FilterTreeGroup> {
   searchFilterValues?: SearchFilterValues
   draggable: boolean
   compact: boolean
+  allowAddRemove: boolean
   draggingId?: string
   dropTarget?: FilterTreeDropTarget
   onToggleGroup: (groupId?: string) => void
@@ -78,6 +81,7 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
   searchFilterValues,
   draggable,
   compact,
+  allowAddRemove,
   draggingId,
   dropTarget,
   onToggleGroup,
@@ -149,6 +153,7 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
                     searchFilterValues={searchFilterValues}
                     draggable={draggable}
                     compact={compact}
+                    allowAddRemove={allowAddRemove}
                     draggingId={draggingId}
                     dropTarget={dropTarget}
                     onToggleGroup={onToggleGroup}
@@ -184,7 +189,7 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
                   isDragging={draggingId === child.id}
                   dropPosition={rowDropPosition}
                   onChange={onUpdateCondition}
-                  onRemove={onRemoveClause}
+                  onRemove={allowAddRemove ? onRemoveClause : undefined}
                   onDragStart={draggable ? onDragStartNode : undefined}
                   onDragOver={draggable ? onRowDragOver : undefined}
                   onDragLeave={draggable ? onClearDrop : undefined}
@@ -197,86 +202,88 @@ function FilterTreeBranchImpl<TGroup extends FilterTreeGroup>({
         </div>
       </div>
 
-      <div className={cn('flex flex-wrap items-center gap-1 pt-1.5', footerIndent)}>
-        {fields.length > 0 ? (
-          <FieldPicker
-            fields={fields}
-            autoFocus
-            tooltip={t('sql_vq_add_filter')}
-            onChoose={(field) => onAddCondition(group.id, field)}
-            trigger={
+      {allowAddRemove && (
+        <div className={cn('flex flex-wrap items-center gap-1 pt-1.5', footerIndent)}>
+          {fields.length > 0 ? (
+            <FieldPicker
+              fields={fields}
+              autoFocus
+              tooltip={t('sql_vq_add_filter')}
+              onChoose={(field) => onAddCondition(group.id, field)}
+              trigger={
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='xs'
+                  className='h-6 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground'
+                >
+                  <Plus className='size-3' />
+                  <span>{t('sql_vq_add_condition')}</span>
+                </Button>
+              }
+            />
+          ) : (
+            <Button
+              type='button'
+              variant='ghost'
+              size='xs'
+              disabled
+              className='h-6 gap-1 px-1.5 text-xs font-normal text-muted-foreground'
+            >
+              <Plus className='size-3' />
+              <span>{t('sql_vq_add_condition')}</span>
+            </Button>
+          )}
+          {canNest && (
+            <SimpleTooltip content={t('sql_vq_add_group')} side='top' disabled={fields.length === 0}>
               <Button
                 type='button'
                 variant='ghost'
                 size='xs'
+                disabled={fields.length === 0}
+                onClick={() => onAddSubGroup(group.id, group.op)}
                 className='h-6 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground'
               >
-                <Plus className='size-3' />
-                <span>{t('sql_vq_add_condition')}</span>
+                <Braces className='size-3' />
+                <span>{t('sql_vq_add_subgroup')}</span>
               </Button>
-            }
-          />
-        ) : (
-          <Button
-            type='button'
-            variant='ghost'
-            size='xs'
-            disabled
-            className='h-6 gap-1 px-1.5 text-xs font-normal text-muted-foreground'
-          >
-            <Plus className='size-3' />
-            <span>{t('sql_vq_add_condition')}</span>
-          </Button>
-        )}
-        {canNest && (
-          <SimpleTooltip content={t('sql_vq_add_group')} side='top' disabled={fields.length === 0}>
-            <Button
-              type='button'
-              variant='ghost'
-              size='xs'
-              disabled={fields.length === 0}
-              onClick={() => onAddSubGroup(group.id, group.op)}
-              className='h-6 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground'
-            >
-              <Braces className='size-3' />
-              <span>{t('sql_vq_add_subgroup')}</span>
-            </Button>
-          </SimpleTooltip>
-        )}
-        {!isRoot && (
-          <div className='ml-auto flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/branch:opacity-100'>
-            {draggable && (
-              <span
-                role='presentation'
-                title={t('sql_vq_drag_clause')}
-                onPointerDown={() => setAllowGroupDrag(true)}
-                onPointerUp={() => setAllowGroupDrag(false)}
-                className='inline-flex h-6 w-5 cursor-grab items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground active:cursor-grabbing'
+            </SimpleTooltip>
+          )}
+          {!isRoot && (
+            <div className='ml-auto flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/branch:opacity-100'>
+              {draggable && (
+                <span
+                  role='presentation'
+                  title={t('sql_vq_drag_clause')}
+                  onPointerDown={() => setAllowGroupDrag(true)}
+                  onPointerUp={() => setAllowGroupDrag(false)}
+                  className='inline-flex h-6 w-5 cursor-grab items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground active:cursor-grabbing'
+                >
+                  <GripVertical className='size-3.5' strokeWidth={1.75} />
+                </span>
+              )}
+              <Button
+                type='button'
+                variant='ghost'
+                size='xs'
+                onClick={() => onUnwrapGroup(group.id)}
+                className='h-6 px-1.5 text-[11.5px] font-normal text-muted-foreground hover:text-foreground'
               >
-                <GripVertical className='size-3.5' strokeWidth={1.75} />
-              </span>
-            )}
-            <Button
-              type='button'
-              variant='ghost'
-              size='xs'
-              onClick={() => onUnwrapGroup(group.id)}
-              className='h-6 px-1.5 text-[11.5px] font-normal text-muted-foreground hover:text-foreground'
-            >
-              {t('sql_vq_ungroup')}
-            </Button>
-            <Button
-              type='button'
-              variant='ghost'
-              size='xs'
-              onClick={() => onRemoveClause(group.id)}
-              className='h-6 px-1.5 text-[11.5px] font-normal text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20'
-            >
-              {t('sql_vq_delete_group')}
-            </Button>
-          </div>
-        )}
-      </div>
+                {t('sql_vq_ungroup')}
+              </Button>
+              <Button
+                type='button'
+                variant='ghost'
+                size='xs'
+                onClick={() => onRemoveClause(group.id)}
+                className='h-6 px-1.5 text-[11.5px] font-normal text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20'
+              >
+                {t('sql_vq_delete_group')}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 
@@ -308,6 +315,7 @@ function FilterTreeEditorImpl<TGroup extends FilterTreeGroup = FilterTreeGroup>(
   searchFilterValues,
   draggable = false,
   compact = false,
+  allowAddRemove = true,
   maxDepth = 4,
   showExpression = false,
   className,
@@ -446,6 +454,7 @@ function FilterTreeEditorImpl<TGroup extends FilterTreeGroup = FilterTreeGroup>(
         searchFilterValues={searchFilterValues}
         draggable={draggable}
         compact={compact}
+        allowAddRemove={allowAddRemove}
         draggingId={draggingId}
         dropTarget={dropTarget}
         onToggleGroup={handleToggleGroup}

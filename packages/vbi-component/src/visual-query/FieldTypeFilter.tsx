@@ -27,6 +27,25 @@ const labels = {
   datetime: 'sql_vq_field_type_datetime',
 } as const satisfies Record<FieldType, string>
 
+export const SidebarCollapseButton = memo(function SidebarCollapseButton({ onCollapse }: { onCollapse: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <SimpleTooltip content={t('sql_vq_collapse_fields')} side='bottom'>
+      <Button
+        type='button'
+        variant='ghost'
+        size='icon-sm'
+        data-sidebar-collapse
+        className='size-6 shrink-0 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+        aria-label={t('sql_vq_collapse_fields')}
+        onClick={onCollapse}
+      >
+        <PanelLeftClose className='size-3.5 shrink-0' strokeWidth={1.6} />
+      </Button>
+    </SimpleTooltip>
+  )
+})
+
 export const FieldTypeFilter = memo(function FieldTypeFilter({
   value,
   onChange,
@@ -43,7 +62,7 @@ export const FieldTypeFilter = memo(function FieldTypeFilter({
   const filtered = value !== 'all'
   const filterLabel = `${t('sql_metadata_field_type')} · ${t(labels[value])}`
   return (
-    <header className='flex items-center justify-between gap-1.5 px-2 pt-1.5 pb-2'>
+    <header className='flex items-center justify-between gap-1.5 px-2 pt-2 pb-1.5'>
       <div className='flex min-w-0 items-center gap-1.5'>
         <span className='truncate text-xs font-semibold tracking-tight text-foreground'>{t('sql_vq_fields')}</span>
         {totalCount !== undefined && (
@@ -101,21 +120,7 @@ export const FieldTypeFilter = memo(function FieldTypeFilter({
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-        {onCollapse && (
-          <SimpleTooltip content={t('sql_vq_collapse_fields')} side='bottom'>
-            <Button
-              type='button'
-              variant='ghost'
-              size='icon-sm'
-              data-sidebar-collapse
-              className='size-6 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-              aria-label={t('sql_vq_collapse_fields')}
-              onClick={onCollapse}
-            >
-              <PanelLeftClose className='size-3.5 shrink-0' strokeWidth={1.6} />
-            </Button>
-          </SimpleTooltip>
-        )}
+        {onCollapse && <SidebarCollapseButton onCollapse={onCollapse} />}
       </div>
     </header>
   )

@@ -33,7 +33,7 @@ export const ChartRowLimit = memo(function ChartRowLimit({
           min={1}
           max={max}
           step={1}
-          className='h-7 w-[4.25rem] bg-muted/65 px-2 text-xs tabular-nums hover:bg-muted focus-visible:bg-card dark:bg-muted/40 dark:hover:bg-muted/70 md:text-xs'
+          className='h-7 w-[4.25rem] bg-muted/65 px-2 text-xs text-foreground tabular-nums hover:bg-muted focus-visible:bg-card dark:bg-muted/40 dark:hover:bg-muted/70 dark:focus-visible:bg-card md:text-xs'
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
               e.preventDefault()

@@ -486,6 +486,7 @@ export function useFieldSidebarState(fields: SourceField[]) {
     sidebarHeader,
     sidebarCollapsed,
     setSidebarCollapsed,
+    collapseSidebar: handleCollapseSidebar,
   }
 }
 

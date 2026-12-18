@@ -53,7 +53,7 @@ export const DetailModeControl = memo(function DetailModeControl({
               <div className='space-y-1'>
                 <div>{t('sql_vq_detail_help')}</div>
                 {blocked && (
-                  <div className='border-t border-background/15 pt-1 font-medium text-amber-300 dark:text-amber-700'>
+                  <div className='border-t border-white/15 pt-1 font-medium text-amber-300'>
                     {t('sql_vq_detail_blocked')}
                   </div>
                 )}

@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 
 import { Button } from '../components/ui/button'
 import { PopoverTrigger } from '../components/ui/popover'
@@ -23,9 +23,17 @@ export interface FilterGroupChipProps<TGroup extends FilterTreeGroup = FilterTre
   open?: boolean
   onOpenChange?: (open: boolean) => void
   onChange: (nextGroup: TGroup) => void
-  onRemove: () => void
+  /** Optional remove callback; when omitted, the chip's remove button is hidden. */
+  onRemove?: () => void
   onEmptyClose?: () => void
   onExpandToDialog?: (draftGroup: TGroup) => void
+  /** Allow adding or removing clauses inside the group popover (defaults to true). */
+  allowAddRemove?: boolean
+  /** Visual surface variant matching edit shelf or preview bar filter chips. */
+  variant?: 'shelf' | 'preview'
+  /** Optional custom tooltip content (e.g. full filter logic with this group highlighted). */
+  tooltipContent?: ReactNode
+  tooltipSide?: 'top' | 'bottom'
   maxDepth?: number
   className?: string
 }
@@ -41,6 +49,10 @@ function FilterGroupChipImpl<TGroup extends FilterTreeGroup = FilterTreeGroup>({
   onRemove,
   onEmptyClose,
   onExpandToDialog,
+  allowAddRemove = true,
+  variant = 'shelf',
+  tooltipContent,
+  tooltipSide = 'top',
   maxDepth = 3,
   className,
 }: FilterGroupChipProps<TGroup>) {
@@ -69,12 +81,22 @@ function FilterGroupChipImpl<TGroup extends FilterTreeGroup = FilterTreeGroup>({
 
   const summary = useMemo(() => formatFilterGroupSummary(group, fieldsById, t), [group, fieldsById, t])
   const tone = logicTone[group.op]
+  const surfaceClass =
+    variant === 'preview'
+      ? 'bg-muted/70 text-foreground transition-colors hover:bg-accent dark:bg-secondary/90 dark:hover:bg-accent'
+      : 'bg-card ring-1 ring-black/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:bg-accent/70 hover:ring-black/[0.18] dark:bg-secondary/90 dark:ring-white/[0.1] dark:shadow-none dark:hover:bg-accent dark:hover:ring-white/[0.18]'
 
   return (
     <div
       data-slot='filter-group-chip'
       data-group-id={group.id}
-      className={cn(shelfChipClass.container, tone.groupChip, open && 'ring-1 ring-ring/60', className)}
+      className={cn(
+        shelfChipClass.container,
+        !onRemove && 'pr-0',
+        surfaceClass,
+        open && (variant === 'preview' ? 'bg-accent ring-1 ring-ring/50' : 'ring-ring/60 dark:ring-ring/60'),
+        className,
+      )}
     >
       <FilterGroupPopover
         open={open}
@@ -86,6 +108,7 @@ function FilterGroupChipImpl<TGroup extends FilterTreeGroup = FilterTreeGroup>({
         onChange={onChange}
         onEmptyClose={onEmptyClose}
         onExpandToDialog={onExpandToDialog}
+        allowAddRemove={allowAddRemove}
         maxDepth={maxDepth}
       >
         {/* Keep Tooltip always controlled and tree invariant so PopoverTrigger never unmounts */}
@@ -99,7 +122,7 @@ function FilterGroupChipImpl<TGroup extends FilterTreeGroup = FilterTreeGroup>({
                 data-slot='filter-group-chip-trigger'
                 aria-label={`${t('sql_vq_filter_group')} (${group.op.toUpperCase()}) · ${summary}`}
                 aria-haspopup='dialog'
-                className={cn(shelfChipClass.groupTrigger, 'max-w-64')}
+                className={cn(shelfChipClass.groupTrigger, !onRemove && 'pr-2.5', 'max-w-64')}
               >
                 <span
                   className={cn(
@@ -113,23 +136,35 @@ function FilterGroupChipImpl<TGroup extends FilterTreeGroup = FilterTreeGroup>({
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
-          <TooltipContent className='max-w-md px-3 py-2 text-left text-pretty'>
-            <FilterExpressionPreview value={group} fieldsById={fieldsById} variant='tooltip' />
+          <TooltipContent
+            side={tooltipSide}
+            className='max-w-[min(40rem,calc(100vw-2rem))] px-3.5 py-2.5 text-left text-pretty'
+          >
+            {tooltipContent ?? (
+              <FilterExpressionPreview
+                value={group}
+                fieldsById={fieldsById}
+                variant='tooltip'
+                label={t(`sql_vq_${role}`)}
+              />
+            )}
           </TooltipContent>
         </Tooltip>
       </FilterGroupPopover>
 
-      <Button
-        type='button'
-        variant='ghost'
-        size='icon-sm'
-        className={shelfChipClass.removeButton}
-        data-drag-action
-        aria-label={t('sql_vq_remove', { name: summary })}
-        onClick={onRemove}
-      >
-        <X className='size-3' strokeWidth={1.5} />
-      </Button>
+      {onRemove && (
+        <Button
+          type='button'
+          variant='ghost'
+          size='icon-sm'
+          className={shelfChipClass.removeButton}
+          data-drag-action
+          aria-label={t('sql_vq_remove', { name: summary })}
+          onClick={onRemove}
+        >
+          <X className='size-3' strokeWidth={1.5} />
+        </Button>
+      )}
     </div>
   )
 }
