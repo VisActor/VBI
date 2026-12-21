@@ -8,9 +8,9 @@ export interface AnimationEffectConfig {
   enable?: boolean
   /** @description 当前阶段使用的动画效果列表；更新阶段省略时使用默认补间 */
   effects?: string[]
-  /** @description 动画缓动函数 */
+  /** @description 动画缓动函数；数据更新阶段默认 cubicOut */
   ease?: string
-  /** @description 动画时长，单位为毫秒；数据更新阶段默认 1000 毫秒，0 表示立即完成 */
+  /** @description 动画时长，单位为毫秒；数据更新阶段默认 300 毫秒，0 表示立即完成 */
   duration?: number
   /** @description 动画高亮或氛围颜色 */
   color?: string

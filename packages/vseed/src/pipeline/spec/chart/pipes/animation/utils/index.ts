@@ -2,6 +2,8 @@ import { VScreenAnimationType, type AnimationEffect, type AnimationEffectConfig 
 export { atmospherePoint, getFinalAttribute } from './pointAtmosphere'
 
 export const EFFECT_NONE = VScreenAnimationType.none
+export const DEFAULT_UPDATE_DURATION = 300
+export const DEFAULT_UPDATE_EASING = 'cubicOut'
 
 /**
  * @description 获取配置中的首个动画效果；未配置时返回 none。

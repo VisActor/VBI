@@ -4,7 +4,7 @@ import {
   type PieLikeLoopConfig,
   type PieLikeUpdateConfig,
 } from './types'
-import { allowAnimation, getPrimaryEffect } from './utils'
+import { allowAnimation, DEFAULT_UPDATE_DURATION, DEFAULT_UPDATE_EASING, getPrimaryEffect } from './utils'
 import { radialPie, scalePie } from './utils/pie'
 
 /**
@@ -69,16 +69,17 @@ export const pieUpdate = (config: PieLikeUpdateConfig | undefined) => {
   }
 
   const { ease, duration } = config
-  const durationMs = duration ?? 1000
+  const durationMs = duration ?? DEFAULT_UPDATE_DURATION
+  const easing = ease ?? DEFAULT_UPDATE_EASING
 
   // 用默认的补间效果即可
   return {
     pie: {
-      easing: ease,
+      easing,
       duration: durationMs,
     },
     rose: {
-      easing: ease,
+      easing,
       duration: durationMs,
     },
   }
@@ -99,7 +100,8 @@ export const pieEnter = (config: PieLikeUpdateConfig | undefined, atmosphereConf
     return false
   }
   const { ease, duration } = config
-  const durationMs = duration ?? 1000
+  const durationMs = duration ?? DEFAULT_UPDATE_DURATION
+  const easing = ease ?? DEFAULT_UPDATE_EASING
   // 当normal动画存在且为radius时:
   // 玫瑰图enter不能用默认, 这样会和normal动画的radius视觉通道冲突
   let configByType = {}
@@ -110,12 +112,12 @@ export const pieEnter = (config: PieLikeUpdateConfig | undefined, atmosphereConf
   }
   return {
     pie: {
-      easing: ease,
+      easing,
       duration: durationMs,
     },
     rose: {
       ...configByType,
-      easing: ease,
+      easing,
       duration: durationMs,
     },
   }

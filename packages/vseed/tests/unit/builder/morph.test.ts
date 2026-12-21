@@ -94,7 +94,7 @@ describe('default native morph phases', () => {
     expect(resolveSize({}, { attribute: { size: 0 } })).toBe(0)
     expect(resolveSize({}, {})).toBeUndefined()
     expect(resolveSize({})).toBeUndefined()
-    expect(spec.animationUpdate.point.duration).toBe(1000)
+    expect(spec.animationUpdate.point).toMatchObject({ duration: 300, easing: 'cubicOut' })
   })
 
   test.each([undefined, { enable: false }])('line loop retains timing and stroke when appear=%j', (appear) => {

@@ -1667,7 +1667,7 @@ brush的类型
 **Type:** `string | undefined`
 
 :::note{title=描述}
-动画缓动函数
+动画缓动函数；数据更新阶段默认 cubicOut
 
 :::
 
@@ -1676,7 +1676,7 @@ brush的类型
 **Type:** `number | undefined`
 
 :::note{title=描述}
-动画时长，单位为毫秒；数据更新阶段默认 1000 毫秒，0 表示立即完成
+动画时长，单位为毫秒；数据更新阶段默认 300 毫秒，0 表示立即完成
 
 :::
 
@@ -1722,7 +1722,7 @@ brush的类型
 **Type:** `string | undefined`
 
 :::note{title=描述}
-动画缓动函数
+动画缓动函数；数据更新阶段默认 cubicOut
 
 :::
 
@@ -1731,7 +1731,7 @@ brush的类型
 **Type:** `number | undefined`
 
 :::note{title=描述}
-动画时长，单位为毫秒；数据更新阶段默认 1000 毫秒，0 表示立即完成
+动画时长，单位为毫秒；数据更新阶段默认 300 毫秒，0 表示立即完成
 
 :::
 
@@ -1805,7 +1805,7 @@ brush的类型
 **Type:** `string | undefined`
 
 :::note{title=描述}
-动画缓动函数
+动画缓动函数；数据更新阶段默认 cubicOut
 
 :::
 
@@ -1814,7 +1814,7 @@ brush的类型
 **Type:** `number | undefined`
 
 :::note{title=描述}
-动画时长，单位为毫秒；数据更新阶段默认 1000 毫秒，0 表示立即完成
+动画时长，单位为毫秒；数据更新阶段默认 300 毫秒，0 表示立即完成
 
 :::
 

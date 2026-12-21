@@ -1,5 +1,12 @@
 import type { RadarAppearConfig, RadarLoopConfig, RadarUpdateConfig } from './types'
-import { allowAnimation, EFFECT_NONE, getPrimaryEffect, atmospherePoint } from './utils'
+import {
+  allowAnimation,
+  atmospherePoint,
+  DEFAULT_UPDATE_DURATION,
+  DEFAULT_UPDATE_EASING,
+  EFFECT_NONE,
+  getPrimaryEffect,
+} from './utils'
 
 /**
  * 雷达图 入场动画
@@ -67,5 +74,5 @@ export const radarUpdate = (config: RadarUpdateConfig | undefined) => {
   if (!config?.enable) {
     return false
   }
-  return { duration: config.duration ?? 1000, easing: config?.ease }
+  return { duration: config.duration ?? DEFAULT_UPDATE_DURATION, easing: config.ease ?? DEFAULT_UPDATE_EASING }
 }
