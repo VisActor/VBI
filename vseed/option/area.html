@@ -6,12 +6,12 @@
 <script>{;var defaultLang = "zh-CN", langs = ["zh-CN","en-US"];if (!/bot|spider|crawl|lighthouse/i.test(window.navigator.userAgent)) {;var firstVisitKey = 'rspress-visited', visited = localStorage.getItem(firstVisitKey);if (!visited) {;localStorage.setItem(firstVisitKey, '1');var targetLang = window.navigator.language.split('-')[0], { pathname, search } = window.location, base = "/VBI", cleanPathname = pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname, pathSegments = cleanPathname.split('/').filter(Boolean), currentLang = langs.includes(pathSegments[0]) ? pathSegments[0] : defaultLang;if (langs.includes(targetLang) && targetLang !== currentLang) {;var newPathSegments = pathSegments.slice();if (targetLang === defaultLang) {;newPathSegments.splice(0, 1);} else if (currentLang === defaultLang) {;newPathSegments.splice(0, 0, targetLang);} else {;newPathSegments[0] = targetLang;};;var newPathname = '/' + newPathSegments.join('/'), trailingSlash = newPathname !== '/' && cleanPathname.endsWith('/') ? '/' : '';window.location['replace'](base + newPathname + trailingSlash + search);};};};}</script>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="https://visactor.github.io/VBI/static/css/styles.f82dea4d2e.css" rel="stylesheet">
-<link rel="preload" href="https://visactor.github.io/VBI/static/js/async/route-8b679df35a30.bcca29f1e5.js" as="script">
+<link rel="preload" href="https://visactor.github.io/VBI/static/js/async/route-8b679df35a30.5f89db4109.js" as="script">
 <script defer src="https://visactor.github.io/VBI/static/js/styles.c67cbe443d.js"></script>
 <script defer src="https://visactor.github.io/VBI/static/js/lib-router.d847a6d36a.js"></script>
 <script defer src="https://visactor.github.io/VBI/static/js/lib-react.81a8adcf4f.js"></script>
 <script defer src="https://visactor.github.io/VBI/static/js/e.0758c907b7.js"></script>
-<script defer src="https://visactor.github.io/VBI/static/js/index.098eaa217a.js"></script>
+<script defer src="https://visactor.github.io/VBI/static/js/index.7a5f0d2a5f.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.0.22">
 <link rel="alternate" hreflang="zh-CN" href="/VBI/vseed/option/area.html">
@@ -692,11 +692,11 @@ brush的类型</p><p>定义刷选框的形状和刷选方向</p><p>- <code>rect<
 <h5 class="rp-toc-include" id="ease"><a href="#ease" class="rp-header-anchor rp-link" aria-hidden="true">#</a>ease</h5>
 <p><strong>Type:</strong> <code>string | undefined</code></p>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">描述</div><div class="rp-callout__content"><p>
-动画缓动函数</p></div></div>
+动画缓动函数；数据更新阶段默认 cubicOut</p></div></div>
 <h5 class="rp-toc-include" id="duration"><a href="#duration" class="rp-header-anchor rp-link" aria-hidden="true">#</a>duration</h5>
 <p><strong>Type:</strong> <code>number | undefined</code></p>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">描述</div><div class="rp-callout__content"><p>
-动画时长，单位为毫秒；数据更新阶段默认 1000 毫秒，0 表示立即完成</p></div></div>
+动画时长，单位为毫秒；数据更新阶段默认 300 毫秒，0 表示立即完成</p></div></div>
 <h5 class="rp-toc-include" id="color-1"><a href="#color-1" class="rp-header-anchor rp-link" aria-hidden="true">#</a>color</h5>
 <p><strong>Type:</strong> <code>string | undefined</code></p>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">描述</div><div class="rp-callout__content"><p>
@@ -716,11 +716,11 @@ brush的类型</p><p>定义刷选框的形状和刷选方向</p><p>- <code>rect<
 <h5 class="rp-toc-include" id="ease-1"><a href="#ease-1" class="rp-header-anchor rp-link" aria-hidden="true">#</a>ease</h5>
 <p><strong>Type:</strong> <code>string | undefined</code></p>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">描述</div><div class="rp-callout__content"><p>
-动画缓动函数</p></div></div>
+动画缓动函数；数据更新阶段默认 cubicOut</p></div></div>
 <h5 class="rp-toc-include" id="duration-1"><a href="#duration-1" class="rp-header-anchor rp-link" aria-hidden="true">#</a>duration</h5>
 <p><strong>Type:</strong> <code>number | undefined</code></p>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">描述</div><div class="rp-callout__content"><p>
-动画时长，单位为毫秒；数据更新阶段默认 1000 毫秒，0 表示立即完成</p></div></div>
+动画时长，单位为毫秒；数据更新阶段默认 300 毫秒，0 表示立即完成</p></div></div>
 <h5 class="rp-toc-include" id="color-2"><a href="#color-2" class="rp-header-anchor rp-link" aria-hidden="true">#</a>color</h5>
 <p><strong>Type:</strong> <code>string | undefined</code></p>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">描述</div><div class="rp-callout__content"><p>
@@ -752,11 +752,11 @@ brush的类型</p><p>定义刷选框的形状和刷选方向</p><p>- <code>rect<
 <h6 class="rp-toc-include" id="ease-2"><a href="#ease-2" class="rp-header-anchor rp-link" aria-hidden="true">#</a>ease</h6>
 <p><strong>Type:</strong> <code>string | undefined</code></p>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">描述</div><div class="rp-callout__content"><p>
-动画缓动函数</p></div></div>
+动画缓动函数；数据更新阶段默认 cubicOut</p></div></div>
 <h6 class="rp-toc-include" id="duration-2"><a href="#duration-2" class="rp-header-anchor rp-link" aria-hidden="true">#</a>duration</h6>
 <p><strong>Type:</strong> <code>number | undefined</code></p>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">描述</div><div class="rp-callout__content"><p>
-动画时长，单位为毫秒；数据更新阶段默认 1000 毫秒，0 表示立即完成</p></div></div>
+动画时长，单位为毫秒；数据更新阶段默认 300 毫秒，0 表示立即完成</p></div></div>
 <h6 class="rp-toc-include" id="color-3"><a href="#color-3" class="rp-header-anchor rp-link" aria-hidden="true">#</a>color</h6>
 <p><strong>Type:</strong> <code>string | undefined</code></p>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">描述</div><div class="rp-callout__content"><p>
