@@ -1,6 +1,6 @@
 import type { LineAreaAppearConfig, LineAreaLoopConfig, LineAreaUpdateConfig } from './types'
 import { VScreenAnimationType } from './types'
-import { allowLineOrAreaAnimation, atmospherePoint } from './utils'
+import { allowLineOrAreaAnimation, atmospherePoint, DEFAULT_UPDATE_DURATION, DEFAULT_UPDATE_EASING } from './utils'
 import { transform2VChartColor } from './utils/bar'
 import { clipInLine, growthTopLine, growthTopPoint } from './utils/lineOrArea'
 import { StreamLight } from '@visactor/vchart'
@@ -159,20 +159,21 @@ export const lineOrAreaUpdate = (config: LineAreaUpdateConfig | undefined) => {
     return false
   }
   const { ease, duration } = config
-  const durationMs = duration ?? 1000
+  const durationMs = duration ?? DEFAULT_UPDATE_DURATION
+  const easing = ease ?? DEFAULT_UPDATE_EASING
 
   // 用图表库默认的补间效果
   return {
     line: {
-      easing: ease,
+      easing,
       duration: durationMs,
     },
     area: {
-      easing: ease,
+      easing,
       duration: durationMs,
     },
     point: {
-      easing: ease,
+      easing,
       duration: durationMs,
     },
   }

@@ -1,7 +1,7 @@
 import { StreamLight } from '@visactor/vchart'
 import type { BarLikeAppearConfig, BarLikeLoopConfig, BarLikeUpdateConfig } from './types'
 import { VScreenAnimationType } from './types'
-import { allowAnimation, getPrimaryEffect } from './utils'
+import { allowAnimation, DEFAULT_UPDATE_DURATION, DEFAULT_UPDATE_EASING, getPrimaryEffect } from './utils'
 import {
   fadeInBar,
   getGroupCountFromSpec,
@@ -57,7 +57,13 @@ export const barUpdate = (
   if (!config?.enable) return false
   const effect = getPrimaryEffect(config)
   const configByType = effect === VScreenAnimationType.moveIn ? moveInBar(direction, spec, true) : {}
-  return { bar: { ...configByType, easing: config?.ease, duration: config?.duration ?? 1000 } }
+  return {
+    bar: {
+      ...configByType,
+      easing: config.ease ?? DEFAULT_UPDATE_EASING,
+      duration: config.duration ?? DEFAULT_UPDATE_DURATION,
+    },
+  }
 }
 
 /**
@@ -143,5 +149,11 @@ export const barLoop = (
 export const barExit = (config: BarLikeUpdateConfig | undefined, direction: 'horizontal' | 'vertical') => {
   if (!config?.enable) return false
   const motion = getPrimaryEffect(config) === VScreenAnimationType.moveIn ? moveOutBar(direction) : {}
-  return { bar: { ...motion, duration: config.duration ?? 1000, easing: config.ease } }
+  return {
+    bar: {
+      ...motion,
+      duration: config.duration ?? DEFAULT_UPDATE_DURATION,
+      easing: config.ease ?? DEFAULT_UPDATE_EASING,
+    },
+  }
 }

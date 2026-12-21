@@ -33,11 +33,11 @@ const seed = (chartType: string, animation: object): VSeed =>
   }) as VSeed
 
 describe('composed data update animations', () => {
-  test.each(families)('%s defaults data enter, update and exit to 1000 milliseconds', (type, marks) => {
+  test.each(families)('%s defaults data enter, update and exit to 300 milliseconds with cubicOut easing', (type, marks) => {
     const spec = Builder.from(seed(type, { enable: true, params: { update: { enable: true } } })).build<any>()
     for (const stage of ['animationEnter', 'animationUpdate', 'animationExit']) {
       for (const timing of marks.length ? marks.map((mark) => spec[stage][mark]) : [spec[stage]]) {
-        expect(timing.duration).toBe(1000)
+        expect(timing).toMatchObject({ duration: 300, easing: 'cubicOut' })
       }
     }
   })
@@ -98,15 +98,15 @@ describe('composed data update animations', () => {
     expect(Builder.from(seed('pie', animation)).build<any>().animationAppear.preset).toBeUndefined()
   })
 
-  test('default updates take 1000 milliseconds and pie enter retains loop compatibility', () => {
+  test('default updates take 300 milliseconds with cubicOut and pie enter retains loop compatibility', () => {
     const spec = Builder.from(
       seed('donut', {
         enable: true,
         params: { update: { enable: true }, loop: { enable: true, loop: { effects: ['enlarge'] } } },
       }),
     ).build<any>()
-    expect(spec.animationEnter.rose).toMatchObject({ type: 'fadeIn', duration: 1000 })
-    expect(spec.animationExit.pie.duration).toBe(1000)
+    expect(spec.animationEnter.rose).toMatchObject({ type: 'fadeIn', duration: 300, easing: 'cubicOut' })
+    expect(spec.animationExit.pie).toMatchObject({ duration: 300, easing: 'cubicOut' })
   })
 })
 

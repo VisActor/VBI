@@ -1,5 +1,12 @@
 import type { ScatterAppearConfig, ScatterLoopConfig, ScatterUpdateConfig } from './types'
-import { allowAnimation, EFFECT_NONE, getPrimaryEffect, atmospherePoint } from './utils'
+import {
+  allowAnimation,
+  atmospherePoint,
+  DEFAULT_UPDATE_DURATION,
+  DEFAULT_UPDATE_EASING,
+  EFFECT_NONE,
+  getPrimaryEffect,
+} from './utils'
 import { flyInScatter, scaleInScatter } from './utils/scatter'
 
 /**
@@ -80,5 +87,10 @@ export const scatterUpdate = (config: ScatterUpdateConfig | undefined) => {
   if (!config?.enable) {
     return false
   }
-  return { point: { duration: config.duration ?? 1000, easing: config?.ease } }
+  return {
+    point: {
+      duration: config.duration ?? DEFAULT_UPDATE_DURATION,
+      easing: config.ease ?? DEFAULT_UPDATE_EASING,
+    },
+  }
 }

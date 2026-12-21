@@ -20,7 +20,7 @@ animation: {
 }
 ```
 
-`duration` 的单位是**毫秒**，更新阶段省略时默认 1000 毫秒，`0` 表示立即完成。`update.enable: false` 同时关闭数据进入、更新和退出动画；`animation.enable: false` 关闭全部阶段。
+`duration` 的单位是**毫秒**，更新阶段省略时默认 300 毫秒（默认缓动 `cubicOut`），`0` 表示立即完成。`update.enable: false` 同时关闭数据进入、更新和退出动画；`animation.enable: false` 关闭全部阶段。
 
 柱图的 `moveIn` 更新效果会在退出时使用相反方向，并继承相同的时长与缓动。宿主可读取 `prefers-reduced-motion` 后设置 `animation.enable`，VSeed 本身不依赖浏览器环境。
 
