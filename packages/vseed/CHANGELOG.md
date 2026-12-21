@@ -1,5 +1,11 @@
 # @visactor/vseed
 
+## 0.10.1
+
+### Patch Changes
+
+- e1d4a0d: fix(vseed): change default data update, enter, and exit animation duration to 300ms with `cubicOut` easing across chart families
+
 ## 0.10.0
 
 ### Minor Changes
