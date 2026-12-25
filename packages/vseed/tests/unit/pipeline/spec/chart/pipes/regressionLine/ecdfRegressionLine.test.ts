@@ -1,20 +1,18 @@
 import { ecdfRegressionLine } from 'src/pipeline/spec/chart/pipes/regressionLine/ecdfRegressionLine'
 import type { SpecPipelineContext, AdvancedVSeed } from 'src/types'
-import { vi } from 'vitest'
+import * as actualVUtils from '@visactor/vutils' with { rstest: 'importActual' }
+import { rs } from '@rstest/core'
 
 // Mock @visactor/vutils ecdf function
-vi.mock('@visactor/vutils', async () => {
-  const actual = await vi.importActual('@visactor/vutils')
-  return {
-    ...actual,
-    ecdf: vi.fn().mockReturnValue({
-      evaluateGrid: vi.fn().mockReturnValue([
-        { x: 10, y: 0.1 },
-        { x: 20, y: 0.2 },
-      ]),
-    }),
-  }
-})
+rs.mock('@visactor/vutils', () => ({
+  ...actualVUtils,
+  ecdf: rs.fn().mockReturnValue({
+    evaluateGrid: rs.fn().mockReturnValue([
+      { x: 10, y: 0.1 },
+      { x: 20, y: 0.2 },
+    ]),
+  }),
+}))
 
 describe('ecdfRegressionLine pipe', () => {
   const mockContext = {
@@ -123,14 +121,14 @@ describe('ecdfRegressionLine pipe', () => {
     
     // Mock vchart context for data callback
     const mockScaleY = {
-        range: vi.fn().mockReturnValue([0, 100])
+        range: rs.fn().mockReturnValue([0, 100])
     }
     const mockSeries = {
         type: 'bar',
         fieldX: ['x'],
         getYAxisHelper: () => ({ getScale: () => mockScaleY }),
         getViewData: () => ({ latestData: [{ x: 10 }] }),
-        dataToPositionX: vi.fn().mockReturnValue(50),
+        dataToPositionX: rs.fn().mockReturnValue(50),
         getOption: () => ({ globalScale: { getScale: () => ({ scale: () => 'red' }) } }),
         getSeriesKeys: () => ['group1']
     }

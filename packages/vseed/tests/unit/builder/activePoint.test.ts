@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test } from '@rstest/core'
 import type { ICommonChartSpec, ILineChartSpec } from '@visactor/vchart'
 import { Builder } from 'src/builder'
 import { registerAll } from 'src/builder/register/all'

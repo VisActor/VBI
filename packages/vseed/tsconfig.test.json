@@ -3,7 +3,7 @@
   "include": ["src", "tests/**/*", "tests/**/*.json"],
   "compilerOptions": {
     "rootDir": ".",
-    "types": ["node", "vitest/globals"],
+    "types": ["node", "@rstest/core/globals"],
     "paths": {
       "@visactor/vseed": ["./src"]
     }

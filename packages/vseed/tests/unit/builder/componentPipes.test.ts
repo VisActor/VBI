@@ -1,4 +1,4 @@
-import { beforeAll, expect, test } from 'vitest'
+import { beforeAll, expect, test } from '@rstest/core'
 import { Builder, registerAll } from 'src/builder'
 import { DATUM_HIDE_KEY } from 'src/pipeline/utils/constant'
 import type { SpecPipelineContext, VSeed } from 'src/types'

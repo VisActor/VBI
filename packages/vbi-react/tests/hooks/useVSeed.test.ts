@@ -1,3 +1,4 @@
+import { rs } from '@rstest/core'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { VBIQueryResult } from '@visactor/vbi'
 
@@ -81,5 +82,52 @@ describe('useVSeed', () => {
 
     expect(result.current.vseed?.dataset).toEqual([{ value: 2 }])
     expect(result.current.vseed?.chartType).toBe('line')
+  })
+
+  it('debounces updates, supports manual refetch, and handles build errors', async () => {
+    let callCount = 0
+    const onError = rs.fn()
+    const builder = createTestBuilder({
+      query: async () => {
+        callCount += 1
+        if (callCount === 2) {
+          throw new Error('query failed')
+        }
+        if (callCount === 3) {
+          throw 'non-error failure'
+        }
+        if (callCount === 4) {
+          const abortError = new Error('aborted')
+          abortError.name = 'AbortError'
+          throw abortError
+        }
+        return { dataset: [{ value: callCount }] }
+      },
+    })
+
+    const { result } = renderHook(() => useVSeed(builder, { debounce: 15, onError }))
+
+    await waitFor(() => {
+      expect(result.current.vseed?.dataset).toEqual([{ value: 1 }])
+    })
+
+    act(() => {
+      builder.chartType.changeChartType('bar')
+    })
+
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe('query failed')
+    })
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'query failed' }))
+
+    await act(async () => {
+      await result.current.refetch()
+    })
+    expect(result.current.error?.message).toBe('Failed to build VSeed')
+
+    await act(async () => {
+      await result.current.refetch()
+    })
+    expect(result.current.error).toBeNull()
   })
 })

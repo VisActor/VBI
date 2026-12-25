@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test } from '@rstest/core'
 import { generateAnnotationPointPipe } from 'src/pipeline/spec/chart/pipes/annotation/annotationPointCommon'
 import type { SpecPipelineContext } from 'src/types'
 

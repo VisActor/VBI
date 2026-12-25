@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll } from 'vitest';
+import { describe, test, expect, beforeAll } from '@rstest/core';
 import { VSeedBuilder,  } from 'src/types/builder/builder';
 import { Builder } from 'src/builder';
 import { registerAll } from 'src/builder/register/all';

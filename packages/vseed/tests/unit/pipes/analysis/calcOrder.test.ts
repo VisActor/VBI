@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { calcOrder } from 'src/pipeline/advanced/chart/pipes/analysis/common'
 import type { Sort } from 'src/types'
 

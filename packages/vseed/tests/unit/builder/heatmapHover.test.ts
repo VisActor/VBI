@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test } from '@rstest/core'
 import { Builder, registerAll } from 'src/builder'
 import standard from '../../integrations/heatmap/chartType/standard.json'
 import pivot from '../../integrations/heatmap/pivotGrid/pivotBasic.json'

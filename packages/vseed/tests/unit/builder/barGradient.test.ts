@@ -116,7 +116,7 @@ test.each(['column', 'bar'] as const)('%s inherits continuous color values', (ch
   )
   const advanced = builder.buildAdvanced()!
   const spec = builder.buildSpec<any>(advanced)
-  const scale = vi.fn(() => 'red')
+  const scale = rs.fn(() => 'red')
   const datum = advanced.dataset[0]
   expect(spec.color.type).toBe('linear')
   expect(spec.bar.style.fill(datum, { globalScale: scale }).stops).toEqual([
@@ -188,7 +188,7 @@ test.each(['column', 'area'] as const)(
     )
     const advanced = builder.buildAdvanced()!
     const spec = builder.buildSpec<any>(advanced)
-    const scale = vi.fn(() => '#ff0000')
+    const scale = rs.fn(() => '#ff0000')
     const datum = spec.series[0].data.values[0]
     const fill = spec.series[0][chartType === 'column' ? 'bar' : 'area'].style.fill(datum, { globalScale: scale })
     expect(fill.stops[1].color).toBe('#ff0000')

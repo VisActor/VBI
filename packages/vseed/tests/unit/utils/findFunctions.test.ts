@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { findMeasureById, findFirstMeasure, findAllMeasures } from 'src/pipeline/utils/measures/find'
 import type { MeasureTree } from 'src/types'
 

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from '@rstest/core'
 
 const testDir = path.dirname(fileURLToPath(import.meta.url))
 const esmEntry = path.resolve(testDir, '../../../dist/esm/index.js')

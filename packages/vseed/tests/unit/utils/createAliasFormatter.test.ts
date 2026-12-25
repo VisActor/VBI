@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test } from '@rstest/core'
 import { createAliasFormatter } from 'src/pipeline/utils/format/createAliasFormatter'
 
 test('identity aliases do not allocate a formatter', () => {

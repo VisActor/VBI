@@ -3,7 +3,7 @@
  * @description 测试核心的安全检查逻辑（不依赖 Worker）
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { validateCodeSafety } from '../../../src/pipeline/utils/sandbox/execute'
 
 describe('安全验证 - 代码检查', () => {

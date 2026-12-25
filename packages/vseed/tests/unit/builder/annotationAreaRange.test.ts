@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test } from '@rstest/core'
 import type { ICartesianSeries, ILineChartSpec } from '@visactor/vchart'
 import { AxisBoundaryEnum, Builder, registerAll, zAnnotationArea } from '@visactor/vseed'
 import type { AnnotationArea, AnnotationAreaRange, Datum, VSeed } from '@visactor/vseed'

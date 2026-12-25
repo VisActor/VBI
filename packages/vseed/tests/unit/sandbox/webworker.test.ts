@@ -3,7 +3,7 @@
  * @description 包含安全性测试和功能测试
  */
 
-import { describe, test, expect, beforeAll, afterAll } from 'vitest'
+import { describe, test, expect, beforeAll, afterAll } from '@rstest/core'
 import {
   validateCodeSafety,
   executeFilterCode,
@@ -22,7 +22,7 @@ const sampleData = [
 
 describe('Enhanced Secure Code Executor', () => {
   beforeAll(async () => {
-    // 预热 Worker 池（vite.setup.ts 中已经 mock 了 Worker）
+    // 预热 Worker 池（rstest.setup.ts 中已经 mock 了 Worker）
     await initializeWorkerPool()
   })
 

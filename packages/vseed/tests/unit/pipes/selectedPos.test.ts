@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll } from '@rstest/core'
 import { Builder, registerAll } from 'src/builder'
 import type { VSeed } from 'src/types'
 

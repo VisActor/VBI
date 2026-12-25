@@ -3,7 +3,7 @@
  * @description 测试工具函数的纯逻辑（不依赖 Worker）
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { BUILTIN_UTILS_SOURCE } from '../../../src/pipeline/utils/sandbox/builtin-utils'
 
 describe('内置工具库 - 纯函数逻辑', () => {
