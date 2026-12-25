@@ -1,11 +1,14 @@
 import 'rstest-canvas-mock'
-import { beforeAll, rs } from '@rstest/core'
+import { afterEach, beforeAll, rs } from '@rstest/core'
 import { WorkerMock } from './tests/__mocks__/worker.mock'
 
-beforeAll(async () => {
-  await import('@visactor/vchart')
-  await import('@visactor/vtable')
-}, 30000)
+beforeAll(() => {
+  // rstest-canvas-mock deletes global.jest in afterAll; restore it before each file when reusing workers.
+  ;(globalThis as unknown as { jest: typeof rs }).jest = rs
+  if (typeof window !== 'undefined') {
+    ;(window as unknown as { jest: typeof rs }).jest = rs
+  }
+})
 
 // Mock Web Worker
 beforeAll(() => {
@@ -43,5 +46,11 @@ beforeAll(() => {
       unobserve: rs.fn(),
       disconnect: rs.fn(),
     })) as unknown as typeof ResizeObserver
+  }
+})
+
+afterEach(() => {
+  if (typeof document !== 'undefined') {
+    document.body.innerHTML = ''
   }
 })

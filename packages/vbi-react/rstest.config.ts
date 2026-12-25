@@ -3,6 +3,8 @@ import { defineConfig } from '@rstest/core'
 
 export default defineConfig({
   globals: true,
+  pool: 'threads',
+  isolate: false,
   testEnvironment: 'node',
   include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
   exclude: ['node_modules/**', 'dist/**', '**/*.d.ts'],
