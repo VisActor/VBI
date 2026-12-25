@@ -21,9 +21,14 @@ describe('i18n locales', () => {
       'vi-VN': 'Tổng',
     }
 
-    for (const locale of LOCALES) {
-      intl.setLocale(locale)
-      expect(intl.i18n`总计`).toBe(totalByLocale[locale])
+    const previousLocale = intl.getLocale()
+    try {
+      for (const locale of LOCALES) {
+        intl.setLocale(locale)
+        expect(intl.i18n`总计`).toBe(totalByLocale[locale])
+      }
+    } finally {
+      intl.setLocale(previousLocale)
     }
   })
 })

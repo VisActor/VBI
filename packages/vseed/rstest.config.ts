@@ -1,14 +1,7 @@
 import { defineConfig } from '@rstest/core'
 
-const isolatedMockTests = [
-  'tests/unit/pipeline/spec/chart/pipes/regressionLine/ecdfRegressionLine.test.ts',
-  'tests/unit/pipeline/spec/chart/pipes/regressionLine/kdeRegressionLine.test.ts',
-  'tests/unit/pipeline/spec/table/pipes/cellStyle/cellStyle.test.ts',
-]
-
 const sharedProjectConfig = {
   globals: true,
-  pool: 'threads' as const,
   resolve: {
     // Some visualization dependencies publish bundler-only ESM entry points.
     conditionNames: ['require', 'node', 'default'],
@@ -26,28 +19,20 @@ export default defineConfig(() => {
   const mode = process.env.VSEED_TEST_MODE
 
   return {
+    isolate: false,
     projects: [
       {
         ...sharedProjectConfig,
         name: 'vseed-unit',
         testEnvironment: 'jsdom',
-        isolate: false,
         setupFiles: ['./rstest.setup.ts'],
         include: ['tests/unit/**/*.test.ts'],
-        exclude: ['node_modules/**', 'dist/**', 'docs/**', '**/*.d.ts', ...isolatedMockTests],
-      },
-      {
-        ...sharedProjectConfig,
-        name: 'vseed-isolated',
-        testEnvironment: 'node',
-        isolate: true,
-        include: isolatedMockTests,
+        exclude: ['node_modules/**', 'dist/**', 'docs/**', '**/*.d.ts'],
       },
       {
         ...sharedProjectConfig,
         name: 'vseed-integration',
         testEnvironment: 'node',
-        isolate: false,
         include: ['tests/integrations/**/*.test.ts', 'tests/examples/**/*.test.ts'],
         exclude: ['node_modules/**', 'dist/**', 'docs/**', '**/*.d.ts'],
       },
@@ -60,10 +45,10 @@ export default defineConfig(() => {
       // Rstest 1.0 @rstest/coverage-v8 uses AST-based coverage; keep verified floors.
       thresholds:
         mode === 'unit'
-          ? { statements: 81.2, lines: 82.4, branches: 67.0, functions: 78.1 }
+          ? { statements: 81.3, lines: 82.5, branches: 67.1, functions: 78.2 }
           : mode === 'integration'
             ? undefined
-            : { statements: 87.3, lines: 88.1, branches: 73.2, functions: 85.0 },
+            : { statements: 87.35, lines: 88.2, branches: 73.35, functions: 85.1 },
     },
   }
 })

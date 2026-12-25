@@ -2,7 +2,6 @@ import { defineConfig } from '@rstest/core'
 
 export default defineConfig({
   globals: true,
-  pool: 'threads',
   testEnvironment: 'node',
   setupFiles: ['./tests/rstest.setup.ts'],
   includeSource: ['src/**/*.{js,ts}'],

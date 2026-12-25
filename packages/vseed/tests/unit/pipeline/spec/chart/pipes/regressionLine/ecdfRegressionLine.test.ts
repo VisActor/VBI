@@ -1,18 +1,6 @@
 import { ecdfRegressionLine } from 'src/pipeline/spec/chart/pipes/regressionLine/ecdfRegressionLine'
 import type { SpecPipelineContext, AdvancedVSeed } from 'src/types'
-import * as actualVUtils from '@visactor/vutils' with { rstest: 'importActual' }
 import { rs } from '@rstest/core'
-
-// Mock @visactor/vutils ecdf function
-rs.mock('@visactor/vutils', () => ({
-  ...actualVUtils,
-  ecdf: rs.fn().mockReturnValue({
-    evaluateGrid: rs.fn().mockReturnValue([
-      { x: 10, y: 0.1 },
-      { x: 20, y: 0.2 },
-    ]),
-  }),
-}))
 
 describe('ecdfRegressionLine pipe', () => {
   const mockContext = {
@@ -144,7 +132,8 @@ describe('ecdfRegressionLine pipe', () => {
     const dataResult = dataCallback({}, mockCtx)
     
     expect(dataResult).not.toBeNull()
-    expect(dataResult.linePoints).toHaveLength(2)
+    expect(dataResult.linePoints).toHaveLength(3)
+    expect(dataResult.linePoints.every((point: { x: number; y: number }) => Number.isFinite(point.x) && Number.isFinite(point.y))).toBe(true)
     expect(dataResult.color).toBe('red')
   })
 })

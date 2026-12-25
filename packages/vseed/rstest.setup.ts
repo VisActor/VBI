@@ -1,14 +1,18 @@
 import 'rstest-canvas-mock'
-import { afterEach, beforeAll, rs } from '@rstest/core'
+import { afterAll, afterEach, beforeAll, rs } from '@rstest/core'
 import { WorkerMock } from './tests/__mocks__/worker.mock'
 
-beforeAll(() => {
-  // rstest-canvas-mock deletes global.jest in afterAll; restore it before each file when reusing workers.
+const ensureJestShim = () => {
+  // rstest-canvas-mock deletes global.jest in afterAll; keep it available before top-level imports
+  // (such as @visactor/vchart evaluating isBrowserEnv()) when reusing workers under isolate: false.
   ;(globalThis as unknown as { jest: typeof rs }).jest = rs
   if (typeof window !== 'undefined') {
     ;(window as unknown as { jest: typeof rs }).jest = rs
   }
-})
+}
+
+ensureJestShim()
+afterAll(ensureJestShim)
 
 // Mock Web Worker
 beforeAll(() => {
