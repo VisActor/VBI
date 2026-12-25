@@ -10,11 +10,12 @@ describe('collection hooks', () => {
     const { result } = renderHook(() => useMeasures(builder))
 
     act(() => {
-      result.current.addMeasure('sales', { alias: 'Sales', encoding: 'yAxis' })
+      result.current.addMeasure('sales', { aggregate: { func: 'sum' }, alias: 'Sales', encoding: 'yAxis' })
     })
 
     expect(result.current.measures).toHaveLength(1)
     expect(result.current.measures[0]).toMatchObject({
+      aggregate: { func: 'sum' },
       alias: 'Sales',
       encoding: 'yAxis',
       field: 'sales',
@@ -23,10 +24,18 @@ describe('collection hooks', () => {
     const measureId = result.current.measures[0].id
 
     act(() => {
-      result.current.updateMeasure(measureId, { alias: 'Revenue' })
+      result.current.updateMeasure(measureId, {
+        aggregate: { func: 'avg' },
+        alias: 'Revenue',
+        encoding: 'primaryYAxis',
+      })
     })
 
-    expect(result.current.measures[0].alias).toBe('Revenue')
+    expect(result.current.measures[0]).toMatchObject({
+      aggregate: { func: 'avg' },
+      alias: 'Revenue',
+      encoding: 'primaryYAxis',
+    })
 
     act(() => {
       result.current.removeMeasure(measureId)

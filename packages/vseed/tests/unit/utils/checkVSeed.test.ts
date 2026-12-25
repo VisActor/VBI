@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { checkVSeed } from 'src/pipeline/utils/valid'
 import type { VSeed } from 'src/types'
 

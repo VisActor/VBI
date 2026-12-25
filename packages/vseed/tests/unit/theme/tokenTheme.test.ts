@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test } from '@rstest/core'
 import type { VSeed } from '@visactor/vseed'
 import { Builder, registerTokenTheme, registerTokenThemes } from '@visactor/vseed'
 

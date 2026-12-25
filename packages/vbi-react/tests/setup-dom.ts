@@ -1,6 +1,6 @@
 import { cleanup } from '@testing-library/react'
 import { Window } from 'happy-dom'
-import { afterEach } from 'vitest'
+import { afterEach } from '@rstest/core'
 
 const windowInstance = new Window({
   url: 'http://localhost',

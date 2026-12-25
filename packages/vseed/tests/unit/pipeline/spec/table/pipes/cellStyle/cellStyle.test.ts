@@ -1,18 +1,18 @@
 import { tableBodyCell } from 'src/pipeline/spec/table/pipes/cellStyle/table'
 import { pivotTableBodyCell } from 'src/pipeline/spec/table/pipes/cellStyle/pivot'
 import type { SpecPipelineContext, AdvancedVSeed } from 'src/types'
-import { vi } from 'vitest'
+import { rs } from '@rstest/core'
 
 // Mock selector
-vi.mock('src/dataSelector/selector', () => ({
-  selector: vi.fn().mockReturnValue(true),
-  isFieldSelector: vi.fn().mockReturnValue(false),
+rs.mock('src/dataSelector/selector', () => ({
+  selector: rs.fn().mockReturnValue(true),
+  isFieldSelector: rs.fn().mockReturnValue(false),
 }))
 
 // Mock common
-vi.mock('src/pipeline/spec/table/pipes/cellStyle/common', () => ({
-  pickBodyCellStyle: vi.fn().mockReturnValue({ bgColor: 'red' }),
-  getCellOriginalDataByDatum: vi.fn().mockReturnValue(null)
+rs.mock('src/pipeline/spec/table/pipes/cellStyle/common', () => ({
+  pickBodyCellStyle: rs.fn().mockReturnValue({ bgColor: 'red' }),
+  getCellOriginalDataByDatum: rs.fn().mockReturnValue(null)
 }))
 
 describe('cellStyle pipes', () => {

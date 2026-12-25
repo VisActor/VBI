@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { createFormatterByMeasure } from 'src/pipeline/utils/format/createFormatterByMeasure'
 import type { Measure, NumFormat } from 'src/types'
 

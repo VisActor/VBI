@@ -30,7 +30,7 @@ test('column regression stays finite when the axis has no bandwidth yet', () => 
     expect(result.areaPoints).toHaveLength(4)
     expect(result.linePoints.every(({ x, y }: any) => Number.isFinite(x) && Number.isFinite(y))).toBe(true)
 
-    const getBandwidth = vi.spyOn(helper, 'getBandwidth').mockReturnValue(undefined)
+    const getBandwidth = rs.spyOn(helper, 'getBandwidth').mockReturnValue(undefined)
     const withoutBandwidth = calculate(null, { vchart: chart })
     expect(withoutBandwidth.linePoints[0].x).toBeCloseTo(result.linePoints[0].x - bandwidth / 2)
     expect(withoutBandwidth.areaPoints.every(({ x, y, y1 }: any) => [x, y, y1].every(Number.isFinite))).toBe(true)

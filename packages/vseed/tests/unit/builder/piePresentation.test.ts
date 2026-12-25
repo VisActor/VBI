@@ -84,7 +84,7 @@ describe('pie presentation', () => {
     { startAngle: 0, endAngle: 0 },
     { startAngle: 0, endAngle: 361 },
   ])('rejects invalid geometry %j at the build boundary', (options) => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const log = rs.spyOn(console, 'error').mockImplementation(() => {})
     try {
       expect(() => build(options)).toThrow(/Pie (radii|angle)/)
     } finally {

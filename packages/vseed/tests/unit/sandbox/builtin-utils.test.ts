@@ -3,7 +3,7 @@
  * @description 验证内置工具库的常用功能
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { executeFilterCode } from '../../../src/pipeline/utils/sandbox/execute'
 
 describe('内置工具库 - 数组操作', () => {

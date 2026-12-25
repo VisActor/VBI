@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { buildTree } from 'src/pipeline/spec/chart/pipes/dataset/datasetHierarchy'
 import {
   buildHierarchySankeyNodes,

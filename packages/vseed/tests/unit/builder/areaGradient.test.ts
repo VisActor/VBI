@@ -96,7 +96,7 @@ describe('area gradients', () => {
       const field = linear
         ? advanced.datasetReshapeInfo[0].unfoldInfo.encodingColor
         : advanced.datasetReshapeInfo[0].unfoldInfo.encodingColorId
-      const scale = vi.fn((id: string, value: unknown) =>
+      const scale = rs.fn((id: string, value: unknown) =>
         value === advanced.dataset[0][field] ? '#ff0000' : '#0000ff',
       )
       expect(spec.area.style.fill(advanced.dataset[0], { globalScale: scale }).stops[1].color).toBe('#ff0000')

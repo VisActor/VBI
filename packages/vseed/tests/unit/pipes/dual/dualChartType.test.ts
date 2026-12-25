@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { dualChartType } from 'src/pipeline/spec/chart/pipes/dual/dualChartType'
 import type { SpecPipelineContext, ChartType } from 'src/types'
 import type { ISpec, ISeriesSpec, IBarSeriesSpec } from '@visactor/vchart'

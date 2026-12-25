@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from '@rstest/core'
 import { buildMeasuresForDualAxis } from 'src/pipeline/advanced/chart/pipes/measures/buildMeasuresForDualAxis'
 import type { AdvancedVSeed, VSeed } from 'src/types'
 

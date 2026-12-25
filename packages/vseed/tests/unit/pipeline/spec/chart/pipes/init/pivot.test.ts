@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from '@rstest/core'
 import { Builder, registerAll, type VSeed } from '@visactor/vseed'
 import type { PivotChartConstructorOptions } from '@visactor/vtable'
 import { initPivot } from 'src/pipeline/spec/chart/pipes/init/pivot'

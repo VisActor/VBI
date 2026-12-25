@@ -1,11 +1,11 @@
 import { generateRegressionLinePipe } from 'src/pipeline/spec/chart/pipes/regressionLine/linearRegressionLine'
 import type { SpecPipelineContext, AdvancedVSeed } from 'src/types'
-import { vi } from 'vitest'
+import { rs } from '@rstest/core'
 
 describe('generateRegressionLinePipe', () => {
-  const mockRegressionFunction = vi.fn().mockReturnValue({
-    confidenceInterval: vi.fn().mockReturnValue([]),
-    evaluateGrid: vi.fn().mockReturnValue([]),
+  const mockRegressionFunction = rs.fn().mockReturnValue({
+    confidenceInterval: rs.fn().mockReturnValue([]),
+    evaluateGrid: rs.fn().mockReturnValue([]),
   })
 
   const pipe = generateRegressionLinePipe(

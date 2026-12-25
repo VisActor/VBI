@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test } from '@rstest/core'
 import VChart, { type ICartesianSeries, type IScatterChartSpec, type ISpec } from '@visactor/vchart'
 import { Builder, registerAll } from '@visactor/vseed'
 import type { AnnotationArea, Scatter, VSeed } from '@visactor/vseed'

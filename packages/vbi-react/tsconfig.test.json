@@ -3,7 +3,7 @@
   "include": ["src", "tests/**/*"],
   "compilerOptions": {
     "rootDir": ".",
-    "types": ["vitest/globals"],
+    "types": ["@rstest/core/globals"],
     "paths": {
       "@visactor/vbi-react": ["./src/index.ts"],
       "@visactor/vbi-react/components": ["./src/components/index.ts"]

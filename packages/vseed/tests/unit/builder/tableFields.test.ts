@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test } from '@rstest/core'
 import type { ListTableConstructorOptions, PivotTableConstructorOptions } from '@visactor/vtable'
 import { Builder, registerAll } from 'src/builder'
 import { zTable, zPivotTable, zDimension, zMeasure } from 'src/types'

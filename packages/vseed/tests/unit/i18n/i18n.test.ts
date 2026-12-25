@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from '@rstest/core'
 import { intl } from 'src/i18n'
 import { LOCALES, zLocale, type Locale } from 'src/types'
 
