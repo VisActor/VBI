@@ -18,16 +18,13 @@ outline: false
 ## 在线体验
 
 import { ChartEditorPractice } from '@components/practices'
+import { PackageManagerTabs } from '@rspress/core/theme'
 
 <ChartEditorPractice />
 
 ## 安装与使用
 
-在本仓库 workspace 中直接引用：
-
-```bash
-pnpm --filter=<your-app> add @visactor/vbi-component@workspace:* @visactor/vbi@workspace:* react react-dom
-```
+<PackageManagerTabs command="install @visactor/vbi-component @visactor/vbi react react-dom" />
 
 ### 独立使用
 

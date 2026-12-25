@@ -26,7 +26,7 @@
     "test": "turbo test",
     "test:update": "turbo test:update",
     "test:coverage": "pnpm -r --workspace-concurrency=2 test:coverage && pnpm --filter @visactor/vseed run test:unit:coverage",
-    "publish:ci": "turbo run build --filter=@visactor/vseed --filter=@visactor/vquery --filter=@visactor/vbi && pnpm changeset publish --filter=@visactor/vseed,@visactor/vquery,@visactor/vbi --access=public",
+    "publish:ci": "turbo run build --filter=@visactor/vseed --filter=@visactor/vquery --filter=@visactor/vbi --filter=@visactor/vbi-component && pnpm changeset publish --filter=@visactor/vseed,@visactor/vquery,@visactor/vbi,@visactor/vbi-component --access=public",
     "prepare": "husky"
   },
   "lint-staged": {
