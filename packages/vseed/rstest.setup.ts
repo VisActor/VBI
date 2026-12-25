@@ -1,11 +1,18 @@
 import 'rstest-canvas-mock'
-import { beforeAll, rs } from '@rstest/core'
+import { afterAll, afterEach, beforeAll, rs } from '@rstest/core'
 import { WorkerMock } from './tests/__mocks__/worker.mock'
 
-beforeAll(async () => {
-  await import('@visactor/vchart')
-  await import('@visactor/vtable')
-}, 30000)
+const ensureJestShim = () => {
+  // rstest-canvas-mock deletes global.jest in afterAll; keep it available before top-level imports
+  // (such as @visactor/vchart evaluating isBrowserEnv()) when reusing workers under isolate: false.
+  ;(globalThis as unknown as { jest: typeof rs }).jest = rs
+  if (typeof window !== 'undefined') {
+    ;(window as unknown as { jest: typeof rs }).jest = rs
+  }
+}
+
+ensureJestShim()
+afterAll(ensureJestShim)
 
 // Mock Web Worker
 beforeAll(() => {
@@ -43,5 +50,11 @@ beforeAll(() => {
       unobserve: rs.fn(),
       disconnect: rs.fn(),
     })) as unknown as typeof ResizeObserver
+  }
+})
+
+afterEach(() => {
+  if (typeof document !== 'undefined') {
+    document.body.innerHTML = ''
   }
 })

@@ -1,30 +1,17 @@
 import { tableBodyCell } from 'src/pipeline/spec/table/pipes/cellStyle/table'
 import { pivotTableBodyCell } from 'src/pipeline/spec/table/pipes/cellStyle/pivot'
 import type { SpecPipelineContext, AdvancedVSeed } from 'src/types'
-import { rs } from '@rstest/core'
-
-// Mock selector
-rs.mock('src/dataSelector/selector', () => ({
-  selector: rs.fn().mockReturnValue(true),
-  isFieldSelector: rs.fn().mockReturnValue(false),
-}))
-
-// Mock common
-rs.mock('src/pipeline/spec/table/pipes/cellStyle/common', () => ({
-  pickBodyCellStyle: rs.fn().mockReturnValue({ bgColor: 'red' }),
-  getCellOriginalDataByDatum: rs.fn().mockReturnValue(null)
-}))
 
 describe('cellStyle pipes', () => {
   const mockContext = {
     advancedVSeed: {
       cellStyle: {
         bodyCellStyle: {
-          selector: { field: 'sales' },
-          bgColor: 'red'
-        }
-      }
-    } as unknown as AdvancedVSeed
+          selector: { field: 'sales', operator: '>', value: 50 },
+          backgroundColor: 'red',
+        },
+      },
+    } as unknown as AdvancedVSeed,
   } as SpecPipelineContext
 
   describe('tableBodyCell', () => {
